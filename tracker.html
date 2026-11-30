@@ -916,8 +916,8 @@ function slotPath(S, p, on){
   p.slotted = on ? ++S.seq : 0; }
 
 // "+" on a path's or skill's number when the chapter shown has no progress callout for it (the real number is at least that).
-// Completionist and Exceptionalism are worked out exactly from the rows, so they never get it.
-const staleSteps = (S, p) => !/^(the )?Completionist$|^Exceptionalism$/i.test(p.name) && p.seenCh !== S.curCh;
+// Completionist, Exceptionalism and Soulstealing never get it.
+const staleSteps = (S, p) => !/^(the )?Completionist$|^Exceptionalism$|^Soulstealing$/i.test(p.name) && p.seenCh !== S.curCh;
 // spell versions: "Shadow Copy v2" -> ["Shadow Copy", 2]; "Shadow Copy" -> ["Shadow Copy", null]
 const splitVer = n => { const m = String(n).trim().match(/^(.+?)\s+v(\d+)$/i); return m ? [m[1].trim(), +m[2]] : [String(n).trim(), null]; };
 // "Started learning X v2" when v1 is known = learning an improved version; "Learned X v2" then = the improved version learned
