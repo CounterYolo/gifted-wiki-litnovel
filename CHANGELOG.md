@@ -3,6 +3,9 @@
 Changes to the Gifted Fan Wiki and Bastian's status tracker, newest first.
 
 ## 2026-11-26
+- Spells section reformatted to add clarity to different versions of the same spell learned (with v# added to the name of a spell when a new variant is learned)
+
+## 2026-11-26
 - Full breakdown & popup vs dropdown selector moved to 3rd column
 - New selector in first column of full vs consolidated vs separated added in, in anticipation for Bastian's boon he will earn at Path of Exceptionalism III
 
