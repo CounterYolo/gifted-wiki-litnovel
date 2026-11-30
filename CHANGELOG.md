@@ -2,7 +2,7 @@
 
 Changes to the Gifted Fan Wiki and Bastian's status tracker, newest first.
 
-## 2026-11-26
+## 2026-11-29
 - Spells section reformatted to add clarity to different versions of the same spell learned (with v# added to the name of a spell when a new variant is learned)
 
 ## 2026-11-26
