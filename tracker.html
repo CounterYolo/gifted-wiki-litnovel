@@ -646,7 +646,6 @@ button.wiki-btn { cursor: pointer; line-height: inherit; }
           <li>On the status sheet each path is tagged (B), (A) or (E) and colored by its grade: pink for basic, yellow for advanced, green for elite. A mutated path adds -M, as in (B-M), and gets a crosshatched bar.</li>
           <li data-howpre>Path of the Completionist earns 10 steps per completed basic path, 20 per advanced and 40 per elite, plus a Talented/Gifted bonus. Rift &amp; dungeon paths give none.</li>
           <li data-howpre>Path of Exceptionalism earns 5 steps per basic path, 10 per advanced and 15 per elite, plus variable amounts from achievements. Talented/Gifted bonuses don't apply to those nor choose-a-path rewards that are applied to said path.</li>
-          <li data-howrp hidden>Realm Paragon: a boon awarded when a user has Path of Exceptionalism (or a variant) to over 300 steps before age 12. A share of Gifted is added to all attributes (including AA&#39;s earned post-acquisition of this boon) that does not count against attribute caps nor to achievements: 20% added for completing the path, 10% for over 400 steps, 5% for over 300. It comes when the path is completed or when the user turns 12 and the path goes away.</li>
           <li>Progress speed scales with a race's lifespan. System text shows this as a racial multiplier against the human baseline; longer-lived races like elves progress more slowly.</li>
         </ul>
         <h3>Classes</h3>
@@ -1098,8 +1097,8 @@ function renderStats(D){
     sv=(k,v)=>{ const b=xbFor(k,XB); if(!b||v==null||!isFinite(+v)) return [v,v==null||v===""?"":pad,""];
       return STATMODE==="separated"?[v,xbHTML(b),""]:STATMODE==="full"?[+v+b.amt,xbFull(v,b),""]:[+v+b.amt,"",""]; };
   // Unallocated stats earned but not placed yet: shown by the title until a later chapter says where they went
-  // "How the numbers work": the Completionist / Exceptionalism lines until Realm Paragon is gained, then the Realm Paragon line instead
-  { const rp=(D.boons||[]).includes("Realm Paragon"); document.querySelectorAll("[data-howpre]").forEach(x=>x.hidden=rp); document.querySelectorAll("[data-howrp]").forEach(x=>x.hidden=!rp); }
+  // "How the numbers work": the Completionist / Exceptionalism lines only until Realm Paragon is gained (the boon's own description covers it after)
+  { const rp=(D.boons||[]).includes("Realm Paragon"); document.querySelectorAll("[data-howpre]").forEach(x=>x.hidden=rp); }
   { const u=$("unHeld"); if(u){ u.hidden=!D.unHeld; u.innerHTML=D.unHeld?`<span class="hasinfo" data-info="stat|unheld" tabindex="0" role="button" aria-expanded="false">${D.unHeld} unallocated</span>`:""; } }
   $("basic").innerHTML=D.basic.map(([k,v])=>{ const [a,x,pr]=sv(k,v); return row(k,a,null,x,pr); }).join("");
   $("advCount").textContent=`${D.advanced.items.length}/${D.advanced.slots??"?"}`;
