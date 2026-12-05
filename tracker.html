@@ -561,14 +561,13 @@ button.wiki-btn { cursor: pointer; line-height: inherit; }
 #tracker .xb{display:inline-grid;font-size:inherit;font-weight:400;color:var(--muted);margin:0 -16px 0 4px;
   font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;vertical-align:baseline}
 #tracker .xb>span{grid-area:1/1;justify-self:start}
-#tracker .xbf{font-weight:400;font-size:.82rem;color:var(--muted);margin-right:6px;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}   /* Full: "(160 + 50)" before the total, like the (+93%) note */
-#tracker .cmp .xbf{font-size:.74rem}
 #tracker .ifhead .xbeq{color:var(--muted);font-weight:400;font-size:.85em}
 #tracker .xb .xbw{visibility:hidden}
-#tracker .v:has(> .xbfull){font-weight:400}   /* Full: the total with the boon is not bold… */
-#tracker .xb.xbfull,#tracker .cmp .xb.xbfull,#tracker .xb.xbfpad,#tracker .cmp .xb.xbfpad{font-size:inherit;margin:0 -16px 0 4px}   /* same size and spacing as Official / Separated */   /* …the value without it is, at the same size as the other values; */
+/* every mode uses .xb (same size, colour and spacing); Full only changes the weights: total plain, value without the boon bold */
+#tracker .v:has(> .xbfull){font-weight:400}
 #tracker .xb .xbb{font-weight:700;color:var(--ink)}
-#tracker .xb .xbs{font-size:inherit}   /* Full: the brackets and "+ 50" at the same size as the other modes */
+#tracker .xb .xbh{visibility:hidden}
+#tracker .xb .gxw{display:inline-flex;width:0;justify-content:flex-end;white-space:nowrap}   /* "(+100%)" before Gifted on the same baseline, without moving it */
 /* "160 (+50)": after the value at the same size, a box as wide as "(+999)"; it hangs 16px into the column's side padding
    so the values move left as little as possible */   /* "160 (+50)": after the value, same size, room for "(+999)" so the values line up */   /* same look as the (+93%) and (BMC) notes */
    /* the Exceptionalism boon, shown apart ("Separated stats") */
@@ -1102,7 +1101,7 @@ function renderStats(D){
   { const o=$("charName").selectedOptions[0]; if(o) o.textContent=D.name; } $("charClass").textContent=D.class;
   // with the boon shown apart, rows without it (Gifted) keep the same space so all the values line up
   const XB=excBoon(curCut()), pad=XB&&XB.amt&&STATMODE!=="consolidated"?xbPad():"",
-    sv=(k,v)=>{ const b=xbFor(k,XB); if(!b||v==null||!isFinite(+v)) return [v,v==null||v===""?"":pad,""];
+    sv=(k,v)=>{ const b=xbFor(k,XB); if(!b||v==null||!isFinite(+v)) return STATMODE==="full"&&XB&&XB.amt&&v!=null&&v!==""?["",xbFullPlain(v),""]:[v,v==null||v===""?"":pad,""];
       return STATMODE==="separated"?[v,xbHTML(b),""]:STATMODE==="official"?[v,xbOff(v,b),""]:STATMODE==="full"?[+v+b.amt,xbFull(v,b),""]:[+v+b.amt,"",""]; };
   // Unallocated stats earned but not placed yet: shown by the title until a later chapter says where they went
   // "How the numbers work": the Completionist / Exceptionalism lines only until Realm Paragon is gained (the boon's own description covers it after)
@@ -1121,11 +1120,14 @@ function renderStats(D){
   $("advanced").innerHTML=advItems.length?advItems.map(([k,v0])=>{ const [v,xh,xp]=sv(k,v0), r=row(k,v,null,xh,xp), key=String(k).trim().toLowerCase(), t=AA_TIER[key]||aaTierFromDetails(k);
     if(!t) return r;
     const r2=r.replace('</span></span><span class="v">',`</span><span class="aatier">T${t} AA</span></span><span class="v">`);
-    if(v===""||v==null||!isFinite(+v)) return r2;
+    if(v0===""||v0==null||!isFinite(+v0)) return r2;   // the row's own value (in Full, Gifted's shown value sits in the bracket box)
     // only Talented and Gifted have known percentages; other AA's show none until the story clarifies
     if(key!=="talented"&&key!=="gifted") return r2;
     const pct=Math.floor(10*Math.pow(2,t-1)*(+v0)/100+1e-9);
-    return r2.replace('<span class="v">',`<span class="v"><span class="gxp">(+${pct}%)</span>`); }).join(""):'<div class="row empty">Empty</div>';
+    const gx=`<span class="gxp">(+${pct}%)</span>`;
+    // Full, Gifted in the bracket box: the note sits just before the value, with the usual gap
+    if(r2.includes('<span class="xbh">(</span><b class="xbb">')) return r2.replace('<span class="xbh">(</span><b class="xbb">',`<span class="xbh">(</span><b class="xbb"><span class="gxw">${gx}</span>`);
+    return r2.replace('<span class="v">',`<span class="v">${gx}`); }).join(""):'<div class="row empty">Empty</div>';
   $("affCount").textContent=`${D.affinity.items.length}/${D.affinity.slots??"?"}`;
   // "Castable" checkbox: notes how each affinity is reached, and adds combined ones (e.g. Dream through Shadow + Life) as EQUIV-grade rows
   const CA=castableAff(D);
@@ -1594,7 +1596,7 @@ const prog=html=>INFOFULL?html:"";   // the chapter-by-chapter tables, hidden wh
 let STATMODE="full"; try{ const v=localStorage.getItem("statMode"); if(v==="consolidated"||v==="separated"||v==="official") STATMODE=v; }catch(e){}   // default: Full
 // Full: "210 (160 + 50)" -- the total, then base + boon in brackets after it (same style as Separated). Consolidated: 210. Separated: "160 (+50)".
 // Full: the adjusted total in plain weight, then (value without the boon in bold + boon)
-const xbFull=(v,b)=>xbBox(`<span class="xbs">(</span><b class="xbb">${v}</b><span class="xbs"> + ${b.amt})</span>`,'<span class="xbs">(</span><b class="xbb">999</b><span class="xbs"> + 999)</span>').replace('<span class="xb">',`<span class="xb xbf xbfull" title="Realm Paragon: ${b.pct}% of ${esc(b.gname)} ${b.gval}">`);
+const xbFull=(v,b)=>xbBox(`(<b class="xbb">${v}</b> + ${b.amt})`,'(<b class="xbb">999</b> + 999)').replace('<span class="xb">',`<span class="xb xbfull" title="Realm Paragon: ${b.pct}% of ${esc(b.gname)} ${b.gval}">`);
 function excBoon(cut){ const H=hist(); if(!H[cut]) return null;
   const locked=c=>!c||/^locked$/i.test(c);
   for(let k=1;k<=cut;k++){ const S=H[k], en=Object.keys(S.psteps||{}).find(n=>/Exceptionalism/i.test(n)); if(!en) continue;
@@ -1614,7 +1616,9 @@ const xbNum=(name,v,xb)=>{ const b=xbFor(name,xb); if(!b||v==null||!isFinite(+v)
 // the boon after the value; the box is exactly as wide as "(+999)" in the page's font (a hidden copy sets the width)
 const xbBox=(t,w)=>`<span class="xb"><span class="xbw" aria-hidden="true">${w||"(+999)"}</span><span class="xbt">${t}</span></span>`;
 // the empty space a row without the boon (Gifted) keeps, as wide as the others' brackets
-const xbPad=()=>STATMODE==="full"?xbBox("",'<span class="xbs">(</span><b class="xbb">999</b><span class="xbs"> + 999)</span>').replace('<span class="xb">','<span class="xb xbf xbfpad">'):STATMODE==="official"?xbBox("","(9999)"):xbBox("");
+// Full, a value with no boon (Gifted): shown bold where the other rows' unadjusted value sits, in the same bracket box
+const xbFullPlain=v=>xbBox(`<span class="xbh">(</span><b class="xbb">${esc(v)}</b>`,'(<b class="xbb">999</b> + 999)');
+const xbPad=()=>STATMODE==="full"?xbBox("",'(<b class="xbb">999</b> + 999)'):STATMODE==="official"?xbBox("","(9999)"):xbBox("");
 // Official (as the status sheets show it): the value without the boon, then the value with it in brackets: 161 (211)
 const xbOff=(v,b)=>xbBox(`(${+v+b.amt})`,"(9999)").replace('<span class="xb">',`<span class="xb" title="With Realm Paragon: ${b.pct}% of ${esc(b.gname)} ${b.gval}">`);
 const xbHTML=xb=>xbBox(`(+${xb.amt})`).replace('<span class="xb">',`<span class="xb" title="Realm Paragon: ${xb.pct}% of ${esc(xb.gname)} ${xb.gval}">`);
@@ -2350,7 +2354,8 @@ const padTo=(arr,n)=>arr.concat(Array(Math.max(0,n-arr.length)).fill(blankRow));
 // AA lines: when Bastian is on one side, the other side's AA's sit on Bastian's lines (Gifted-type on line 1, "-" where they have none),
 // with their extras underneath. Otherwise each side keeps its own order (Gifted-type first).
 // comparison value with the Exceptionalism boon: [value, options] -- added in, or shown apart
-const cxv=(c,n,v,o)=>{ const b=xbFor(n,c.xb); if(!b||v==null||!isFinite(+v)) return cr(esc(n),v,c.xb&&c.xb.amt&&STATMODE!=="consolidated"&&v!=null?{...o,xh:xbPad()}:o); return STATMODE==="separated"?cr(esc(n),v,{...o,xh:xbHTML(b)}):STATMODE==="official"?cr(esc(n),v,{...o,xh:xbOff(v,b)}):STATMODE==="full"?cr(esc(n),+v+b.amt,{...o,xh:xbFull(v,b)}):cr(esc(n),+v+b.amt,o); };
+const cxv=(c,n,v,o)=>{ const b=xbFor(n,c.xb); if((!b||v==null||!isFinite(+v))&&STATMODE==="full"&&c.xb&&c.xb.amt&&v!=null&&v!=="") return cr(esc(n),"\u200b",{...o,xh:xbFullPlain(v)});
+  if(!b||v==null||!isFinite(+v)) return cr(esc(n),v,c.xb&&c.xb.amt&&STATMODE!=="consolidated"&&v!=null?{...o,xh:xbPad()}:o); return STATMODE==="separated"?cr(esc(n),v,{...o,xh:xbHTML(b)}):STATMODE==="official"?cr(esc(n),v,{...o,xh:xbOff(v,b)}):STATMODE==="full"?cr(esc(n),+v+b.amt,{...o,xh:xbFull(v,b)}):cr(esc(n),+v+b.amt,o); };
 function aaLines(cols){
   const bi=cols.findIndex(c=>c.key==="bastian"), oi=bi<0?-1:1-bi;
   const out=cols.map(c=>c.aa.map(([n,v])=>cxv(c,n,v,{info:"aa|"+n})));
