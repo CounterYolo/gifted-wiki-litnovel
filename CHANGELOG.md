@@ -2,6 +2,9 @@
 
 Changes to the Gifted Fan Wiki and Bastian's status tracker, newest first.
 
+## 2026-12-4
+- Official tab added at the top to give the stat layout that is officially seen in the status sheets post-acquisition of the Realm Paragon boon
+
 ## 2026-11-29
 - Spells section reformatted to add clarity to different versions of the same spell learned (with v# added to the name of a spell when a new variant is learned)
 
