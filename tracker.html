@@ -565,6 +565,10 @@ button.wiki-btn { cursor: pointer; line-height: inherit; }
 #tracker .cmp .xbf{font-size:.74rem}
 #tracker .ifhead .xbeq{color:var(--muted);font-weight:400;font-size:.85em}
 #tracker .xb .xbw{visibility:hidden}
+#tracker .v:has(> .xbfull){font-weight:400}   /* Full: the total with the boon is not bold… */
+#tracker .xb.xbfull,#tracker .cmp .xb.xbfull,#tracker .xb.xbfpad,#tracker .cmp .xb.xbfpad{font-size:inherit;margin:0 -16px 0 4px}   /* same size and spacing as Official / Separated */   /* …the value without it is, at the same size as the other values; */
+#tracker .xb .xbb{font-weight:700;color:var(--ink)}
+#tracker .xb .xbs{font-size:inherit}   /* Full: the brackets and "+ 50" at the same size as the other modes */
 /* "160 (+50)": after the value at the same size, a box as wide as "(+999)"; it hangs 16px into the column's side padding
    so the values move left as little as possible */   /* "160 (+50)": after the value, same size, room for "(+999)" so the values line up */   /* same look as the (+93%) and (BMC) notes */
    /* the Exceptionalism boon, shown apart ("Separated stats") */
@@ -698,8 +702,8 @@ button.wiki-btn { cursor: pointer; line-height: inherit; }
     <p class="notice" id="notice" hidden style="display:none"></p>
     <div class="cols" id="stats">
       <div class="col">
-        <section><h2><span style="white-space:nowrap">Basic Attributes</span><span class="unheld" id="unHeld" hidden></span><span class="hright"><span class="seg" id="statMode" role="group" aria-label="How the Realm Paragon boon is shown"><button type="button" data-s="full">Full</button><button type="button" data-s="consolidated">Consolidated</button><button type="button" data-s="separated">Separated</button></span></span></h2><div class="rows" id="basic"></div></section>
-        <section><h2><span style="white-space:nowrap">Advanced Attributes</span><span class="hright"><label class="dtoggle"><input type="checkbox" id="showXp">Tier</label><span class="count" id="advCount"></span></span></h2><div class="rows" id="advanced"></div></section>
+        <section><h2><span style="white-space:nowrap">Basic Attributes</span><span class="hright"><span class="seg" id="statMode" role="group" aria-label="How the Realm Paragon boon is shown"><button type="button" data-s="full">Full</button><button type="button" data-s="official">Official</button><button type="button" data-s="separated">Separated</button><button type="button" data-s="consolidated">Consolidated</button></span></span></h2><div class="rows" id="basic"></div></section>
+        <section><h2><span style="white-space:nowrap">Advanced Attributes</span><span class="unheld" id="unHeld" hidden></span><span class="hright"><label class="dtoggle"><input type="checkbox" id="showXp">Tier</label><span class="count" id="advCount"></span></span></h2><div class="rows" id="advanced"></div></section>
         <section><h2><span style="white-space:nowrap">Affinity</span><span class="hright"><label class="dtoggle"><input type="checkbox" id="showBwa">BWA</label><label class="dtoggle"><input type="checkbox" id="showCast">Castable</label><span class="count" id="affCount"></span></span></h2><div class="rows" id="affinity"></div></section>
         <section><h2><span style="white-space:nowrap">Body Features</span><span class="hright"><label class="dtoggle"><input type="checkbox" id="showBmc">BMC &amp; BWC</label><span class="count" id="bodyCount"></span></span></h2><div class="rows" id="body"></div></section>
         <section><h2><span>Boons</span> <span class="count" id="boonCount"></span></h2><div id="boons"></div></section>
@@ -1099,7 +1103,7 @@ function renderStats(D){
   // with the boon shown apart, rows without it (Gifted) keep the same space so all the values line up
   const XB=excBoon(curCut()), pad=XB&&XB.amt&&STATMODE!=="consolidated"?xbPad():"",
     sv=(k,v)=>{ const b=xbFor(k,XB); if(!b||v==null||!isFinite(+v)) return [v,v==null||v===""?"":pad,""];
-      return STATMODE==="separated"?[v,xbHTML(b),""]:STATMODE==="full"?[+v+b.amt,xbFull(v,b),""]:[+v+b.amt,"",""]; };
+      return STATMODE==="separated"?[v,xbHTML(b),""]:STATMODE==="official"?[v,xbOff(v,b),""]:STATMODE==="full"?[+v+b.amt,xbFull(v,b),""]:[+v+b.amt,"",""]; };
   // Unallocated stats earned but not placed yet: shown by the title until a later chapter says where they went
   // "How the numbers work": the Completionist / Exceptionalism lines only until Realm Paragon is gained (the boon's own description covers it after)
   { const rp=(D.boons||[]).includes("Realm Paragon"); document.querySelectorAll("[data-howpre]").forEach(x=>x.hidden=rp); }
@@ -1587,9 +1591,10 @@ const prog=html=>INFOFULL?html:"";   // the chapter-by-chapter tables, hidden wh
 // It is a share of the CURRENT Gifted (or Talented / a variant), rounded down, added to the basic attributes and every
 // other AA. The sheet rows stay the base values; the tracker adds the boon. "Path of Exceptionalism" and any path whose
 // name contains "Exceptionalism" (lesser variants) count.
-let STATMODE="full"; try{ const v=localStorage.getItem("statMode"); if(v==="consolidated"||v==="separated") STATMODE=v; }catch(e){}   // default: Full
+let STATMODE="full"; try{ const v=localStorage.getItem("statMode"); if(v==="consolidated"||v==="separated"||v==="official") STATMODE=v; }catch(e){}   // default: Full
 // Full: "210 (160 + 50)" -- the total, then base + boon in brackets after it (same style as Separated). Consolidated: 210. Separated: "160 (+50)".
-const xbFull=(v,b)=>xbBox(`(${v} + ${b.amt})`,"(999 + 999)").replace('<span class="xb">',`<span class="xb" title="Realm Paragon: ${b.pct}% of ${esc(b.gname)} ${b.gval}">`);
+// Full: the adjusted total in plain weight, then (value without the boon in bold + boon)
+const xbFull=(v,b)=>xbBox(`<span class="xbs">(</span><b class="xbb">${v}</b><span class="xbs"> + ${b.amt})</span>`,'<span class="xbs">(</span><b class="xbb">999</b><span class="xbs"> + 999)</span>').replace('<span class="xb">',`<span class="xb xbf xbfull" title="Realm Paragon: ${b.pct}% of ${esc(b.gname)} ${b.gval}">`);
 function excBoon(cut){ const H=hist(); if(!H[cut]) return null;
   const locked=c=>!c||/^locked$/i.test(c);
   for(let k=1;k<=cut;k++){ const S=H[k], en=Object.keys(S.psteps||{}).find(n=>/Exceptionalism/i.test(n)); if(!en) continue;
@@ -1609,7 +1614,9 @@ const xbNum=(name,v,xb)=>{ const b=xbFor(name,xb); if(!b||v==null||!isFinite(+v)
 // the boon after the value; the box is exactly as wide as "(+999)" in the page's font (a hidden copy sets the width)
 const xbBox=(t,w)=>`<span class="xb"><span class="xbw" aria-hidden="true">${w||"(+999)"}</span><span class="xbt">${t}</span></span>`;
 // the empty space a row without the boon (Gifted) keeps, as wide as the others' brackets
-const xbPad=()=>STATMODE==="full"?xbBox("","(999 + 999)"):xbBox("");
+const xbPad=()=>STATMODE==="full"?xbBox("",'<span class="xbs">(</span><b class="xbb">999</b><span class="xbs"> + 999)</span>').replace('<span class="xb">','<span class="xb xbf xbfpad">'):STATMODE==="official"?xbBox("","(9999)"):xbBox("");
+// Official (as the status sheets show it): the value without the boon, then the value with it in brackets: 161 (211)
+const xbOff=(v,b)=>xbBox(`(${+v+b.amt})`,"(9999)").replace('<span class="xb">',`<span class="xb" title="With Realm Paragon: ${b.pct}% of ${esc(b.gname)} ${b.gval}">`);
 const xbHTML=xb=>xbBox(`(+${xb.amt})`).replace('<span class="xb">',`<span class="xb" title="Realm Paragon: ${xb.pct}% of ${esc(xb.gname)} ${xb.gval}">`);
 function xbLine(name,base,xb){ const b=xbFor(name,xb); if(!b) return "";
   return `<dt>Realm Paragon</dt><dd>+${b.amt}: ${b.pct}% of ${esc(b.gname)} ${b.gval} (rounded down)</dd>`; }
@@ -2090,7 +2097,8 @@ function openInfo(el){ const [kind,name]=el.dataset.info.split("|"), open=el.get
   const cs=el.closest("[data-cside]"), body=cs&&typeof inCtx==="function"?inCtx(CMP.keys[+cs.dataset.cside],()=>{ CUT_OVERRIDE=CMP_CUTS[+cs.dataset.cside]; CUR_PT=(hist()[CUT_OVERRIDE]||{}).ptypes||{};
       try{ return infoHTML(kind,name); } finally{ CUT_OVERRIDE=null; } }):infoHTML(kind,name);
   const html=`<button type="button" class="ifclose" aria-label="Close details">×</button><div class="ifbody">${body}</div>`;
-  if(INFOMODE==="dropdown"){ const d=document.createElement("div"); d.className="infodrop"; d.innerHTML=html; if(el.closest("#cmp .blks,#cmp .mst")){ el.closest("#cmp .blks,#cmp .mst").after(d); return; } if(el.parentElement&&el.parentElement.classList.contains("stp2")){ const i=[...el.parentElement.children].filter(x=>!x.classList.contains("infodrop")).indexOf(el); (i%2===0&&el.nextElementSibling?el.nextElementSibling:el).after(d); } else if((kind==="slots"||name==="unheld")&&el.closest("h2")) el.closest("h2").after(d);   /* a header box: the dropdown goes under the header, not inside it */ else if(el.parentElement&&el.parentElement.tagName==="LI") el.parentElement.appendChild(d); else el.after(d); return; }
+  if(INFOMODE==="dropdown"){ const d=document.createElement("div"); d.className="infodrop"; d.innerHTML=html; if(el.closest("#cmp .blks,#cmp .mst")){ el.closest("#cmp .blks,#cmp .mst").after(d); return; } if(el.parentElement&&el.parentElement.classList.contains("stp2")){ const i=[...el.parentElement.children].filter(x=>!x.classList.contains("infodrop")).indexOf(el); (i%2===0&&el.nextElementSibling?el.nextElementSibling:el).after(d); } else if(name==="unheld"&&$("basic")) $("basic").after(d);   /* the breakdown stays in the Basic Attributes section, above the Advanced header */
+  else if(kind==="slots"&&el.closest("h2")) el.closest("h2").after(d);   /* a header box: the dropdown goes under the header, not inside it */ else if(el.parentElement&&el.parentElement.tagName==="LI") el.parentElement.appendChild(d); else el.after(d); return; }
   POP=document.createElement("div"); POP.className="infopop"; POP.setAttribute("role","dialog"); POP.setAttribute("aria-label",(kind==="ach"?el.textContent.trim():name)+" details"); POP.innerHTML=html; POPFOR=el;
   (document.getElementById("tracker")||document.querySelector(".wrap")||document.body).appendChild(POP); placePop(); POP.querySelector(".ifclose").focus({preventScroll:true}); }
 function placePop(){ if(!POP||!POPFOR) return; const narrow=innerWidth<700; POP.classList.toggle("sheet",narrow); if(narrow){ POP.style.left=POP.style.top=""; return; }
@@ -2105,7 +2113,8 @@ function placePop(){ if(!POP||!POPFOR) return; const narrow=innerWidth<700; POP.
     ds.forEach(d=>d.style.display=""); ts.forEach(t=>t.style.width=""); th.forEach(([x,v])=>x.style.width=v); hs.forEach(h=>h.style.display=""); }
   POP.style.width=w+"px";
   let x=Math.min(Math.max(L,r.left),R-w), y=r.bottom+6; const h=POP.offsetHeight;
-  if(y+h>innerHeight-12&&r.top-h-6>12) y=r.top-h-6; y=Math.max(12,Math.min(y,innerHeight-h-12));
+  const up=POPFOR.closest("#unHeld")&&r.top-h-6>12;   // the Unallocated breakdown opens upward, over the basic attributes
+  if(up||(y+h>innerHeight-12&&r.top-h-6>12)) y=r.top-h-6; y=Math.max(12,Math.min(y,innerHeight-h-12));
   POP.style.left=x+"px"; POP.style.top=y+"px"; }
 addEventListener("resize",placePop); addEventListener("scroll",()=>{ if(POP&&!POP.classList.contains("sheet")) closeInfo(); },{passive:true});
 document.addEventListener("click",e=>{ if(e.target.closest("label")?.querySelector("#infoFull")) return;
@@ -2341,7 +2350,7 @@ const padTo=(arr,n)=>arr.concat(Array(Math.max(0,n-arr.length)).fill(blankRow));
 // AA lines: when Bastian is on one side, the other side's AA's sit on Bastian's lines (Gifted-type on line 1, "-" where they have none),
 // with their extras underneath. Otherwise each side keeps its own order (Gifted-type first).
 // comparison value with the Exceptionalism boon: [value, options] -- added in, or shown apart
-const cxv=(c,n,v,o)=>{ const b=xbFor(n,c.xb); if(!b||v==null||!isFinite(+v)) return cr(esc(n),v,c.xb&&c.xb.amt&&STATMODE!=="consolidated"&&v!=null?{...o,xh:xbPad()}:o); return STATMODE==="separated"?cr(esc(n),v,{...o,xh:xbHTML(b)}):STATMODE==="full"?cr(esc(n),+v+b.amt,{...o,xh:xbFull(v,b)}):cr(esc(n),+v+b.amt,o); };
+const cxv=(c,n,v,o)=>{ const b=xbFor(n,c.xb); if(!b||v==null||!isFinite(+v)) return cr(esc(n),v,c.xb&&c.xb.amt&&STATMODE!=="consolidated"&&v!=null?{...o,xh:xbPad()}:o); return STATMODE==="separated"?cr(esc(n),v,{...o,xh:xbHTML(b)}):STATMODE==="official"?cr(esc(n),v,{...o,xh:xbOff(v,b)}):STATMODE==="full"?cr(esc(n),+v+b.amt,{...o,xh:xbFull(v,b)}):cr(esc(n),+v+b.amt,o); };
 function aaLines(cols){
   const bi=cols.findIndex(c=>c.key==="bastian"), oi=bi<0?-1:1-bi;
   const out=cols.map(c=>c.aa.map(([n,v])=>cxv(c,n,v,{info:"aa|"+n})));
