@@ -1241,7 +1241,7 @@ function infoStatList(key,cut){ const tbl=(head,rows)=>`<table class="iftab"><th
       +(()=>{ let t=0; return `<table class="iftab"><thead><tr><th style="width:1%">Ch.</th><th style="width:1%">Change</th><th style="width:1%">Total</th><th>From</th></tr></thead><tbody>`+L.map(x=>({k:x.k,d:x.n,src:srcTxt(x.k)})).concat(spent.map(x=>({k:x.k,d:-x.n,src:srcTxt(x.k)+" (placed)"}))).sort((a,b)=>a.k-b.k)
         .map(x=>{ t+=x.d; return `<tr><td>${rowCh(x.k)}</td><td class="num">${x.d>0?"+":""}${x.d}</td><td class="num">${t}</td><td>${esc(x.src)}</td></tr>`; }).join("")+`</tbody></table>`; })(); }
   if(key==="achievements"){ const L=[]; for(let k=1;k<=cut;k++){ const r=LOGROWS[k-1]; if(/^y/i.test(r.ach||"")) L.push({k,r}); }
-    return `<div class="ifhead"><b>Achievements</b><span class="num">${L.length}</span></div>`+(L.length?tbl(["Ch.","Achievement","Rewards"],L.map(({k,r})=>`<tr><td>${rowCh(k)}</td><td>${esc(r.text||"")}</td><td>${esc(rewardText(r,r.other||"")||"-")}</td></tr>`)):'<p class="muted">None yet.</p>'); }
+    return `<div class="ifhead"><b>Achievements</b><span class="num">${L.length}</span></div>`+(L.length?tbl(["Ch.","Achievement","Rewards"],L.map(({k,r})=>`<tr><td>${rowCh(k)}</td><td>${esc(r.text||"")}</td><td>${esc(rewardText(r,r.other||"",cut)||"-")}</td></tr>`)):'<p class="muted">None yet.</p>'); }
   if(key==="aaearned"){ const L=aaEarnedList(cut);
     return `<div class="ifhead"><b>AA&#39;s earned</b><span class="num">${L.length}</span></div>`+(L.length?tbl(["Ch.","AA","From"],L.map(x=>`<tr><td>${rowCh(x.k)}</td><td class="nw">${esc(x.n)}${tier(x.n)}</td><td>${esc(srcTxt(x.k))}${x.second?" (2nd evolution of the same AA: counts as a new AA, not as an evolution)":""}</td></tr>`)):'<p class="muted">None yet.</p>'); }
   if(key==="aaevolved"){ const L=aaEvolvedCounted(cut);
@@ -1852,7 +1852,22 @@ function splitAttr(v,r){ const k=LOGROWS.indexOf(r)+1, bb=boonAt(k), used=new Se
     const nm=m[1].trim(), parts=bb.filter((b,i)=>!used.has(i)&&(b.stat===nm||(/^unallocated$/i.test(nm)&&/^unallocated$/i.test(b.stat)))).map(b=>{ used.add(bb.indexOf(b)); return [b.boon,b.n]; });
     return parts.length?(m[3]?`${nm} +${m[2]} (${m[3]}; ${splitNote(+m[2],parts)})`:`${it} (${splitNote(+m[2],parts)})`):it; }).join(", ");
   const left=bb.filter((b,i)=>!used.has(i)); return txt+(left.length?` [note also lists ${left.map(b=>b.boon+" +"+b.n+" "+b.stat).join(", ")}, not in this row's increases]`:""); }
-function rewardText(r,oth){ return REWARD_COLS.map(([key,fmt])=>{ const v=key==="other"&&oth!=null?oth:String(r[key]||"").trim(); return v?fmt(v,r):""; }).filter(Boolean).join("; "); }
+function rewardText(r,oth,cut){ const t=REWARD_COLS.map(([key,fmt])=>{ const v=key==="other"&&oth!=null?oth:String(r[key]||"").trim(); return v?fmt(v,r):""; }).filter(Boolean).join("; ");
+  // held Unallocated that a later row placed: say where it went (as of the chapter shown)
+  const k=LOGROWS.indexOf(r)+1, f=k&&heldFates(cut??curCut())[k];
+  return f?t.replace(/\(not yet allocated\)/i,`(allocated Ch. ${f.ch}: ${f.to.join(", ")})`):t; }
+// where each held "Unallocated +N (not yet allocated)" went: each "Allocated +N (X +a, …)" row takes held points that add up to N
+// (one held entry of exactly N first, otherwise several that add up to N, otherwise oldest first); {heldRow: {ch, to:[targets]}}
+function heldFates(cut){ const held=[], out={};
+  for(let k=1;k<=cut;k++){ const r=LOGROWS[k-1];
+    splitList(r.attr).forEach(x=>{ const m=x.match(/^(.+?)\s*\+\s*(\d+)\s*(?:\((.+?)\))?$/); if(!m) return; const n=m[1].trim(), v=+m[2], tgt=(m[3]||"").trim();
+      if(/^unallocated$/i.test(n)&&/not yet allocated|unallocated for now|held/i.test(tgt)) held.push({k,n:v});
+      else if(/^allocated$/i.test(n)){ const to=unParts(tgt,v).map(([t])=>t);
+        let pick=held.filter(h=>h.n===v).slice(-1);
+        if(!pick.length){ const H2=held; outer: for(let i=0;i<H2.length;i++) for(let j=i+1;j<H2.length;j++){ if(H2[i].n+H2[j].n===v){ pick=[H2[i],H2[j]]; break outer; } for(let q=j+1;q<H2.length;q++) if(H2[i].n+H2[j].n+H2[q].n===v){ pick=[H2[i],H2[j],H2[q]]; break outer; } } }
+        if(!pick.length){ let left=v; pick=[]; for(const h of held){ if(left<=0) break; pick.push(h); left-=h.n; } }
+        pick.forEach(h=>{ out[h.k]={ch:r.ch,to}; held.splice(held.indexOf(h),1); }); } }); }
+  return out; }
 function pathAchievements(name,cut){ const out=[], isDone=t=>/^Path of (.+?) (?:[IVX]+ through )?(X|V|III)(?=\s|\(|$)/.exec(t||"");
   for(let k=1;k<=cut;k++){ const r=LOGROWS[k-1]; if(!/^y/i.test(r.ach||"")||!/\bcomplete\b/i.test(r.text||"")||/placeholder|combined line/i.test(r.text||"")) continue;
     for(let j=k-1;j>=1&&LOGROWS[j-1].ch===r.ch;j--){ const m=isDone(LOGROWS[j-1].text); if(!m) continue;
@@ -1873,7 +1888,7 @@ function infoPath(name,cut){ const H=pathHist(name), D=H[cut], get=S=>{ const v=
   const tiers=[]; for(let k=1;k<=cut;k++){ const a=(H[k-1].ptiers||{})[name]||0, b=(H[k].ptiers||{})[name]||0; if(b>a){ const kt=tierRow(k,name,b), r=LOGROWS[kt-1];
     const oth=String(r.other||"").split(/,\s*(?![^()]*\))/).filter(x=>{ const m=x.match(/^Path of (the Completionist|Exceptionalism) \+\d+/i); return !(m&&m[1].toLowerCase()!==name.toLowerCase()); }).join(", ")
       .replace(/Path of ([^,;+]+?) \+(\d+)/g,(m0,p,n)=>{ const sp=rewardSplit(kt,p.trim(),+n).short; return sp?`${m0} (${sp})`:m0; });
-    tiers.push({k:kt,from:a,to:b,rew:rewardText(r,oth)}); } }
+    tiers.push({k:kt,from:a,to:b,rew:rewardText(r,oth,cut)}); } }
   const firstK=(()=>{ for(let k=1;k<=cut;k++) if([...H[k].paths.items.map(x=>x[0]),...H[k].dormant,...H[k].available,...(H[k].completed||[])].includes(name)) return k; return null; })();   /* a path can be unlocked and completed in one row */
   // steps: where each increase came from (the sheet may record several completions' steps on one later row)
   const rows=[]; let prev=null, prevK=0;
@@ -2008,7 +2023,7 @@ function infoAch(i,cut){ i=+i; let n=-1, k=null; for(let j=1;j<=cut;j++) if(/^y/
   if(k==null) return '<p class="muted">Not earned yet.</p>';
   const r=LOGROWS[k-1], H=hist();
   const oth=String(r.other||"").replace(/Path of ([^,;+]+?) \+(\d+)/g,(m0,p,n)=>{ const sp=rewardSplit(k,p.trim(),+n).short; return sp?`${m0} (${sp})`:m0; });
-  const rew=rewardText(r,oth);
+  const rew=rewardText(r,oth,cut);
   let by=null; for(const pn of Object.keys(H[cut].ptiers||{})) if(pathAchievements(pn,cut).some(a=>a.k===k)){ by=pn; break; }
   const age=r.age!=null?`: ${fmtAge(r.age).replace(/^Age /,"age ")}`:"";
   return `<div class="ifhead"><b>${esc(r.text)}</b></div>
