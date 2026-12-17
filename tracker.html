@@ -350,7 +350,6 @@ button.wiki-btn { cursor: pointer; line-height: inherit; }
 #tracker .legend span{display:inline-flex;align-items:center;gap:5px}
 #tracker .legend i{display:inline-block;width:14px;height:6px;border-radius:3px}
 #tracker .slots{font-size:.78rem;color:var(--muted)}
-#tracker .boon{padding:4px 0}
 #tracker .since{padding:14px 24px 20px;border-top:1px solid var(--line)}
 #tracker .since h2{font-size:1.05rem}
 /* log */
@@ -706,7 +705,6 @@ button.wiki-btn { cursor: pointer; line-height: inherit; }
         <section><h2><span style="white-space:nowrap">Advanced Attributes</span><span class="unheld" id="unHeld" hidden></span><span class="hright"><label class="dtoggle"><input type="checkbox" id="showXp">Tier</label><span class="count" id="advCount"></span></span></h2><div class="rows" id="advanced"></div></section>
         <section><h2><span style="white-space:nowrap">Affinity</span><span class="hright"><label class="dtoggle"><input type="checkbox" id="showBwa">BWA</label><label class="dtoggle"><input type="checkbox" id="showCast">Castable</label><span class="count" id="affCount"></span></span></h2><div class="rows" id="affinity"></div></section>
         <section><h2><span style="white-space:nowrap">Body Features</span><span class="hright"><label class="dtoggle"><input type="checkbox" id="showBmc">BMC &amp; BWC</label><span class="count" id="bodyCount"></span></span></h2><div class="rows" id="body"></div></section>
-        <section><h2><span>Boons</span> <span class="count" id="boonCount"></span></h2><div id="boons"></div></section>
       </div>
       <div class="col">
         <section><h2><span style="white-space:nowrap">Active Paths</span><span class="hright"><select id="barMode" class="dsel" aria-label="Path bar style"><option value="classic">Classic view</option><option value="tier">Current tier progress</option><option value="full">Full path</option></select><span class="count" id="pathCount"></span></span></h2>
@@ -718,6 +716,8 @@ button.wiki-btn { cursor: pointer; line-height: inherit; }
           <div class="dsrow"><span class="ifctl"><label class="dtoggle"><input type="checkbox" id="infoFull">Full breakdown</label><span class="seg" id="infoMode" role="group" aria-label="How item details open"><button type="button" data-m="popup">Popup</button><button type="button" data-m="dropdown">Dropdown</button></span></span><label class="dtoggle"><input type="checkbox" data-d="rift">Rift Paths</label><label class="dtoggle"><input type="checkbox" data-d="nonactive">Non-Active Paths</label></div>
           <div class="dsrow"><label class="dtoggle"><input type="checkbox" data-d="spells">Spells</label><label class="dtoggle"><input type="checkbox" data-d="aas">AA Info</label><label class="dtoggle"><input type="checkbox" data-d="seeds">Skill Seeds</label><label class="dtoggle"><input type="checkbox" data-d="achievements">Achievements</label><label class="dtoggle"><input type="checkbox" data-d="stats">Misc. Statistics</label></div>
         </div>
+        <!-- Boons: first drawer of the 3rd column (same markup as Achievements); open by default -->
+        <details class="drawer" data-d="boons" id="boonSec" open><summary><span class="lbl">Boons</span><span class="count" id="boonCount"></span></summary><ul id="boons"></ul></details>
         <details class="drawer" data-d="spells"><summary><span class="lbl">Spells</span><span class="sumr"><span class="seg spelltabs" id="spellTabs" role="group" aria-label="Which spells"><button type="button" data-t="learned">Learned <i></i></button><button type="button" data-t="progress">In-Progress <i></i></button><button type="button" data-t="lost">Lost <i></i></button></span><span class="count" id="spellCount"></span></span></summary><ul id="spells"></ul></details>
         <details class="drawer" data-d="rift"><summary><span class="lbl">Rift/Dungeon Paths</span><span class="sumr"><span class="seg spelltabs" id="riftTabs" role="group" aria-label="Which rift and dungeon paths"><button type="button" data-t="active">Active <i></i></button><button type="button" data-t="completed">Completed <i></i></button></span><span class="count" id="riftCount"></span></span></summary><ul id="riftList"></ul></details>
         <details class="drawer" data-d="nonactive"><summary><span class="lbl">Non-Active Paths</span><span class="sumr"><span class="seg spelltabs" id="pathTabs" role="group" aria-label="Which paths"><button type="button" data-t="dormant">Dormant <i></i></button><button type="button" data-t="available">Available <i></i></button><button type="button" data-t="completed">Completed <i></i></button></span><span class="count" id="dormCount" hidden></span><span class="count" id="compCount" hidden></span><span class="count" id="availCount" hidden></span></span></summary><ul id="dormant"></ul><ul id="completed"></ul><ul id="available"></ul></details>
@@ -1140,8 +1140,9 @@ function renderStats(D){
   $("affCount").textContent=`${D.affinity.items.length}/${D.affinity.slots??"?"}`;
   // "Castable" checkbox: notes how each affinity is reached, and adds combined ones (e.g. Dream through Shadow + Life) as EQUIV-grade rows
   const CA=castableAff(D);
-  // own first, then by grade and rating; a tie (same rounded rating) goes to the one whose parts add up to more BWA (Poison over Dream)
-  $("affinity").innerHTML=Object.entries(CA).sort((a,b)=>(!!a[1].via-!!b[1].via)||(b[1].rank-a[1].rank)||((b[1].total??0)-(a[1].total??0))).map(([k,a])=>{
+  // strongest first, castable ones mixed in among his own (they only show with "Castable" ticked);
+  // a tie (same rounded rating) goes to the one whose parts add up to more BWA (Poison over Dream), then to his own
+  $("affinity").innerHTML=Object.entries(CA).sort(AFF_ORDER).map(([k,a])=>{
     // own affinity: T2 if it's a combined one (Kinetic), else T1; reached ones: a combined affinity through its two parts ("T2, Life+Shadow"),
     // or a part reached through a combined one Bastian/they have ("T1, via Kinetic")
     const src=`<span class="affsrc">${!a.via?(COMBO_AFF[k]?"T2 affinity":"T1 affinity"):COMBO_AFF[k]?"T2, "+a.via.map(esc).join("+"):"T1, via "+a.via.map(esc).join("+")}</span>`;
@@ -1154,8 +1155,8 @@ function renderStats(D){
   $("body").innerHTML=D.body.map(([k,g,v,pl])=>{ const r=row(k,v,g,pl&&v!=null?VPLUS:""), core=/aether core/i.test(k), chan=/aether channels/i.test(k);
     const b=core?bmcOf(g,v):chan?bwcOf(g,v):null, unit=core?"BMC":"BWC";
     return b==null?r:r.replace('<span class="v">',`<span class="v"><span class="bmc">(${fmtBmc(b)} ${unit})</span>`); }).join("");
-  $("boonCount").textContent=`(${D.boons.length})`;
-  $("boons").innerHTML=D.boons.length?D.boons.map(b=>`<div class="boon">${esc(b)}</div>`).join(""):'<div class="boon empty">None</div>';
+  // same list rows as the other drawers (Achievements, Skill Seeds…)
+  fill("boons","boonCount",D.boons,b=>`<li><span class="boon">${esc(b)}</span></li>`);
   $("pathCount").textContent=`${D.paths.items.length}/${D.paths.slots??"?"}`;
   const PORDER={E:0,A:1,B:2,M:4};
   const RN=r=>ROMANS.indexOf(r||"");
@@ -1353,6 +1354,7 @@ const affFromAmt=x=>{ let tr=1; while(tr<5&&x>=Math.pow(5,tr)-1e-9) tr++;
 // an unaspected spell needs no affinity: it casts as if through a Weak 100 affinity (the least efficient there is)
 const UNASP={rank:1100,tc:"t1",tier:1,grade:"Weak",v:100,unasp:true};
 const affFor=(aff,n)=>/^unaspected$/i.test(String(n||""))?UNASP:aff[n];
+const AFF_ORDER=(a,b)=>(b[1].rank-a[1].rank)||((b[1].total??0)-(a[1].total??0))||(!!a[1].via-!!b[1].via);
 function castableAff(S){
   const aff={}; S.affinity.items.forEach(([n,g,v,pl])=>aff[n]={rank:tierOf(g)*1000+(v||0),tc:"t"+tierOf(g),tier:tierOf(g),grade:g,v,plus:!!pl});
   Object.entries(COMBO_AFF).forEach(([n,parts])=>{
@@ -2500,7 +2502,7 @@ function renderCmp(){
   const boons=cols.map(c=>c.boons.map(b=>cr(esc(b),null,{info:"boon|"+b})));
   const showC=true;   /* the Comparison tab always shows castable affinities and tiers */
   const affRows=c=>!showC?c.aff.map(([n,g,v])=>cr(esc(n),v,{chip:g,info:"aff|"+n})):
-    Object.entries(c.cast).sort((a,b)=>(!!a[1].via-!!b[1].via)||(b[1].rank-a[1].rank)||((b[1].total??0)-(a[1].total??0))).map(([k,a])=>{   // same order as the status sheet
+    Object.entries(c.cast).sort(AFF_ORDER).map(([k,a])=>{   // same order as the status sheet
       const src=!a.via?(COMBO_AFF[k]?"T2 affinity":"T1 affinity"):COMBO_AFF[k]?"T2, "+a.via.join("+"):"T1, via "+a.via.join("+");
       const pre=`(${fmtBmc(bmaOf(a))} BWA)`;
       return a.via?cr(esc(k),a.v,{chip:a.grade,eq:true,src,pre,info:"equiv|"+k}):cr(esc(k),a.v,{chip:a.grade,src,pre,info:"aff|"+k}); });
