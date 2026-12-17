@@ -3,6 +3,10 @@
 Changes to the Gifted Fan Wiki and Bastian's status tracker, newest first.
 
 ## 2026-12-4
+- Adjusted orders of affinities, so that when the castable box is selected it orders from highest to lowest of all affinities, not have 2 separate lists
+- Boons were moved to the 3rd column
+
+## 2026-12-4
 - Official tab added at the top to give the stat layout that is officially seen in the status sheets post-acquisition of the Realm Paragon boon
 
 ## 2026-11-29
