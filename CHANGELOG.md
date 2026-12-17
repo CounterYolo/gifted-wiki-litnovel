@@ -2,7 +2,7 @@
 
 Changes to the Gifted Fan Wiki and Bastian's status tracker, newest first.
 
-## 2026-12-4
+## 2026-12-16
 - Adjusted orders of affinities, so that when the castable box is selected it orders from highest to lowest of all affinities, not have 2 separate lists
 - Boons were moved to the 3rd column
 
