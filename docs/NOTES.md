@@ -52,3 +52,4 @@
 - 2026-12-19: rewrite paused after 5f (see docs/PLAN.md "Resume here"). Developer tools: scripts/move.js, scripts/fix-imports.js, scripts/compare-builds.cjs.
 - 2026-12-19: rewrite finished (5l). The build now writes tracker.html; tracker-claude.html is gone. Claude still works only on branch tracker-claude, edits src/, runs npm run build and npm test, and the user merges pull requests into tracker. The 2026-12-18 rule about working in tracker-claude.html is replaced by this.
 - 2026-12-19: the pre-rebuild tracker is kept as tracker-old.html (an exact copy of the live tracker.html at 749c4ce), for history. Never edit it.
+- 2026-12-19: branch tracker-old preserves the whole pre-rebuild tracker branch (commit 749c4ce: tracker.html, README.md, .nojekyll). Never push to it.
