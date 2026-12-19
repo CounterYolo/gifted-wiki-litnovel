@@ -1626,7 +1626,7 @@ const prog=html=>INFOFULL?html:"";   // the chapter-by-chapter tables, hidden wh
 // one status snapshot after every row: HIST[k] = status after the first k rows
 // ---- Path of Exceptionalism boon (author, ~Ch. 180) ----
 // "A percentage of your Gifted Attribute applied to all your other Attributes": 20% for completing the path,
-// 10% for over 400 steps, 5% for over 300, nothing below that. It is earned when the path is completed, or when the
+// 10% for 400 to 499 steps, 5% for 300 to 399, nothing below 300. It is earned when the path is completed, or when the
 // class path is gained (whichever comes first); at the class path the share follows the steps reached by then.
 // It is a share of the CURRENT Gifted (or Talented / a variant), rounded down, added to the basic attributes and every
 // other AA. The sheet rows stay the base values; the tracker adds the boon. "Path of Exceptionalism" and any path whose
@@ -1640,7 +1640,7 @@ function excBoon(cut){ const H=hist(); if(!H[cut]) return null;
   for(let k=1;k<=cut;k++){ const S=H[k], en=Object.keys(S.psteps||{}).find(n=>/Exceptionalism/i.test(n)); if(!en) continue;
     const done=S.completed.includes(en), cls=!locked(S.class)&&locked(H[k-1].class);
     if(!done&&!cls) continue;
-    const st=S.psteps[en]||0, pct=done?20:st>400?10:st>300?5:0;
+    const st=S.psteps[en]||0, pct=done?20:st>=400?10:st>=300?5:0;
     const D=H[cut], gi=(D.advanced.items.find(([n])=>isGiftedType(n))||Object.entries(D.aaVal||{}).find(([n])=>isGiftedType(n)&&(D.aaEarned||[]).includes(n)));
     const g=gi?+gi[1]:0;
     return {pct,k,path:en,steps:st,done,why:done?"completed the path":`class path gained at ${st} steps`,gname:gi?gi[0]:null,gval:g,amt:Math.floor(g*pct/100+1e-9)}; }

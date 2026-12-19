@@ -221,9 +221,12 @@ Columns, found by header: Category, Name, Grade / Type, Description, Notes. Look
 
 ### 2.5 Realm Paragon (attribute boost)
 
-- Starts on the first row where Path of Exceptionalism is completed, or where a class is first gained while that path has steps.
-- Size: 20% if the path is completed; otherwise 10% above 400 steps, 5% above 300, else 0.
-- Open question: the size is fixed by the first row that qualifies. If a class came before the path was completed, a later completion would not raise it to 20%. Bastian is not affected today (his first qualifying row is the completion, Ch. 189).
+- Applies to Path of Exceptionalism and its variants (any path whose name contains "Exceptionalism", e.g. Path of Aether Exceptionalism).
+- Decided once, at whichever comes first:
+  - the path is completed: 20%;
+  - the class is gained before the path is completed: 10% at 400 to 499 steps, 5% at 300 to 399 steps, no boon below 300.
+- A completion after the class is gained does not change it.
+- Bastian completed the path (Ch. 189) before gaining a class: 20%.
 - Boost = `floor(pct × current Gifted (or Talented) rating / 100)`, added to every basic attribute and every AA **except Gifted itself**.
 - Before Realm Paragon is gained, "How the numbers work" explains Path of the Completionist and Path of Exceptionalism. Once it is gained, those two lines are hidden (the boon's description covers it).
 
