@@ -1,5 +1,5 @@
 import { renderAttributes } from "./attributes.js";
-import { SLOT_RE, aaLineage, aaTierFromDetails, circ, curCut, hist, markInfo, rewardText, rowCh, spellCircle, spellHist, srcTxt } from "./details.js";
+import { SLOT_RE, aaLineage, aaTierFromDetails, curCut, hist, markInfo, rewardText, rowCh, srcTxt } from "./details.js";
 import { ROMANS, SEED_GRADE_RANK } from "./engine.js";
 import { $, CORE_PTS, CORE_TYPES, VPLUS, bmcOf, bwcOf, esc, fmtBmc, row, tierOf } from "./helpers.js";
 import { colorOf, pathHist, pathType, renderActivePaths, tagHTML } from "./paths.js";
@@ -7,6 +7,7 @@ import { sel, start } from "./picker.js";
 import { renderRift, riftList } from "./rift.js";
 import { COMBO_AFF } from "./settings.js";
 import { renderSkills, seedList, skillHistory, skillParents, unmatchedSeeds } from "./skills.js";
+import { circ, distinctSpells, spellCircle } from "./spells.js";
 import { app } from "./state.js";
 // ---------------- rendering ----------------
 
@@ -89,8 +90,6 @@ export function infoAdded(key,cut){ const H=hist(), get=D=>key==="aa"?D.advanced
   const added=(get(H[cut])||0)-start, name={aa:"AA slots added",affinity:"Affinity slots added",skill:"Skill slots added"}[key];
   return `<div class="ifhead"><b>${name}</b><span class="num">${added}</span></div>
     ${rows.length?`<table class="iftab"><thead><tr><th>Ch.</th><th>Added</th><th>From</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${rowCh(x.k)}</td><td class="num">${x.d>0?"+":""}${x.d}</td><td>${esc(x.why)}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">None added yet.</p>'}`; }
-export function distinctSpells(cut){ const sh=spellHist(cut);
-  return Object.entries(sh).map(([n,o])=>{ const e=o.ev.find(e=>e.st==="learned"||e.st==="relearned"); return e?{n,k:e.k,circle:spellCircle(n,o.circle),aff:o.aff}:null; }).filter(Boolean).sort((a,b)=>a.k-b.k); }
 export function infoStatList(key,cut){ const tbl=(head,rows)=>`<table class="iftab"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
   const tier=n=>{ const t=aaTierInfo(n,cut); return t?` <span class="aatier">T${t}</span>`:""; };
   if(key==="unheld"){ const D=hist()[cut], L=D.unHeldSrc||[], spent=D.unSpent||[];

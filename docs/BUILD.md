@@ -20,6 +20,7 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 | `src/js/attributes.js` | Attributes: Basic and Advanced Attributes on the sheet, the four stat modes and their bracket boxes, Realm Paragon, held Unallocated, the basic attribute popup |
 | `src/js/paths.js` | Paths: type tags and colours, Active Paths list, the step-reward split, renamed paths, the path popup (in named pieces: tiers, first row, step changes, step sources, state changes) |
 | `src/js/skills.js` | Skills and skill seeds: the Skills list and tabs, skill history and popup, the seed list (gained, used, given, sold, not matched) and seed popup |
+| `src/js/spells.js` | Spells: history and versions, circles, the spell popup, distinct-spell counts |
 | `src/js/rift.js` | Rift and dungeon paths: list, drawer, popup |
 | `src/js/log.js` | The log and chapter summaries |
 | `src/js/details.js` | Popups, Realm Paragon, step sources |

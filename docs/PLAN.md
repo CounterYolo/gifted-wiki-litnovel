@@ -20,7 +20,8 @@ Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and
 - 5c done: paths.js and rift.js; path popup split into pieces; tools scripts/move.js and scripts/fix-imports.js. The Non-Active Paths drawer stays in render.js until 5i (drawer tabs share one declaration).
 - 5d done: attributes.js (sheet rows, stat modes, Realm Paragon, Unallocated, basic popup).
 - 5e done: skills.js; the unmatched-seed list is read through unmatchedSeeds(cut). The Skill Seeds drawer stays in render.js until 5i.
-- Next: 5f (spells).
+- 5f done: spells.js. The Spells drawer stays in render.js until 5i.
+- Next: 5g (affinities and body features).
 - Half-done: none.
 
 ## Usage log
@@ -47,7 +48,8 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | 5b Sheet reading | 71 → 74 | 18 → 18 | estimate 8–12 session points |
 | 5c Paths | 74 → 81 | 18 → 19 | estimate 5–8; over because of the two tools |
 | 5d Attributes | 81 → 83 | 19 → 19 | estimate 5–8 session points |
-| 5e Skills and seeds | 83 → ? | 19 → ? | estimate 4–6 session points |
+| 5e Skills and seeds | 83 → 85 | 19 → 19 | estimate 4–6 session points |
+| 5f Spells | 85 → ? | 19 → ? | estimate 3–5 session points |
 
 ## Checklist
 
@@ -85,7 +87,7 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 - [x] 5c Paths: engine, lists, popup
 - [x] 5d Attributes: incl. Realm Paragon and stat modes
 - [x] 5e Skills and seeds
-- [ ] 5f Spells
+- [x] 5f Spells
 - [ ] 5g Affinities and body features
 - [ ] 5h AAs and boons
 - [ ] 5i Popups, log and summaries
