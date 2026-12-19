@@ -18,7 +18,7 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 
 | Chunk | Session % before → after | Week % before → after | Notes |
 |---|---|---|---|
-| 0 Housekeeping | 23 → ? | 12 → ? | done in the long original chat (large context) |
+| 0 Housekeeping | 23 → 24 | 12 → 12 (under 1) | done in the long original chat (large context); estimate was 1–3 session points |
 
 ## Checklist
 
