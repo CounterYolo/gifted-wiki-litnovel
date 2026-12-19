@@ -1,11 +1,12 @@
 import { renderAttributes } from "./attributes.js";
-import { SLOT_RE, aaLineage, aaTierFromDetails, circ, curCut, detail, hist, markInfo, rewardText, rowCh, skillHistory, skillParents, spellCircle, spellHist, srcTxt } from "./details.js";
+import { SLOT_RE, aaLineage, aaTierFromDetails, circ, curCut, hist, markInfo, rewardText, rowCh, spellCircle, spellHist, srcTxt } from "./details.js";
 import { ROMANS, SEED_GRADE_RANK } from "./engine.js";
-import { $, CORE_PTS, CORE_TYPES, VPLUS, bmcOf, bwcOf, chip, esc, fmtBmc, fmtN, row, tierOf } from "./helpers.js";
+import { $, CORE_PTS, CORE_TYPES, VPLUS, bmcOf, bwcOf, esc, fmtBmc, row, tierOf } from "./helpers.js";
 import { colorOf, pathHist, pathType, renderActivePaths, tagHTML } from "./paths.js";
-import { render, sel, start } from "./picker.js";
+import { sel, start } from "./picker.js";
 import { renderRift, riftList } from "./rift.js";
 import { COMBO_AFF } from "./settings.js";
+import { renderSkills, seedList, skillHistory, skillParents, unmatchedSeeds } from "./skills.js";
 import { app } from "./state.js";
 // ---------------- rendering ----------------
 
@@ -34,19 +35,7 @@ export function renderStats(D){
   // same list rows as the other drawers (Achievements, Skill Seeds…)
   fill("boons","boonCount",D.boons,b=>`<li><span class="boon">${esc(b)}</span></li>`);
   renderActivePaths(D);
-  const used=D.skills.items.reduce((s,x)=>s+(x[5]||0),0);
-  $("skillCount").textContent=`${used}/${D.skills.slots??"?"} slots`;
-  // Unavailable: skills he had earlier but no longer has (removed, merged or evolved), oldest first by when they left
-  const former=formerSkills(curCut());
-  const stb=$("skillTabs"); if(stb) stb.hidden=!former.length;
-  const sktab=former.length?SKILLTAB:"available";
-  document.querySelectorAll("#skillTabs button").forEach(b=>{ b.querySelector("i").textContent=b.dataset.t==="available"?D.skills.items.length:former.length; b.setAttribute("aria-pressed",b.dataset.t===sktab?"true":"false"); });
-  if(sktab==="unavailable"){ $("skills").innerHTML=former.map(f=>`<div class="path former"><div class="top"><span class="name">${esc(f.name)}</span><span class="skmeta"><span class="chipcell">${chip(f.g)}</span><span class="slots">${f.sl?`${f.sl} slot${f.sl>1?"s":""}`:""}</span></span><span class="num">${(a=>a===rowCh(f.k)?`Ch. ${a}`:`Ch. ${a}–${rowCh(f.k)}`)(rowCh(f.from))}</span></div></div>`).join(""); return; }
-  $("skills").innerHTML=D.skills.items.length?[...D.skills.items].sort((x,y)=>((y[5]||0)-(x[5]||0))||(((y[2]||0)/(y[3]||100))-((x[2]||0)/(x[3]||100)))).map(([k,g,c,m,p,sl])=>{
-    const pct=c!=null&&m?Math.min(100,c/m*100):null;
-    return `<div class="path"><div class="top"><span class="name">${esc(k)}</span><span class="skmeta"><span class="chipcell">${chip(g)}</span><span class="slots">${sl?`${sl} slot${sl>1?"s":""}`:""}</span></span>
-      ${pct!=null?`<span class="num">${fmtN(c,m,p)}</span>`:""}</div>
-      ${pct!=null?`<div class="bar"><i class="skill" style="--c:var(--t${tierOf(g)});width:${pct}%"></i></div>`:""}</div>`}).join(""):'<div class="row empty">None yet</div>';
+  renderSkills(D);
 }
 // Misc. Statistics: everything is worked out from the sheet rows up to the chosen chapter
 export const isExternal=t=>/\b(bought|given|gift(?:ed)?)\b/i.test(String(t||""));
@@ -131,39 +120,9 @@ export function infoStatList(key,cut){ const tbl=(head,rows)=>`<table class="ift
 export function infoLost(key,cut){ const L=stepLosses(cut), tot=L.reduce((t,x)=>t+x.lost,0);
   return `<div class="ifhead"><b>Steps lost</b><span class="num">${tot}</span></div>
     ${L.length?`<table class="iftab"><thead><tr><th>Ch.</th><th>Path</th><th>Lost</th><th>How</th></tr></thead><tbody>${L.map(x=>`<tr><td>${rowCh(x.k)}</td><td>Path of ${esc(x.n.replace(/^Path of /,""))}</td><td class="num">${x.lost}</td><td>${x.to}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">No steps lost yet.</p>'}`; }
-export function formerSkills(cut){ const H=hist(), D=H[cut], cur=new Set(D.skills.items.map(x=>x[0])), seen=new Map();
-  for(let k=1;k<=cut;k++){ const now=new Set(H[k].skills.items.map(x=>x[0]));
-    H[k-1].skills.items.forEach(x=>{ if(!now.has(x[0])&&!cur.has(x[0])) seen.set(x[0],{name:x[0],g:x[1],sl:x[5],k,from:skillHistory(x[0],k).first}); }); }
-  return [...seen.values()].sort((a,b)=>a.k-b.k); }
-export let SKILLTAB="available";
 
 export function li(n,t){ return `<li><span>Path of ${esc(n)}${t?`<span class="tier ${colorOf(n)}">${ROMANS[t]}</span>`:""}${tagHTML(n)}</span></li>`; }
-// every skill seed earned or bought up to row `cut`, and what became of it
-export let SEED_UNMATCHED=[];   // "given" rows that matched no seed the character still had (filled by seedList)
-export function seedList(cut){ const out=[], rows=app.LOGROWS.slice(0,cut); SEED_UNMATCHED=[];
-  rows.forEach((r,i)=>{ const k=i+1, txt=String(r.text||"");
-    if(/^skill seed .* used/i.test(txt)) return;
-    (String(r.other||"").match(/Skill Seed \([^)]+\) \([^)]+\)(, kept as a physical object)?/gi)||[]).forEach(m=>{ const t=m.match(/Skill Seed \(([^)]+)\) \(([^)]+)\)/i);
-      out.push({k,ch:r.ch,type:t[1],grade:t[2],label:`${t[1]} (${t[2]})`,how:srcTxt(k),kept:/physical object/i.test(m)}); });
-    if(/^bought/i.test(txt)) (String(r.other||"").match(/Skill: [^,;]+/g)||[]).forEach(m=>{ const sk=m.replace(/^Skill:\s*/,""), g=(sk.match(/\((Minor|Lesser|Greater|Superior)\)/i)||[])[1]||"";
-      const nm=sk.replace(/\s*\((Minor|Lesser|Greater|Superior)\)$/i,""), dt=detail("Skill",nm,g), ty=dt&&String(dt.grade).split("/")[1]?String(dt.grade).split("/")[1].trim():null;   // seed type from the Details tab ("Minor / Laundry")
-      out.push({k,ch:r.ch,type:ty,grade:g,label:ty?`${ty} (${g})`:`${g?g+" ":""}skill seed (bought)`,how:"bought",state:"used",res:`Used immediately: ${sk.replace(/\s*\((Minor|Lesser|Greater|Superior)\)$/i,"")}`}); }); });
-  rows.forEach((r,i)=>{ const m=String(r.text||"").match(/^Skill Seed \(([^)]+)\) \(([^)]+)\) used/i);
-    if(m){ const s=out.find(x=>!x.state&&x.type&&x.type.toLowerCase()===m[1].toLowerCase()&&x.grade.toLowerCase()===m[2].toLowerCase()&&x.k<i+1);
-      if(s){ const sk=(String(r.other||"").match(/Skill: ([^,;]+)/)||[])[1]||"a skill"; s.state="used";
-        s.res=`${s.ch===r.ch?"Used immediately":"Kept as a physical object, used Ch. "+r.ch}: ${sk.replace(/\s*\((Minor|Lesser|Greater|Superior)\)$/i,"")}`; } }
-    // "Skill Seed (Claws) (Lesser) given to Nazim": relinquished (the Notes say what for)
-    const gv=String(r.text||"").match(/^Skill Seed \(([^)]+)\) \(([^)]+)\) given\s+(.+)$/i);
-    // the type matches singular or plural ("Swords" finds a "Sword" seed); a row that finds no seed is listed as unmatched, not skipped
-    const sing=t=>String(t||"").toLowerCase().trim().replace(/s$/,"");
-    if(gv){ const s=out.find(x=>!x.state&&x.type&&sing(x.type)===sing(gv[1])&&x.grade.toLowerCase()===gv[2].toLowerCase()&&x.k<i+1);
-      if(!s) SEED_UNMATCHED.push({k:i+1,ch:r.ch,text:r.text});
-      if(s){ s.state="given"; s.relK=i+1; const why=String(r.notes||"").trim(); s.res=`${s.ch===r.ch?"":"Kept as a physical object, "}given Ch. ${r.ch}: ${gv[3].trim()}${why?` (${why})`:""}`; } }
-    const sold=String(r.notes||"").match(/(Minor|Lesser|Greater|Superior) (\w[\w -]*?) skill seed sold/i);
-    if(sold){ const s=out.find(x=>!x.state&&x.type&&x.type.toLowerCase()===sold[2].toLowerCase()&&x.grade.toLowerCase()===sold[1].toLowerCase());
-      if(s){ s.state="sold"; s.relK=i+1; s.res=`${s.ch===r.ch?"Sold":"Kept as a physical object, sold"} Ch. ${r.ch}${/auction/i.test(r.notes)?" (auction house)":""}`; } } });
-  out.forEach(x=>{ if(!x.state){ x.state="have"; x.res="Still has it as a physical object"; } });
-  return out; }
+   // "given" rows that matched no seed the character still had (filled by seedList)
 
 export function fill(id,cid,arr,html){ $(cid).textContent=`(${arr.length})`; $(id).innerHTML=arr.length?arr.map(html).join(""):'<li class="empty">None</li>'; }
 // Affinities Bastian can cast with: his own (T1), plus combined ones reachable through two of his affinities (T2).
@@ -243,7 +202,7 @@ export function renderDrawers(S){
   fill("seedList","seedCount",sg[SEEDTAB],x=>`<li><span data-si="${x.i}"${x.state==="have"?"":' class="equipped"'}>${esc(x.label)}</span><span class="sub seedchs"><span>Ch. ${x.ch}</span><span>${SEEDTAB==="available"?"":`Ch. ${seedEnd(x)}`}</span></span></li>`);
   if(sg[SEEDTAB].length) $("seedList").insertAdjacentHTML("afterbegin",`<li class="seedhead"><span></span><span class="seedchs"><span>Acquired</span><span>${SEEDTAB==="available"?"":SEEDTAB==="used"?"Used":"Relinquished"}</span></span></li>`);   // Available keeps the empty 2nd column so "Acquired" sits in the same spot
   // a "given" row that matched no seed: said under the list, never skipped silently
-  { const um=SEED_UNMATCHED.slice(); seedList(curCut()); const U=SEED_UNMATCHED; if(U.length) $("seedList").insertAdjacentHTML("beforeend",U.map(u=>`<li><span class="warn">Not matched: ${esc(u.text)} (Ch. ${u.ch}): no seed of that type and grade was left</span></li>`).join("")); SEED_UNMATCHED=um; }
+  { const U=unmatchedSeeds(curCut()); if(U.length) $("seedList").insertAdjacentHTML("beforeend",U.map(u=>`<li><span class="warn">Not matched: ${esc(u.text)} (Ch. ${u.ch}): no seed of that type and grade was left</span></li>`).join("")); }
   fill("achList","achCount",S.achievements,e=>`<li><span>${esc(e.text.replace(/ - .*/,""))}</span><span class="sub">Ch. ${e.ch}</span></li>`);
   const aff=castableAff(S);
   // order: by how strong the affinity is (own or reached through a combined one alike: Shadow, then Dream, then Life),
@@ -342,9 +301,6 @@ export let fitTimer;
 
 // start-up: run by main.js once every part is loaded, in the original order
 export function init(){
-  (function(){ try{ const v=localStorage.getItem("skillTab"); if(["available","unavailable"].includes(v)) SKILLTAB=v; }catch(e){} })();
-  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#skillTabs button"); if(!b) return;
-    e.preventDefault(); SKILLTAB=b.dataset.t; try{ localStorage.setItem("skillTab",SKILLTAB); }catch(e){} render(+sel.value); });
   (function(){ try{ const v=localStorage.getItem("aaTab"); if(["slotted","evolved","available"].includes(v)) AATAB=v; }catch(e){} })();
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#aaTabs button"); if(!b) return;
     e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; AATAB=b.dataset.t; try{ localStorage.setItem("aaTab",AATAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });

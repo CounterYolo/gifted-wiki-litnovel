@@ -17,6 +17,7 @@ import "./js/how-panel.js";
 import { init as init0 } from "./js/engine.js";
 import { init as init1 } from "./js/render.js";
 import { init as initRift } from "./js/rift.js";
+import { init as initSkills } from "./js/skills.js";
 import { init as init2 } from "./js/log.js";
 import { init as init3 } from "./js/details.js";
 import { init as initAttributes } from "./js/attributes.js";
@@ -28,6 +29,7 @@ import { exposeForTests } from "./js/test-hook.js";
 // start-up code of each part, in the original order
 init0();
 init1();
+initSkills();   // was part of render.js start-up (before the rift lines)
 initRift();   // was part of render.js start-up
 init2();
 init3();

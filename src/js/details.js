@@ -5,9 +5,10 @@ import { AA_TIERS, CHARS, applyRow, cap, newState, pathName, snapshot, splitList
 import { $, CORE_TYPES, bmcOf, bwcOf, chip, esc, fmtAge, fmtBmc, row, tierOf } from "./helpers.js";
 import { infoPath, pathAchievements, rewardSplit } from "./paths.js";
 import { sel, start } from "./picker.js";
-import { aaIsSecondEvo, affFor, bmaOf, castableAff, infoAdded, infoLost, infoStatList, seedList } from "./render.js";
+import { aaIsSecondEvo, affFor, bmaOf, castableAff, infoAdded, infoLost, infoStatList } from "./render.js";
 import { infoRift } from "./rift.js";
 import { COMBO_AFF } from "./settings.js";
+import { infoSeed, infoSkill } from "./skills.js";
 import { app } from "./state.js";
 // ---------------- item details (Popup info / Dropdown info) ----------------
 // Everything here is worked out from the Bastian tab rows up to the chosen chapter (no spoilers).
@@ -183,61 +184,6 @@ export function rewardText(r,oth,cut){ const t=REWARD_COLS.map(([key,fmt])=>{ co
   const k=app.LOGROWS.indexOf(r)+1, f=k&&heldFates(cut??curCut())[k];
   return f?t.replace(/\(not yet allocated\)/i,`(allocated Ch. ${f.ch}: ${f.to.join(", ")})`):t; }
 
-// skills: history of the skill, plus whatever evolved or merged into it ("merged from: A, B" in the Notes of the row it was gained on)
-export function skillHistory(name,cut){ const H=hist(); let first=null, steps=[], prev=null, last=null;
-  for(let k=1;k<=cut;k++){ const s=H[k].skills.items.find(x=>x[0]===name); const p=H[k-1].skills.items.find(x=>x[0]===name);
-    if(s&&!p&&first==null) first=k; if(p&&!s){ last={k,lvl:p[2],g:p[1],ap:p[4],sl:p[5]}; }
-    if(s&&(!prev||prev[1]!==s[1]||prev[5]!==s[5])) steps.push({k,g:s[1],sl:s[5]}); if(s) prev=s; }
-  const gain=first?causeRow(first,new RegExp(reEsc2(name),"i")):null;
-  return {first,gain,steps,last}; }
-// what became of a skill that left the list at row k: evolved into, merged into, or removed
-export function skillFate(name,k){ const H=hist(), before=new Set(H[k-1].skills.items.map(x=>x[0]));
-  for(const x of H[k].skills.items){ if(before.has(x[0])) continue; const {evolved,merged}=skillParents(x[0],k);
-    if(evolved===name) return `${/upgrad/i.test(srcTxt(skillHistory(x[0],k).gain))?"Upgraded":"Evolved"} into ${x[0]} in Ch. ${rowCh(k)}`;
-    if(merged.includes(name)) return `Merged into ${x[0]} in Ch. ${rowCh(k)}`; }
-  return `Removed in Ch. ${rowCh(k)}`; }
-export function skillParents(name,cut){ const h=skillHistory(name,cut); if(!h.first) return {h,evolved:null,merged:[]};
-  const r=app.LOGROWS[h.gain-1], m=String(r.notes||"").match(/merged from:\s*([^;]+)/i);
-  let parents=m?m[1].split(/,\s*|\s+&\s+|\s+and\s+/).map(x=>x.trim()).filter(Boolean):[];
-  if(!parents.length){ const H=hist(), a=new Set(H[h.first].skills.items.map(x=>x[0])); parents=H[h.first-1].skills.items.map(x=>x[0]).filter(x=>!a.has(x)); }
-  // the parent named in the row text evolved into it; with no merge note, a single parent is an evolution too
-  const evolved=parents.find(p=>new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i").test(r.text||""))||(!m&&parents.length===1?parents[0]:null);
-  return {h,evolved,merged:parents.filter(p=>p!==evolved)}; }
-// for a skill gained by using a seed: the row that gave that seed (the nth use of a seed type matches the nth time it was gained)
-export function seedSource(k){ const t=srcTxt(k), m=t.match(/^Skill Seed \((.+?)\) \((.+?)\) used/i);
-  if(m){ const key=`skill seed (${m[1]}) (${m[2]})`.toLowerCase(); let uses=0, got=0;
-    for(let j=1;j<k;j++) if(srcTxt(j).toLowerCase().startsWith(key+" used")) uses++;
-    for(let j=1;j<k;j++) if(String(app.LOGROWS[j-1].other||"").toLowerCase().includes(key)){ if(got===uses) return {dt:"Seed acquired",dd:`Ch. ${rowCh(j)}: ${srcTxt(j)}`}; got++; }
-    return {dt:"Seed acquired",dd:"not found in the sheet"}; }
-  if(/^bought/i.test(t)) return {dt:"Acquired",dd:`Ch. ${rowCh(k)}: bought (not earned from a path)`};
-  return null; }
-export function gainTxt(k,evolved,merged){ const t=srcTxt(k);
-  if(evolved&&/at end of path/i.test(t)) return `${evolved} evolved into it${merged.length?` (with ${merged.join(", ")} merged in)`:""}: skill advancement, not a path reward`;
-  return t; }
-export function skillBlock(name,cut,depth,lead){ const {h,evolved,merged}=skillParents(name,cut); if(!h.first) return "";
-  const lvl=h.last?skillFate(name,h.last.k):"";
-  // grade, slots and level: now for a current skill, last recorded for a former one
-  const D=hist()[cut], cur=D.skills.items.find(x=>x[0]===name);
-  const g=cur?cur[1]:h.last?h.last.g:(h.steps[h.steps.length-1]?.g||""), sl=cur?cur[5]:h.last?h.last.sl:null;
-  const lv=cur?(cur[2]==null?null:cur[2]+(cur[4]?"+":"")):h.last?(h.last.ap&&h.last.lvl<=1?null:h.last.lvl+(h.last.ap?"+":"")):null;
-  const kids=[evolved,...merged].filter(Boolean);
-  return `<div class="ifskill${depth?" sub":""}"><div class="ifhead"><b>${esc(name)}</b> ${chip(g)}${sl?`<span class="ifsl">${sl} slot${sl>1?"s":""}</span>`:""}${cur?`<span class="iflv">${lv==null?"?":lv}/100</span>`:""}</div>
-    ${lead||""}${(h.steps.map(s=>s.g).filter((g,i,a)=>a.indexOf(g)===i)).map(g=>descPH("Skill",name,g)).join("")}
-    <dl class="ifdl">${(sd=>sd?`<dt>${sd.dt}</dt><dd>${esc(sd.dd)}</dd>`:"")(seedSource(h.gain))}<dt>Gained</dt><dd>Ch. ${rowCh(h.gain)}: ${esc(gainTxt(h.gain,evolved,merged))}</dd>
-    ${h.steps.length>1?`<dt>Skill advancement</dt><dd>${h.steps.slice(1).map(s=>`Ch. ${rowCh(s.k)}: ${esc(s.g)}, ${s.sl} slot${s.sl>1?"s":""}`).join("; ")}</dd>`:""}
-    ${evolved?`<dt>Evolved from</dt><dd>${esc(evolved)}</dd>`:""}${merged.length?`<dt>Merged in</dt><dd>${merged.map(esc).join(", ")}</dd>`:""}
-    ${lvl?`<dt>Ended</dt><dd>${esc(lvl)}</dd>`:""}</dl>
-    ${depth<2?kids.map(c=>skillBlock(c,cut,depth+1)).join(""):""}</div>`; }
-export function infoSkill(name,cut){ const b=skillBlock(name,cut,0); return b||'<p class="muted">Not gained yet.</p>'; }
-
-// achievements: i = position in the Achievements list (the sheet's rows marked Achievement? = Yes, in order)
-// a skill seed: where it came from and what became of it
-export function infoSeed(i,cut){ const x=seedList(cut)[+i]; if(!x) return '<p class="muted">Not gained yet.</p>';
-  const m=x.res.match(/^(.*?)(?:,\s*)?(used|sold|given)\b(.*)$/i), kept=/physical object/i.test(x.res);
-  return `<div class="ifhead"><b>${esc(x.type?`Skill Seed (${x.type})`:"Skill Seed")}</b> ${chip(x.grade)}</div>
-    <dl class="ifdl"><dt>${x.how==="bought"?"Bought":"Gained"}</dt><dd>Ch. ${x.ch}${x.how==="bought"?"":`: ${esc(x.how)}`}</dd>
-    ${kept?`<dt>Kept</dt><dd>as a physical object</dd>`:""}
-    <dt>${x.state==="used"?"Used":x.state==="sold"?"Sold":x.state==="given"?"Given":"Now"}</dt><dd>${esc(x.state==="have"?"still has it":(m?(m[2]+m[3]).replace(/^(used|sold|given)\s*/i,"").replace(/^immediately:\s*/i,`immediately (Ch. ${x.ch}): `).replace(/^Ch\. (\d+):\s*/,"Ch. $1 → "):x.res))}</dd></dl>`; }
 export function infoAch(i,cut){ i=+i; let n=-1, k=null; for(let j=1;j<=cut;j++) if(/^y/i.test(app.LOGROWS[j-1].ach||"")&&++n===i){ k=j; break; }
   if(k==null) return '<p class="muted">Not earned yet.</p>';
   const r=app.LOGROWS[k-1], H=hist();

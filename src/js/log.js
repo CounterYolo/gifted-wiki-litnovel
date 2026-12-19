@@ -2,7 +2,8 @@ import { hist, spellCircle } from "./details.js";
 import { RENAME_RE, ROMANS, SEED_GRADE_RANK, computeStatus, keptRow, pathName, splitList } from "./engine.js";
 import { esc, isNum } from "./helpers.js";
 import { render, sel } from "./picker.js";
-import { SEED_UNMATCHED, aaEvolved, aaEvolvedCounted, affFor, castableAff, seedList } from "./render.js";
+import { aaEvolved, aaEvolvedCounted, affFor, castableAff } from "./render.js";
+import { seedList, unmatchedSeeds } from "./skills.js";
 import { app } from "./state.js";
 // ---------------- log list ----------------
 export function entryHTML(r){
@@ -25,7 +26,7 @@ export function chapterSummaryHTML(first,last,es){
   add("Achievements",es.filter(e=>/^y/i.test(e.ach||"")).map(e=>e.text));
   add("Paths renamed",renamed.map(([o,n])=>`Path of ${o} → Path of ${n}`));
   // skill seeds given away or sold in these rows, each on its own
-  { seedList(last); add("Skill seed rows with no matching seed",SEED_UNMATCHED.filter(u=>u.k>first&&u.k<=last).map(u=>`${u.text}: no seed of that type and grade was left to give`)); }
+  { add("Skill seed rows with no matching seed",unmatchedSeeds(last).filter(u=>u.k>first&&u.k<=last).map(u=>`${u.text}: no seed of that type and grade was left to give`)); }
   add("Skill seeds relinquished",seedList(last).filter(x=>(x.state==="given"||x.state==="sold")&&x.relK>first&&x.relK<=last).sort((a,b)=>{ const R=SEED_GRADE_RANK; return String(a.type).localeCompare(String(b.type))||((R[String(a.grade).toLowerCase()]??9)-(R[String(b.grade).toLowerCase()]??9)); }).map(x=>`${x.label}: ${x.res.replace(/^Kept as a physical object, /,"").replace(/ Ch\. \d+:?/,"")}`));
   // paths
   const known=S=>new Set([...S.paths.items.map(p=>p[0]),...S.dormant,...S.available,...S.completed]);
