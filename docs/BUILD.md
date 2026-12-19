@@ -46,9 +46,10 @@ In `tests/`, run in Chromium against the built `tracker-claude.html`, with the G
 | File | Checks |
 |---|---|
 | `numbers.spec.js` | At every chapter-picker entry, for Bastian, Kalin and Vana: name, class, attributes, held Unallocated, AAs (slotted, earned, values, counts), Realm Paragon, affinities (own and castable), body features, boons, paths (every state, type, tier, steps), rift and dungeon paths, skills, spells, seeds, achievement count. No page errors. |
-| `snapshots/numbers-*.json` | The saved results, one line per field per chapter |
+| `text.spec.js` | The text of every popup (every attribute, AA, body feature, boon, path, skill including former ones, seed, spell, own and reached affinity, rift path, achievement, slot count and Misc. Statistics item) at the latest chapter, plus Bastian at his last entry before Ch. 189 (before Realm Paragon); no popup may fail to build. The text of every group in both log summary views (Chapter summary, Age summary). |
+| `snapshots/*.json` | The saved results, one line per field per entry |
 
-A failure lists the first differences by chapter and field, e.g. `Ch. 203 (9 yrs 7 mo) basic/0/1: saved 162, now 161`.
+A failure lists the first differences by chapter and field, e.g. `Ch. 203 (9 yrs 7 mo) basic/0/1: saved 162, now 161`; for popups and summaries, the first line that differs.
 
 On another computer the browser is installed once with `npx playwright install chromium`.
 

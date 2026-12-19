@@ -7,6 +7,10 @@ function diffs(a, b, path = "", out = []){
   if (JSON.stringify(a) === JSON.stringify(b)) return out;
   if (a && b && typeof a === "object" && typeof b === "object"){
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) diffs(a[k], b[k], path + "/" + k, out);
+  } else if (typeof a === "string" && typeof b === "string" && (a.includes("\n") || b.includes("\n"))){
+    // long text (a popup, a summary): the first line that differs
+    const x = a.split("\n"), y = b.split("\n"); let i = 0; while (i < x.length && x[i] === y[i]) i++;
+    out.push(`${path} line ${i + 1}: saved ${JSON.stringify(x[i] ?? "(no line)")}, now ${JSON.stringify(y[i] ?? "(no line)")}`);
   } else out.push(`${path}: saved ${JSON.stringify(a)}, now ${JSON.stringify(b)}`);
   return out;
 }

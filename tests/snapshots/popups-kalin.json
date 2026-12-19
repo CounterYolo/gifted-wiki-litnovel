@@ -1,0 +1,350 @@
+[
+ {
+  "point": "Ch. 147 (10 yrs): basic|Strength",
+  "text": "Strength\n132\nIncreases user's physical strength\nGAINED SO FAR\n+32 from paths\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+3\t103\tPath of Swordplay I-X\n147\t+2\t105\tPath of Acrobatics I-X\n147\t+4\t109\tPath of Parrying I-X\n147\t+8\t117\tPath of Body Strengthening I-X\n147\t+3\t120\tPath of Walking I-X\n147\t+4\t124\tPath of Mobility I-X\n147\t+2\t126\tPath of Dodging I-X\n147\t+1\t127\tPath of Swords I-V\n147\t+3\t130\tPath of Crawling I-V\n147\t+2\t132\tPath of Deflection I-IV"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): basic|Stamina",
+  "text": "Stamina\n119\nIncreases user's physical stamina\nGAINED SO FAR\n+19 from paths\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+2\t102\tPath of Swordplay I-X\n147\t+4\t106\tPath of Running I-X\n147\t+8\t114\tPath of Endurance I-X\n147\t+2\t116\tPath of Walking I-X\n147\t+1\t117\tPath of Swords I-V\n147\t+2\t119\tPath of Crawling I-V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): basic|Coordination",
+  "text": "Coordination\n154\nIncreases user's precision of movement & reaction time\nGAINED SO FAR\n+54 from paths\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+3\t103\tPath of Swordplay I-X\n147\t+6\t109\tPath of Acrobatics I-X\n147\t+4\t113\tPath of Running I-X\n147\t+8\t121\tPath of Balance I-X\n147\t+4\t125\tPath of Parrying I-X\n147\t+3\t128\tPath of Walking I-X\n147\t+4\t132\tPath of Mobility I-X\n147\t+8\t140\tPath of Coordination I-X\n147\t+6\t146\tPath of Footwork I-X\n147\t+6\t152\tPath of Dodging I-X\n147\t+2\t154\tPath of Enhanced Speed I-II"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): basic|Mental",
+  "text": "Mental\n174\nIncreases user's mental ability to recall & process information\nDoes NOT influence raw intelligence of user\nGAINED SO FAR\n+74 from paths\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+8\t108\tPath of Persuasion I-X\n147\t+8\t116\tPath of Linguistics - Helenian I-X\n147\t+8\t124\tPath of Writing - Helenian I-X\n147\t+8\t132\tPath of Reading - Helenian I-X\n147\t+8\t140\tPath of Awareness I-X\n147\t+2\t142\tPath of Footwork I-X\n147\t+8\t150\tPath of Basic Numeracy I-X\n147\t+5\t155\tPath of Willpower I-V\n147\t+5\t160\tPath of Conversation I-V\n147\t+2\t162\tPath of Strategy I-III\n147\t+6\t168\tPath of Logistics I-VI\n147\t+6\t174\tPath of Laws - Helenian I-VI"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): basic|Aether",
+  "text": "Aether\n137\nIncreases potency of user's skills & spells\nGAINED SO FAR\n+37 from paths\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+8\t108\tPath of Aether Sensing I-X\n147\t+8\t116\tPath of Aether Manipulation I-X\n147\t+8\t124\tPath of Wind Magic I-X\n147\t+8\t132\tPath of Lightning Magic I-X\n147\t+2\t134\tPath of the Whispering Wind I-II\n147\t+2\t136\tPath of Strong Winds I-II\n147\t+1\t137\tPath of Aether Control I-III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Aethersensing",
+  "text": "Aethersensing\nT1 AA\n124\nLets user sense its own aether to recognize complex aether shapes\nPath of Aethersensing (B) X; one of two AA's required to freely cast magic & learn spells\nUNLOCKED\nCh. 147 as Aethersensing (T1): Path of Aether Sensing I-X\nSLOTTED\nCh. 147\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+6\t106\tPath of the Whispering Wind I-II\n147\t+1\t107\tPath of Deflection I-IV\n147\t+4\t111\tPath of Enhanced Speed I-II\n147\t+12\t123\tPath of Aethersensitivity I-III\n147\t+1\t124\tAchievements (combined line from the author's sheet)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Aether Manipulation",
+  "text": "Aether Manipulation\nT1 AA\n140\nLets user control and freely direct it's own aether\nPath of Aether Manipulation (B) X; one of two AA's required to freely cast magic & learn spells\nUNLOCKED\nCh. 147 as Aether Manipulation (T1): Path of Aether Manipulation I-X\nSLOTTED\nCh. 147\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+12\t112\tPath of the Forked Strike I-III\n147\t+1\t113\tPath of the Windblade I\n147\t+4\t117\tPath of Kinetic Magic I\n147\t+5\t122\tPath of Deflection I-IV\n147\t+6\t128\tPath of Strong Winds I-II\n147\t+12\t140\tPath of Aether Control I-III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Charm",
+  "text": "Charm\nT1 AA\n115\nLets user's truths be more convincing\nPath of Persuasion (B) X\nUNLOCKED\nCh. 147 as Charm (T1): Path of Persuasion I-X\nSLOTTED\nCh. 147\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+6\t106\tPath of Leadership I-III\n147\t+9\t115\tAchievements (combined line from the author's sheet)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Gifted",
+  "text": "Gifted\nT3 AA\n200\nIncreases the rate at which user progresses on ALL paths (including ALL class paths)\nPath of Exceptionalism (E) II; upgrade to Talented AA\nUNLOCKED\nCh. 147 as Talented (T2): Path of Exceptionalism I\nSLOTTED\nCh. 147 as Talented\nEVOLVED\nCh. 147: Talented (T2) → Gifted (T3): Path of Exceptionalism II\nCAP\n250 until the Basic Class Path is completed\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+3\t103\tPath of Aether Sensing I-X (unallocated kept until Talented was taken)\n147\t+3\t106\tPath of the Completionist I (unallocated kept until Talented was taken)\n147\t+3\t109\tPath of Aether Manipulation I-X (unallocated kept until Talented was taken)\n147\t+3\t112\tPath of Swordplay I-X (unallocated kept until Talented was taken)\n147\t+3\t115\tPath of Persuasion I-X (unallocated kept until Talented was taken)\n147\t+3\t118\tPath of Linguistics - Helenian I-X (unallocated kept until Talented was taken)\n147\t+3\t121\tPath of the Completionist II (unallocated kept until Talented was taken)\n147\t+3\t124\tPath of Writing - Helenian I-X\n147\t+3\t127\tPath of Reading - Helenian I-X\n147\t+3\t130\tPath of Acrobatics I-X\n147\t+3\t133\tPath of Running I-X\n147\t+3\t136\tPath of Balance I-X\n147\t+3\t139\tPath of Parrying I-X\n147\t+3\t142\tPath of Endurance I-X\n147\t+3\t145\tPath of Body Strengthening I-X\n147\t+3\t148\tPath of Awareness I-X\n147\t+3\t151\tPath of Walking I-X\n147\t+3\t154\tPath of Mobility I-X\n147\t+3\t157\tPath of Coordination I-X\n147\t+3\t160\tPath of Footwork I-X\n147\t+3\t163\tPath of Dodging I-X\n147\t+3\t166\tPath of Wind Magic I-X\n147\t+3\t169\tPath of Basic Numeracy I-X\n147\t+3\t172\tPath of Lightning Magic I-X\n147\t+11\t183\tPath of Swords I-V\n147\t+10\t193\tPath of the Windborne I-VI\n147\t+4\t197\tPath of Strategy I-III\n147\t+2\t199\tPath of the Blademaster I\n147\t+1\t200\tPath of the Windblade I"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Nimble",
+  "text": "Nimble\nT1 AA\nNo description yet.\nPath of Acrobatics (B) X\nUNLOCKED\nCh. 147 as Nimble (T1): Path of Acrobatics I-X\nNo changes yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Balance",
+  "text": "Balance\nT1 AA\nNo description yet.\nPath of Balance (B) X\nUNLOCKED\nCh. 147 as Balance (T1): Path of Balance I-X\nNo changes yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Endurance",
+  "text": "Endurance\nT1 AA\nLets user more easily endure physical stress and strain\nPath of Endurance (B) X\nUNLOCKED\nCh. 147 as Endurance (T1): Path of Endurance I-X\nNo changes yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Awareness",
+  "text": "Awareness\nT1 AA\nLets user more easily detect changes around itself\nPath of Awareness (B) X\nUNLOCKED\nCh. 147 as Awareness (T1): Path of Awareness I-X\nNo changes yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Mobility",
+  "text": "Mobility\nT1 AA\nLets user move more quickly\nPath of Mobility (B) X\nUNLOCKED\nCh. 147 as Mobility (T1): Path of Mobility I-X\nNo changes yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Windcaller",
+  "text": "Windcaller\ntier unknown AA\nNo description yet.\nUNLOCKED\nCh. 147 as Windcaller (tier unknown): Path of Light Breezes I-V\nNo changes yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Swordsmanship",
+  "text": "Swordsmanship\nT2 AA\nLets user use swords more effectively, minor boost to physical performance and minor path boost for sword-related paths (including related class paths)\nPath of Swords (A) V; path bonus doesn't stack with Talented/Gifted AA's\nUNLOCKED\nCh. 147 as Swordsmanship (T2): Path of Swords I-V\nNo changes yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): body|Aether Core",
+  "text": "Aether Core\nGREATER\n150\nThe reserve (volume) of total aether in user\nscaling: Minor, Lesser, Greater, Superior, Exalted\nCH.\tGRADE\tRATING\tBMC\tFROM\n0\tLesser\t150\t11.66\tBorn with his bloodline path\n147\tGreater\t100\t25\tPath of the Windborne I-VI\n147\tGreater\t150\t58.33\tDrank expensive aether potions"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): body|Aether Channels",
+  "text": "Aether Channels\nSTRONG\n150\nThe throughput of aether in user\nscaling: Weak, Moderate, Strong, Potent, Perfect\nCH.\tGRADE\tRATING\tBWC\tFROM\n0\tModerate\t150\t11.66\tBorn with his bloodline path\n147\tStrong\t100\t25\tPath of the Windborne I-VI\n147\tStrong\t150\t58.33\tDrank expensive aether potions"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|the Windborne",
+  "text": "Path of the Windborne\n(B)\nVI500\nNOW\nDormant (not slotted) at tier VI\nUNLOCKED\nCh. 0: Born with his bloodline path\nCH.\tTIER\tREWARDS\n147\tI–VI\tUnallocated +10 (Gifted); extra +1 affinity slot, Improved Wind Affinity, Improved Aether Core, Improved Aether Channels, extra +2 skill slots, extra +1 advanced attribute slot, Wind (Strong) Affinity\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+500\t500\t→ I–VI"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Aether Sensing",
+  "text": "Path of Aether Sensing\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Aether Sensing I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Aether Sensing (B); Advanced Attribute unlocked: Aethersensing; Aether +8\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|the Completionist",
+  "text": "Path of the Completionist\n(A)\nIV500\nEarns steps whenever another path is completed: 10 per basic, 20 per advanced, 40 per elite, plus the Talented/Gifted bonus at that moment, rounded down. Choose-a-path rewards spent on it also get the bonus. Rift & dungeon paths give none. The brackets after the steps show how much of that number the bonus added.\nNOW\nDormant (not slotted) at tier IV\nUNLOCKED\nCh. 147: Path of the Completionist I\nMADE ACTIVE\nCh. 147\nMADE DORMANT\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI\t—\n147\tII\t—\n147\tIII\textra +4 skill slots\n147\tIV\textra +1 advanced attribute slot\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tPath of Aether Sensing X completed\t+10\t10\t→ I\n147\tPath of Aether Manipulation X completed\t+10\t20\n147\tPath of Swordplay X completed\t+10\t30\n147\tPath of Persuasion X completed\t+10\t40\n147\tPath of Linguistics - Helenian X completed\t+10\t50\t→ II\n147\tPath of Writing - Helenian X completed\t+12\n(Talented added 2)\n\t62\n147\tPath of Reading - Helenian X completed\t+12\n(Talented added 2)\n\t74\n147\tPath of Acrobatics X completed\t+12\n(Talented added 2)\n\t86\n147\tPath of Running X completed\t+12\n(Talented added 2)\n\t98\n147\tPath of Balance X completed\t+12\n(Talented added 2)\n\t110\n147\tPath of Parrying X completed\t+12\n(Talented added 2)\n\t122\n147\tPath of Endurance X completed\t+12\n(Talented added 2)\n\t134\n147\tPath of Body Strengthening X completed\t+12\n(Talented added 2)\n\t146\n147\tPath of Awareness X completed\t+12\n(Talented added 2)\n\t158\n147\tPath of Walking X completed\t+12\n(Talented added 2)\n\t170\n147\tPath of Mobility X completed\t+13\n(Talented added 3)\n\t183\n147\tPath of Coordination X completed\t+13\n(Talented added 3)\n\t196\n147\tPath of Footwork X completed\t+13\n(Talented added 3)\n\t209\t→ III\n147\tPath of Dodging X completed\t+13\n(Talented added 3)\n\t222\n147\tPath of Wind Magic X completed\t+13\n(Talented added 3)\n\t235\n147\tPath of Basic Numeracy X completed\t+13\n(Talented added 3)\n\t248\n147\tPath of Lightning Magic X completed\t+13\n(Talented added 3)\n\t261\n147\tPath of Light Breezes V completed\t+26\n(Talented added 6)\n\t287\n147\tPath of Swords V completed\t+33\n(Gifted added 13)\n\t320\n147\tPlaceholder achievement: Completionist steps the author's sheet doesn't account for\t+180\n(Gifted added 80)\n\t500\t→ IV"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Aether Manipulation",
+  "text": "Path of Aether Manipulation\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Aether Manipulation I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Aether Manipulation (B); Advanced Attribute unlocked: Aether Manipulation; Aether +8\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Swordplay",
+  "text": "Path of Swordplay\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Swordplay I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Swordplay (B); Strength +3, Stamina +2, Coordination +3\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Exceptionalism",
+  "text": "Path of Exceptionalism\n(E)\nII115\nNOW\nActive at tier II\nUNLOCKED\nCh. 147: Complete 3 non-rudimentary paths before age 6\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI\tAdvanced Attribute unlocked: Talented; Unallocated +21 (Talented)\n147\tII\tAdvanced Attribute unlocked: Gifted (evolved from Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tPath of Persuasion X completed\t+5\t5\n147\tPath of Linguistics - Helenian X completed\t+5\t10\t→ I\n147\tPath of Writing - Helenian X completed\t+5\t15\n147\tPath of Reading - Helenian X completed\t+5\t20\n147\tPath of Acrobatics X completed\t+5\t25\n147\tPath of Running X completed\t+5\t30\n147\tPath of Balance X completed\t+5\t35\n147\tPath of Parrying X completed\t+5\t40\n147\tPath of Endurance X completed\t+5\t45\n147\tPath of Body Strengthening X completed\t+5\t50\n147\tPath of Awareness X completed\t+5\t55\n147\tPath of Walking X completed\t+5\t60\n147\tPath of Mobility X completed\t+5\t65\n147\tPath of Coordination X completed\t+5\t70\n147\tPath of Footwork X completed\t+5\t75\n147\tPath of Dodging X completed\t+5\t80\n147\tPath of Wind Magic X completed\t+5\t85\n147\tPath of Basic Numeracy X completed\t+5\t90\n147\tPath of Lightning Magic X completed\t+5\t95\n147\tPath of Light Breezes V completed\t+10\t105\t→ II\n147\tPath of Swords V completed\t+10\t115"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Persuasion",
+  "text": "Path of Persuasion\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Persuasion I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Persuasion (B); Advanced Attribute unlocked: Charm; Mental +8\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Linguistics - Helenian",
+  "text": "Path of Linguistics - Helenian\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Linguistics - Helenian I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Linguistics - Helenian (B); Mental +8\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Writing - Helenian",
+  "text": "Path of Writing - Helenian\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Writing - Helenian I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Writing - Helenian (B); Mental +8, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Reading - Helenian",
+  "text": "Path of Reading - Helenian\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Reading - Helenian I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Reading - Helenian (B); Mental +8, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Acrobatics",
+  "text": "Path of Acrobatics\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Acrobatics I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Acrobatics (B); Advanced Attribute unlocked: Nimble; Strength +2, Coordination +6, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Running",
+  "text": "Path of Running\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Running I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Running (B); Stamina +4, Coordination +4, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Balance",
+  "text": "Path of Balance\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Balance I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Balance (B); Advanced Attribute unlocked: Balance; Coordination +8, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Parrying",
+  "text": "Path of Parrying\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Parrying I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Parrying (B); Strength +4, Coordination +4, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Endurance",
+  "text": "Path of Endurance\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Endurance I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Endurance (B); Advanced Attribute unlocked: Endurance; Stamina +8, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Body Strengthening",
+  "text": "Path of Body Strengthening\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Body Strengthening I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Body Strengthening (B); Strength +8, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Awareness",
+  "text": "Path of Awareness\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Awareness I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Awareness (B); Advanced Attribute unlocked: Awareness; Mental +8, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Walking",
+  "text": "Path of Walking\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Walking I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Walking (B); Strength +3, Stamina +2, Coordination +3, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Mobility",
+  "text": "Path of Mobility\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Mobility I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Mobility (B); Advanced Attribute unlocked: Mobility; Strength +4, Coordination +4, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Coordination",
+  "text": "Path of Coordination\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Coordination I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Coordination (B); Coordination +8, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Footwork",
+  "text": "Path of Footwork\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Footwork I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Footwork (B); Coordination +6, Mental +2, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Dodging",
+  "text": "Path of Dodging\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Dodging I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Dodging (B); Strength +2, Coordination +6, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Wind Magic",
+  "text": "Path of Wind Magic\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Wind Magic I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Wind Magic (B); Aether +8, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Basic Numeracy",
+  "text": "Path of Basic Numeracy\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Basic Numeracy I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Basic Numeracy (B); Mental +8, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Lightning Magic",
+  "text": "Path of Lightning Magic\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Lightning Magic I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Lightning Magic (B); Aether +8, Unallocated +3 (Talented)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Light Breezes",
+  "text": "Path of Light Breezes\n(A)\nV1,000\nNOW\nCompleted at tier V\nUNLOCKED\nCh. 147: Path of Light Breezes I-V\nCOMPLETED\nCh. 147: reached tier V\nCH.\tTIER\tREWARDS\n147\tI–V\tUnlocked: Path of Light Breezes (A); Advanced Attribute unlocked: Windcaller\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+1,000\t1,000\t→ I–V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Swords",
+  "text": "Path of Swords\n(A)\nV1,000\nNOW\nCompleted at tier V\nUNLOCKED\nCh. 147: Path of Swords I-V\nCOMPLETED\nCh. 147: reached tier V\nCH.\tTIER\tREWARDS\n147\tI–V\tUnlocked: Path of Swords (A); Advanced Attribute unlocked: Swordsmanship; Strength +1, Stamina +1, Unallocated +11 (Gifted); Skill Seeds (number not given)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+1,000\t1,000\t→ I–V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Leadership",
+  "text": "Path of Leadership\n(A)\nIII200\nNOW\nDormant (not slotted) at tier III\nUNLOCKED\nCh. 147: Path of Leadership I-III\nCH.\tTIER\tREWARDS\n147\tI–III\tUnlocked: Path of Leadership (A); Charm +6; Skill Seed\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+200\t200\t→ I–III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Crawling",
+  "text": "Path of Crawling\n(B)\nV250\nNOW\nDormant (not slotted) at tier V\nUNLOCKED\nCh. 147: Path of Crawling I-V\nCH.\tTIER\tREWARDS\n147\tI–V\tUnlocked: Path of Crawling (B); Strength +3, Stamina +2\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+250\t250\t→ I–V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Willpower",
+  "text": "Path of Willpower\n(B)\nV250\nNOW\nDormant (not slotted) at tier V\nUNLOCKED\nCh. 147: Path of Willpower I-V\nCH.\tTIER\tREWARDS\n147\tI–V\tUnlocked: Path of Willpower (B); Mental +5\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+250\t250\t→ I–V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Conversation",
+  "text": "Path of Conversation\n(B)\nV250\nNOW\nDormant (not slotted) at tier V\nUNLOCKED\nCh. 147: Path of Conversation I-V\nCH.\tTIER\tREWARDS\n147\tI–V\tUnlocked: Path of Conversation (B); Mental +5\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+250\t250\t→ I–V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Strategy",
+  "text": "Path of Strategy\n(A)\nIII200\nNOW\nDormant (not slotted) at tier III\nUNLOCKED\nCh. 147: Path of Strategy I-III\nCH.\tTIER\tREWARDS\n147\tI–III\tUnlocked: Path of Strategy (A); Mental +2, Unallocated +4 (Gifted); Skill Seed\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+200\t200\t→ I–III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Logistics",
+  "text": "Path of Logistics\n(B)\nVI500\nNOW\nDormant (not slotted) at tier VI\nUNLOCKED\nCh. 147: Path of Logistics I-VI\nCH.\tTIER\tREWARDS\n147\tI–VI\tUnlocked: Path of Logistics (B); Mental +6\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+500\t500\t→ I–VI"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Laws - Helenian",
+  "text": "Path of Laws - Helenian\n(B)\nVI500\nNOW\nDormant (not slotted) at tier VI\nUNLOCKED\nCh. 147: Path of Laws - Helenian I-VI\nCH.\tTIER\tREWARDS\n147\tI–VI\tUnlocked: Path of Laws - Helenian (B); Mental +6\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+500\t500\t→ I–VI"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|the Forked Strike",
+  "text": "Path of the Forked Strike\n(A)\nIII200\nNOW\nDormant (not slotted) at tier III\nUNLOCKED\nCh. 147: Path of the Forked Strike I-III\nCH.\tTIER\tREWARDS\n147\tI–III\tUnlocked: Path of the Forked Strike (A); Aether Manipulation +12\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+200\t200\t→ I–III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|the Blademaster",
+  "text": "Path of the Blademaster\n(E)\nI10\nNOW\nActive at tier I\nUNLOCKED\nCh. 147: Path of the Blademaster I\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI\tUnlocked: Path of the Blademaster (E); Unallocated +2 (Gifted); extra +1 skill slot, Skill Seed\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10\t10\t→ I"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|the Windblade",
+  "text": "Path of the Windblade\n(E)\nI10\nNOW\nActive at tier I\nUNLOCKED\nCh. 147: Path of the Windblade I\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI\tUnlocked: Path of the Windblade (E); Unallocated +1 (Gifted), Unallocated +1 (Aether Manipulation); extra +1 skill slot, Skill Seed\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10\t10\t→ I"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Kinetic Magic",
+  "text": "Path of Kinetic Magic\n(A)\nI10\nNOW\nActive at tier I\nUNLOCKED\nCh. 147: Path of Kinetic Magic I\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI\tUnlocked: Path of Kinetic Magic (A); Aether Manipulation +4\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10\t10\t→ I"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|the Whispering Wind",
+  "text": "Path of the Whispering Wind\n(A)\nII50\nNOW\nActive at tier II\nUNLOCKED\nCh. 147: Path of the Whispering Wind I-II\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–II\tUnlocked: Path of the Whispering Wind (A); Aether +2, Aethersensing +6\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+50\t50\t→ I–II"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Deflection",
+  "text": "Path of Deflection\n(A)\nIV500\nNOW\nActive at tier IV\nUNLOCKED\nCh. 147: Path of Deflection I-IV\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–IV\tUnlocked: Path of Deflection (A); Strength +2, Unallocated +5 (Aether Manipulation), Unallocated +1 (Aethersensing); Skill Seed\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+500\t500\t→ I–IV"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Strong Winds",
+  "text": "Path of Strong Winds\n(A)\nII50\nNOW\nActive at tier II\nUNLOCKED\nCh. 147: Path of Strong Winds I-II\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–II\tUnlocked: Path of Strong Winds (A); Aether +2, Aether Manipulation +6\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+50\t50\t→ I–II"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Enhanced Speed",
+  "text": "Path of Enhanced Speed\n(A)\nII50\nNOW\nActive at tier II\nUNLOCKED\nCh. 147: Path of Enhanced Speed I-II\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–II\tUnlocked: Path of Enhanced Speed (A); Coordination +2, Unallocated +4 (Aethersensing)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+50\t50\t→ I–II"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Aethersensitivity",
+  "text": "Path of Aethersensitivity\n(A)\nIII200\nNOW\nActive at tier III\nUNLOCKED\nCh. 147: Path of Aethersensitivity I-III\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–III\tUnlocked: Path of Aethersensitivity (A); Aethersensing +12; Skill Seed\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+200\t200\t→ I–III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Aether Control",
+  "text": "Path of Aether Control\n(A)\nIII200\nNOW\nActive at tier III\nUNLOCKED\nCh. 147: Path of Aether Control I-III\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–III\tUnlocked: Path of Aether Control (A); Aether +1, Aether Manipulation +12; Skill Seed\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+200\t200\t→ I–III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Wind Wall",
+  "text": "Wind Wall\nGREATER\n4 slots\n1+/100\nNo description yet.\nalignment: wind\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Recovery",
+  "text": "Recovery\nMINOR\n1 slot\n1+/100\nConvert aether into stamina\nalignment: Life\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Blade Call",
+  "text": "Blade Call\nLESSER\n2 slots\n1+/100\nYou can have a sword return to your hand\nalignment: kinetic\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Kinetic Barrier",
+  "text": "Kinetic Barrier\nLESSER\n2 slots\n1+/100\nCreate a lesser barrier made from kinetic aether\nalignment: kinetic\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Kinetic Step",
+  "text": "Kinetic Step\nLESSER\n2 slots\n1+/100\nUse kinetic aether to propel yourself quickly in a direction\nalignment: kinetic\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Aether Absorption",
+  "text": "Aether Absorption\nMINOR\n1 slot\n1+/100\nIncrease the rate of absorption of aether from the environment\nalignment: ???; only effective with ambient aether in rifts & dungeons\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Ink Manipulation",
+  "text": "Ink Manipulation\nMINOR\n1 slot\n1+/100\nYou can lightly manipulate ink\nalignment: ???\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Fabric Cleaning",
+  "text": "Fabric Cleaning\nMINOR\n1 slot\n1+/100\nYou can lightly clean up the appearance of your clothing\nalignment: ???\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aff|Wind",
+  "text": "Wind\nSTRONG\nT1 affinity\n147\nNo description yet.\nCH.\tGRADE\tRATING\tFROM\n0\tModerate\t100\tgained: Born with his bloodline path\n147\tStrong\t100\tPath of the Windborne I-VI\n147\tStrong\t147\tWind affinity increased"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aff|Lightning",
+  "text": "Lightning\nMODERATE\nT1 affinity\n109\nNo description yet.\nCH.\tGRADE\tRATING\tFROM\n147\tModerate\t109\tgained: Gained Lightning affinity"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): equiv|Kinetic",
+  "text": "Kinetic\nMODERATE\nT2, Wind+Lightning\n171\nNo description yet.\nLightning+Wind\nCAST THROUGH\nWind (Strong 147) + Lightning (Moderate 109)\nWORKED OUT\n25% of their total on the Aether Channels scale (55.83 + 6.125 = 61.95) = 15.48, rounded down to Moderate 171's 15.25 BWA\nREACHABLE SINCE\nCh. 147"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): ach|0",
+  "text": "Complete 3 non-rudimentary paths before age 6\nEARNED\nCh. 147: age 10 yrs\nEARNED BY\ncompleting Path of Swordplay\nREWARDS\nUnlocked: Path of Exceptionalism (E)\nNOTES\nunlocked by completing Path of Aether Sensing X, Path of Aether Manipulation X and Path of Swordplay X (Swordplay X was the third); the author's sheet doesn't give this achievement's other rewards"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): ach|1",
+  "text": "Achievements (combined line from the author's sheet)\nEARNED\nCh. 147: age 10 yrs\nREWARDS\nUnallocated +1 (Aethersensing), Unallocated +9 (Charm); extra +3 skill slots\nNOTES\nthe author's sheet gives achievements as one line (2 skill slots); 1 more skill slot added"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): ach|2",
+  "text": "Placeholder achievement: Completionist steps the author's sheet doesn't account for\nEARNED\nCh. 147: age 10 yrs\nREWARDS\nPath of the Completionist +180 (100 base + 80 Gifted)\nNOTES\nnot in the author's sheet; added so the Path of the Completionist reaches IV as shown on the Ch. 147 status screen (completing his paths in the order above gives 320 steps). +180 is the total steps given, bonus included"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): slots|skill",
+  "text": "Skill slots\n14\nCH.\tCHANGE\tTOTAL\tFROM\nstart\t\t3\twhat they were born with\n147\t+4\t7\tPath of the Completionist III: extra +4 skill slots\n147\t+2\t9\tPath of the Windborne I-VI: extra +2 skill slots\n147\t+1\t10\tPath of the Blademaster I: extra +1 skill slot\n147\t+1\t11\tPath of the Windblade I: extra +1 skill slot\n147\t+3\t14\tAchievements (combined line from the author's sheet): extra +3 skill slots"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): slots|aa",
+  "text": "Advanced attribute slots\n4\nCH.\tCHANGE\tTOTAL\tFROM\nstart\t\t2\twhat they were born with\n147\t+1\t3\tPath of the Windborne I-VI: extra +1 advanced attribute slot\n147\t+1\t4\tPath of the Completionist IV: extra +1 advanced attribute slot"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): slots|affinity",
+  "text": "Affinity slots\n2\nCH.\tCHANGE\tTOTAL\tFROM\nstart\t\t1\twhat they were born with\n147\t+1\t2\tPath of the Windborne I-VI: extra +1 affinity slot"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): stat|aaearned",
+  "text": "AA's earned\n11\nCH.\tAA\tFROM\n147\tAethersensing T1\tPath of Aether Sensing I-X\n147\tAether Manipulation T1\tPath of Aether Manipulation I-X\n147\tCharm T1\tPath of Persuasion I-X\n147\tTalented T2\tPath of Exceptionalism I\n147\tNimble T1\tPath of Acrobatics I-X\n147\tBalance T1\tPath of Balance I-X\n147\tEndurance T1\tPath of Endurance I-X\n147\tAwareness T1\tPath of Awareness I-X\n147\tMobility T1\tPath of Mobility I-X\n147\tWindcaller T2\tPath of Light Breezes I-V\n147\tSwordsmanship T2\tPath of Swords I-V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): stat|aaevolved",
+  "text": "AA's evolved\n1\nCH.\tEVOLUTION\tFROM\n147\tTalented T2 → Gifted T3\tPath of Exceptionalism II"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): added|aa",
+  "text": "AA slots added\n2\nCH.\tADDED\tFROM\n147\t+1\tPath of the Windborne I-VI: extra +1 advanced attribute slot\n147\t+1\tPath of the Completionist IV: extra +1 advanced attribute slot"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): added|affinity",
+  "text": "Affinity slots added\n1\nCH.\tADDED\tFROM\n147\t+1\tPath of the Windborne I-VI: extra +1 affinity slot"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): added|skill",
+  "text": "Skill slots added\n11\nCH.\tADDED\tFROM\n147\t+4\tPath of the Completionist III: extra +4 skill slots\n147\t+2\tPath of the Windborne I-VI: extra +2 skill slots\n147\t+1\tPath of the Blademaster I: extra +1 skill slot\n147\t+1\tPath of the Windblade I: extra +1 skill slot\n147\t+3\tAchievements (combined line from the author's sheet): extra +3 skill slots"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): stat|spells",
+  "text": "Distinct spells\n0\nNone yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): stat|spaff",
+  "text": "Distinct spell affinities\n0\nNone yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): lost|all",
+  "text": "Steps lost\n0\nNo steps lost yet."
+ }
+]

@@ -1,0 +1,306 @@
+[
+ {
+  "point": "Ch. 147 (10 yrs): basic|Strength",
+  "text": "Strength\n110\nIncreases user's physical strength\nGAINED SO FAR\n+10 from paths\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+4\t104\tPath of Crawling I-X\n147\t+3\t107\tPath of Walking I-X\n147\t+3\t110\tPath of Body Strengthening I-III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): basic|Stamina",
+  "text": "Stamina\n128\nIncreases user's physical stamina\nGAINED SO FAR\n+28 from paths\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+8\t108\tPath of Endurance I-X\n147\t+4\t112\tPath of the Messenger I-X\n147\t+4\t116\tPath of Sneaking I-X\n147\t+4\t120\tPath of Crawling I-X\n147\t+2\t122\tPath of Walking I-X\n147\t+4\t126\tPath of Running I-X\n147\t+2\t128\tPath of Knives I-VIII"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): basic|Coordination",
+  "text": "Coordination\n167\nIncreases user's precision of movement & reaction time\nGAINED SO FAR\n+67 from paths\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+4\t104\tPath of the Messenger I-X\n147\t+4\t108\tPath of Sneaking I-X\n147\t+4\t112\tPath of Hiding I-X\n147\t+3\t115\tPath of Walking I-X\n147\t+4\t119\tPath of Running I-X\n147\t+8\t127\tPath of Balance I-X\n147\t+8\t135\tPath of Pickpocketing I-V\n147\t+2\t137\tPath of Spying I-V\n147\t+2\t139\tPath of Stealth I-V\n147\t+2\t141\tPath of Enhanced Speed I-V\n147\t+2\t143\tPath of Free Movement I-V\n147\t+2\t145\tPath of Deflection I-II\n147\t+2\t147\tPath of Trapping I-II\n147\t+6\t153\tPath of Juggling I-VI\n147\t+8\t161\tPath of Throwing I-IX\n147\t+6\t167\tPath of Knives I-VIII"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): basic|Mental",
+  "text": "Mental\n201\nIncreases user's mental ability to recall & process information\nDoes NOT influence raw intelligence of user\nGAINED SO FAR\n+101 from paths\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+8\t108\tPath of Deception I-X\n147\t+8\t116\tPath of Willpower I-X\n147\t+8\t124\tPath of Eavesdropping I-X\n147\t+8\t132\tPath of Linguistics - Jarpol I-X\n147\t+4\t136\tPath of Hiding I-X\n147\t+8\t144\tPath of Persuasion I-X\n147\t+8\t152\tPath of Cooking I-X\n147\t+8\t160\tPath of Planning I-X\n147\t+8\t168\tPath of Reading - Jarpol I-X\n147\t+8\t176\tPath of Writing - Jarpol I-X\n147\t+8\t184\tPath of Awareness I-IX\n147\t+8\t192\tPath of Body Language I-VIII\n147\t+7\t199\tPath of Acting I-VII\n147\t+2\t201\tPath of Bargaining I-II"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): basic|Aether",
+  "text": "Aether\n100\nIncreases potency of user's skills & spells\nGAINED SO FAR\nnothing yet\nNo changes yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Gifted",
+  "text": "Gifted\nT3 AA\n183\nIncreases the rate at which user progresses on ALL paths (including ALL class paths)\nPath of Exceptionalism (E) II; upgrade to Talented AA\nUNLOCKED\nCh. 0 as Gifted (T3): Born with Gifted and Sleight of Hand\nSLOTTED\nCh. 0\nCAP\n250 until the Basic Class Path is completed\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+3\t103\tPath of Deception I-X\n147\t+3\t106\tPath of the Completionist I\n147\t+3\t109\tPath of Endurance I-X\n147\t+3\t112\tPath of Willpower I-X\n147\t+3\t115\tPath of Eavesdropping I-X\n147\t+3\t118\tPath of the Completionist II\n147\t+3\t121\tPath of Linguistics - Jarpol I-X\n147\t+3\t124\tPath of the Messenger I-X\n147\t+3\t127\tPath of Sneaking I-X\n147\t+3\t130\tPath of Hiding I-X\n147\t+3\t133\tPath of Crawling I-X\n147\t+3\t136\tPath of Walking I-X\n147\t+3\t139\tPath of Running I-X\n147\t+3\t142\tPath of Balance I-X\n147\t+3\t145\tPath of Persuasion I-X\n147\t+3\t148\tPath of Cooking I-X\n147\t+3\t151\tPath of Planning I-X\n147\t+3\t154\tPath of Reading - Jarpol I-X\n147\t+3\t157\tPath of Writing - Jarpol I-X\n147\t+3\t160\tPath of Pickpocketing I-V\n147\t+6\t166\tPath of Spying I-V\n147\t+6\t172\tPath of Stealth I-V\n147\t+6\t178\tPath of Enhanced Speed I-V\n147\t+5\t183\tPath of Free Movement I-V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Sleight of Hand",
+  "text": "Sleight of Hand\nT3 AA\n124\nLets user perform thievery-related actions easier\nPath of Thievery (E) III; upgrade to Stealth AA\nUNLOCKED\nCh. 0 as Sleight of Hand (T3): Born with Gifted and Sleight of Hand\nSLOTTED\nCh. 0\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+1\t101\tPath of Free Movement I-V\n147\t+6\t107\tPath of Thievery I\n147\t+8\t115\tPath of Lockpicking I-III\n147\t+9\t124\tAchievements (combined line from the author's sheet)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Spying",
+  "text": "Spying\nT2 AA\nNo description yet.\nPath of Spying (A) V\nUNLOCKED\nCh. 147 as Spying (T2): Path of Spying I-V\nNo changes yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Invisible Presence",
+  "text": "Invisible Presence\nT3 AA\n127\nLets user be more easily ignored by other living things\nPath of Infiltration (E) III; upgrade to Stealth AA; can be toggled on/off without aether cost\nUNLOCKED\nCh. 147 as Stealth (T2): Path of Stealth I-V\nSLOTTED\nCh. 147\nEVOLVED\nCh. 147: Stealth (T2) → Invisible Presence (T3): Path of Infiltration I-III\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+6\t106\tPath of Infiltration I-III\n147\t+4\t110\tPath of Deflection I-II\n147\t+4\t114\tPath of Trapping I-II\n147\t+1\t115\tPath of Throwing I-IX\n147\t+1\t116\tPath of Awareness I-IX\n147\t+6\t122\tPath of Shadowing I\n147\t+4\t126\tPath of Bargaining I-II\n147\t+1\t127\tAchievements (combined line from the author's sheet)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aa|Celerity",
+  "text": "Celerity\nT2 AA\n108\nLets user temporarily move more quickly\nEnhanced Speed (A) V; can be toggled on/off but puts physical strain on body in proportion to length of usage\nUNLOCKED\nCh. 147 as Celerity (T2): Path of Enhanced Speed I-V\nSLOTTED\nCh. 147\nCH.\tCHANGE\tTOTAL\tFROM\n147\t+8\t108\tPath of Survival I-III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): body|Aether Core",
+  "text": "Aether Core\nLESSER\n123\nThe reserve (volume) of total aether in user\nscaling: Minor, Lesser, Greater, Superior, Exalted\nCH.\tGRADE\tRATING\tBMC\tFROM\n0\tLesser\t123\t7.875\tBorn with Gifted and Sleight of Hand"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): body|Aether Channels",
+  "text": "Aether Channels\nMODERATE\n105\nThe throughput of aether in user\nscaling: Weak, Moderate, Strong, Potent, Perfect\nCH.\tGRADE\tRATING\tBWC\tFROM\n0\tModerate\t105\t5.625\tBorn with Gifted and Sleight of Hand"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): boon|No Threat Unseen",
+  "text": "No Threat Unseen\nUNKNOWN\nGAINED\nCh. 147: No Threat Unseen (Earned the No Threat Unseen boon)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Deception",
+  "text": "Path of Deception\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Deception I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Deception (B); Mental +8, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|the Completionist",
+  "text": "Path of the Completionist\n(A)\nIV500\nEarns steps whenever another path is completed: 10 per basic, 20 per advanced, 40 per elite, plus the Talented/Gifted bonus at that moment, rounded down. Choose-a-path rewards spent on it also get the bonus. Rift & dungeon paths give none. The brackets after the steps show how much of that number the bonus added.\nNOW\nActive at tier IV\nUNLOCKED\nCh. 147: Path of the Completionist I\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI\tUnallocated +3 (Gifted)\n147\tII\tUnallocated +3 (Gifted)\n147\tIII\textra +4 skill slots\n147\tIV\textra +1 advanced attribute slot\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tPath of Deception X completed\t+14\n(Gifted added 4)\n\t14\t→ I\n147\tPath of Endurance X completed\t+14\n(Gifted added 4)\n\t28\n147\tPath of Willpower X completed\t+14\n(Gifted added 4)\n\t42\n147\tPath of Eavesdropping X completed\t+14\n(Gifted added 4)\n\t56\t→ II\n147\tPath of Linguistics - Jarpol X completed\t+14\n(Gifted added 4)\n\t70\n147\tPath of the Messenger X completed\t+14\n(Gifted added 4)\n\t84\n147\tPath of Sneaking X completed\t+14\n(Gifted added 4)\n\t98\n147\tPath of Hiding X completed\t+15\n(Gifted added 5)\n\t113\n147\tPath of Crawling X completed\t+15\n(Gifted added 5)\n\t128\n147\tPath of Walking X completed\t+15\n(Gifted added 5)\n\t143\n147\tPath of Running X completed\t+15\n(Gifted added 5)\n\t158\n147\tPath of Balance X completed\t+15\n(Gifted added 5)\n\t173\n147\tPath of Persuasion X completed\t+15\n(Gifted added 5)\n\t188\n147\tPath of Cooking X completed\t+15\n(Gifted added 5)\n\t203\t→ III\n147\tPath of Planning X completed\t+15\n(Gifted added 5)\n\t218\n147\tPath of Reading - Jarpol X completed\t+16\n(Gifted added 6)\n\t234\n147\tPath of Writing - Jarpol X completed\t+16\n(Gifted added 6)\n\t250\n147\tPath of Pickpocketing V completed\t+32\n(Gifted added 12)\n\t282\n147\tPath of Spying V completed\t+32\n(Gifted added 12)\n\t314\n147\tPath of Stealth V completed\t+33\n(Gifted added 13)\n\t347\n147\tPath of Enhanced Speed V completed\t+33\n(Gifted added 13)\n\t380\n147\tPath of Free Movement V completed\t+34\n(Gifted added 14)\n\t414\n147\tPath of Infiltration III completed\t+69\n(Gifted added 29)\n\t483\n147\tPlaceholder achievement\t+17\n(Gifted added 7)\n\t500\t→ IV"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Endurance",
+  "text": "Path of Endurance\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Endurance I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Endurance (B); Stamina +8, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Willpower",
+  "text": "Path of Willpower\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Willpower I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Willpower (B); Mental +8, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Eavesdropping",
+  "text": "Path of Eavesdropping\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Eavesdropping I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Eavesdropping (B); Mental +8, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Linguistics - Jarpol",
+  "text": "Path of Linguistics - Jarpol\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Linguistics - Jarpol I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Linguistics - Jarpol (B); Mental +8, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|the Messenger",
+  "text": "Path of the Messenger\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of the Messenger I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of the Messenger (B); Stamina +4, Coordination +4, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Sneaking",
+  "text": "Path of Sneaking\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Sneaking I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Sneaking (B); Stamina +4, Coordination +4, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Hiding",
+  "text": "Path of Hiding\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Hiding I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Hiding (B); Coordination +4, Mental +4, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Crawling",
+  "text": "Path of Crawling\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Crawling I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Crawling (B); Strength +4, Stamina +4, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Walking",
+  "text": "Path of Walking\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Walking I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Walking (B); Strength +3, Stamina +2, Coordination +3, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Running",
+  "text": "Path of Running\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Running I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Running (B); Stamina +4, Coordination +4, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Balance",
+  "text": "Path of Balance\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Balance I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Balance (B); Coordination +8, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Persuasion",
+  "text": "Path of Persuasion\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Persuasion I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Persuasion (B); Mental +8, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Cooking",
+  "text": "Path of Cooking\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Cooking I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Cooking (B); Mental +8, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Planning",
+  "text": "Path of Planning\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Planning I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Planning (B); Mental +8, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Reading - Jarpol",
+  "text": "Path of Reading - Jarpol\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Reading - Jarpol I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Reading - Jarpol (B); Mental +8, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Writing - Jarpol",
+  "text": "Path of Writing - Jarpol\n(B)\nX10,000\nNOW\nCompleted at tier X\nUNLOCKED\nCh. 147: Path of Writing - Jarpol I-X\nCOMPLETED\nCh. 147: reached tier X\nCH.\tTIER\tREWARDS\n147\tI–X\tUnlocked: Path of Writing - Jarpol (B); Mental +8, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10,000\t10,000\t→ I–X"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Pickpocketing",
+  "text": "Path of Pickpocketing\n(A)\nV1,000\nNOW\nCompleted at tier V\nUNLOCKED\nCh. 147: Path of Pickpocketing I-V\nCOMPLETED\nCh. 147: reached tier V\nCH.\tTIER\tREWARDS\n147\tI–V\tUnlocked: Path of Pickpocketing (A); Coordination +8, Unallocated +3 (Gifted)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+1,000\t1,000\t→ I–V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Spying",
+  "text": "Path of Spying\n(A)\nV1,000\nNOW\nCompleted at tier V\nUNLOCKED\nCh. 147: Path of Spying I-V\nCOMPLETED\nCh. 147: reached tier V\nCH.\tTIER\tREWARDS\n147\tI–V\tUnlocked: Path of Spying (A); Advanced Attribute unlocked: Spying; Coordination +2, Unallocated +6 (Gifted); Skill Seed\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+1,000\t1,000\t→ I–V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Stealth",
+  "text": "Path of Stealth\n(A)\nV1,000\nNOW\nCompleted at tier V\nUNLOCKED\nCh. 147: Path of Stealth I-V\nCOMPLETED\nCh. 147: reached tier V\nCH.\tTIER\tREWARDS\n147\tI–V\tUnlocked: Path of Stealth (A); Advanced Attribute unlocked: Stealth; Coordination +2, Unallocated +6 (Gifted); Skill Seed\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+1,000\t1,000\t→ I–V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Enhanced Speed",
+  "text": "Path of Enhanced Speed\n(A)\nV1,000\nNOW\nCompleted at tier V\nUNLOCKED\nCh. 147: Path of Enhanced Speed I-V\nCOMPLETED\nCh. 147: reached tier V\nCH.\tTIER\tREWARDS\n147\tI–V\tUnlocked: Path of Enhanced Speed (A); Advanced Attribute unlocked: Celerity; Coordination +2, Unallocated +6 (Gifted); 2 Skill Seeds\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+1,000\t1,000\t→ I–V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Free Movement",
+  "text": "Path of Free Movement\n(A)\nV1,000\nNOW\nCompleted at tier V\nUNLOCKED\nCh. 147: Path of Free Movement I-V\nCOMPLETED\nCh. 147: reached tier V\nCH.\tTIER\tREWARDS\n147\tI–V\tUnlocked: Path of Free Movement (A); Coordination +2, Unallocated +5 (Gifted), Unallocated +1 (Sleight of Hand)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+1,000\t1,000\t→ I–V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Infiltration",
+  "text": "Path of Infiltration\n(E)\nIII500\nNOW\nCompleted at tier III\nUNLOCKED\nCh. 147: Path of Infiltration I-III\nCOMPLETED\nCh. 147: reached tier III\nCH.\tTIER\tREWARDS\n147\tI–III\tUnlocked: Path of Infiltration (E); Advanced Attribute unlocked: Invisible Presence (evolved from Stealth); Unallocated +6 (Invisible Presence); extra +3 skill slots, 2 Skill Seeds\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+500\t500\t→ I–III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Thievery",
+  "text": "Path of Thievery\n(E)\nI10\nNOW\nDormant (not slotted) at tier I\nUNLOCKED\nCh. 147: Path of Thievery I\nCH.\tTIER\tREWARDS\n147\tI\tUnlocked: Path of Thievery (E); Sleight of Hand +6; extra +1 skill slot, Skill Seed\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10\t10\t→ I"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Deflection",
+  "text": "Path of Deflection\n(A)\nII50\nNOW\nDormant (not slotted) at tier II\nUNLOCKED\nCh. 147: Path of Deflection I-II\nCH.\tTIER\tREWARDS\n147\tI–II\tUnlocked: Path of Deflection (A); Coordination +2, Unallocated +4 (Invisible Presence)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+50\t50\t→ I–II"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Body Strengthening",
+  "text": "Path of Body Strengthening\n(B)\nIII50\nNOW\nDormant (not slotted) at tier III\nUNLOCKED\nCh. 147: Path of Body Strengthening I-III\nCH.\tTIER\tREWARDS\n147\tI–III\tUnlocked: Path of Body Strengthening (B); Strength +3\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+50\t50\t→ I–III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Trapping",
+  "text": "Path of Trapping\n(B)\nII25\nNOW\nDormant (not slotted) at tier II\nUNLOCKED\nCh. 147: Path of Trapping I-II\nCH.\tTIER\tREWARDS\n147\tI–II\tUnlocked: Path of Trapping (B); Coordination +2, Unallocated +4 (Invisible Presence)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+25\t25\t→ I–II"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Juggling",
+  "text": "Path of Juggling\n(B)\nVI500\nNOW\nDormant (not slotted) at tier VI\nUNLOCKED\nCh. 147: Path of Juggling I-VI\nCH.\tTIER\tREWARDS\n147\tI–VI\tUnlocked: Path of Juggling (B); Coordination +6\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+500\t500\t→ I–VI"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Lockpicking",
+  "text": "Path of Lockpicking\n(A)\nIII200\nNOW\nActive at tier III\nUNLOCKED\nCh. 147: Path of Lockpicking I-III\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–III\tUnlocked: Path of Lockpicking (A); Sleight of Hand +8; extra +2 skill slots, Skill Seed\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+200\t200\t→ I–III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Throwing",
+  "text": "Path of Throwing\n(B)\nIX5,000\nNOW\nActive at tier IX\nUNLOCKED\nCh. 147: Path of Throwing I-IX\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–IX\tUnlocked: Path of Throwing (B); Coordination +8, Unallocated +1 (Invisible Presence)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+5,000\t5,000\t→ I–IX"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Awareness",
+  "text": "Path of Awareness\n(B)\nIX5,000\nNOW\nActive at tier IX\nUNLOCKED\nCh. 147: Path of Awareness I-IX\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–IX\tUnlocked: Path of Awareness (B); Mental +8, Unallocated +1 (Invisible Presence)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+5,000\t5,000\t→ I–IX"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Body Language",
+  "text": "Path of Body Language\n(B)\nVIII2,500\nNOW\nActive at tier VIII\nUNLOCKED\nCh. 147: Path of Body Language I-VIII\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–VIII\tUnlocked: Path of Body Language (B); Mental +8\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+2,500\t2,500\t→ I–VIII"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Knives",
+  "text": "Path of Knives\n(B)\nVIII2,500\nNOW\nActive at tier VIII\nUNLOCKED\nCh. 147: Path of Knives I-VIII\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–VIII\tUnlocked: Path of Knives (B); Stamina +2, Coordination +6\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+2,500\t2,500\t→ I–VIII"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Acting",
+  "text": "Path of Acting\n(B)\nVII1,000\nNOW\nActive at tier VII\nUNLOCKED\nCh. 147: Path of Acting I-VII\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–VII\tUnlocked: Path of Acting (B); Mental +7\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+1,000\t1,000\t→ I–VII"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Shadowing",
+  "text": "Path of Shadowing\n(E)\nI10\nNOW\nActive at tier I\nUNLOCKED\nCh. 147: Path of Shadowing I\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI\tUnlocked: Path of Shadowing (E); Invisible Presence +6; extra +1 skill slot\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+10\t10\t→ I"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Bargaining",
+  "text": "Path of Bargaining\n(A)\nII50\nNOW\nActive at tier II\nUNLOCKED\nCh. 147: Path of Bargaining I-II\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–II\tUnlocked: Path of Bargaining (A); Mental +2, Unallocated +4 (Invisible Presence)\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+50\t50\t→ I–II"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): path|Survival",
+  "text": "Path of Survival\n(A)\nIII200\nNOW\nActive at tier III\nUNLOCKED\nCh. 147: Path of Survival I-III\nMADE ACTIVE\nCh. 147\nCH.\tTIER\tREWARDS\n147\tI–III\tUnlocked: Path of Survival (A); Celerity +8; extra +4 skill slots\nCH.\tSTEPS FROM\tSTEPS\tTOTAL\tTIER\n147\tunspecified progression\t+200\t200\t→ I–III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Kinetic Shield",
+  "text": "Kinetic Shield\nGREATER\n4 slots\n1+/100\nCreate a greater barrier made from kinetic aether\nalignment: kinetic\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Kinetic Thread",
+  "text": "Kinetic Thread\nGREATER\n4 slots\n1+/100\nNo description yet.\nalignment: kinetic\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Phantom Hand",
+  "text": "Phantom Hand\nLESSER\n2 slots\n1+/100\nAn aetheric hand that can lift or manipulate light objects\nalignment: kinetic\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Kinetic Step",
+  "text": "Kinetic Step\nLESSER\n2 slots\n1+/100\nUse kinetic aether to propel yourself quickly in a direction\nalignment: kinetic\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Recovery",
+  "text": "Recovery\nLESSER\n2 slots\n1+/100\nConvert aether into stamina. May help with minor injuries\nalignment: Life\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Scent Suppression",
+  "text": "Scent Suppression\nLESSER\n2 slots\n1+/100\nModerate reduction in the smell the user leaves behind\nalignment: ???\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Trackless Step",
+  "text": "Trackless Step\nMINOR\n1 slot\n1+/100\nNo description yet.\nalignment: ???\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Kinetic Throw",
+  "text": "Kinetic Throw\nLESSER\n2 slots\n1+/100\nYou can use kinetic aether to throw a weapon\nalignment: kinetic\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): skill|Aether Disruption",
+  "text": "Aether Disruption\nLESSER\n2 slots\n1+/100\nInterfere with aether structures\nalignment: ???\nGAINED\nCh. 147: Skills held (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): aff|Kinetic",
+  "text": "Kinetic\nMODERATE\nT1 affinity\n140\nNo description yet.\nLightning+Wind\nCH.\tGRADE\tRATING\tFROM\n147\tModerate\t140\tgained: Affinity (from the Ch. 147 status screen)"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): equiv|Wind",
+  "text": "Wind\nWEAK\nT1, via Kinetic\n155\nNo description yet.\nCAST THROUGH\nKinetic (Moderate 140)\nWORKED OUT\n25% of Kinetic on the Aether Channels scale (10) = 2.5, rounded down to Weak 155's 2.5 BWA\nREACHABLE SINCE\nCh. 147"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): equiv|Lightning",
+  "text": "Lightning\nWEAK\nT1, via Kinetic\n155\nNo description yet.\nCAST THROUGH\nKinetic (Moderate 140)\nWORKED OUT\n25% of Kinetic on the Aether Channels scale (10) = 2.5, rounded down to Weak 155's 2.5 BWA\nREACHABLE SINCE\nCh. 147"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): ach|0",
+  "text": "Achievements (combined line from the author's sheet)\nEARNED\nCh. 147: age 10 yrs\nREWARDS\nUnallocated +1 (Invisible Presence), Unallocated +9 (Sleight of Hand); extra +3 skill slots\nNOTES\nthe author's sheet gives achievements as one line (2 skill slots); 1 more skill slot added"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): ach|1",
+  "text": "Placeholder achievement\nEARNED\nCh. 147: age 10 yrs\nREWARDS\nPath of the Completionist +17 (10 base + 7.3 Gifted)\nNOTES\nnot in the author's sheet; added so the Path of the Completionist reaches IV as shown on the Ch. 147 status screen (completing her paths in the order above gives 483 steps). +17 is the total steps given, bonus included"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): slots|skill",
+  "text": "Skill slots\n21\nCH.\tCHANGE\tTOTAL\tFROM\nstart\t\t3\twhat they were born with\n147\t+4\t7\tPath of the Completionist III: extra +4 skill slots\n147\t+3\t10\tPath of Infiltration I-III: extra +3 skill slots\n147\t+1\t11\tPath of Thievery I: extra +1 skill slot\n147\t+2\t13\tPath of Lockpicking I-III: extra +2 skill slots\n147\t+1\t14\tPath of Shadowing I: extra +1 skill slot\n147\t+4\t18\tPath of Survival I-III: extra +4 skill slots\n147\t+3\t21\tAchievements (combined line from the author's sheet): extra +3 skill slots"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): slots|aa",
+  "text": "Advanced attribute slots\n4\nCH.\tCHANGE\tTOTAL\tFROM\nstart\t\t3\twhat they were born with\n147\t+1\t4\tPath of the Completionist IV: extra +1 advanced attribute slot"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): slots|affinity",
+  "text": "Affinity slots\n2\nCH.\tCHANGE\tTOTAL\tFROM\nstart\t\t2\twhat they were born with"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): stat|aaearned",
+  "text": "AA's earned\n5\nCH.\tAA\tFROM\n0\tGifted T3\tBorn with Gifted and Sleight of Hand\n0\tSleight of Hand T3\tBorn with Gifted and Sleight of Hand\n147\tSpying T2\tPath of Spying I-V\n147\tStealth T2\tPath of Stealth I-V\n147\tCelerity T2\tPath of Enhanced Speed I-V"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): stat|aaevolved",
+  "text": "AA's evolved\n1\nCH.\tEVOLUTION\tFROM\n147\tStealth T2 → Invisible Presence T3\tPath of Infiltration I-III"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): added|aa",
+  "text": "AA slots added\n1\nCH.\tADDED\tFROM\n147\t+1\tPath of the Completionist IV: extra +1 advanced attribute slot"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): added|affinity",
+  "text": "Affinity slots added\n0\nNone added yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): added|skill",
+  "text": "Skill slots added\n18\nCH.\tADDED\tFROM\n147\t+4\tPath of the Completionist III: extra +4 skill slots\n147\t+3\tPath of Infiltration I-III: extra +3 skill slots\n147\t+1\tPath of Thievery I: extra +1 skill slot\n147\t+2\tPath of Lockpicking I-III: extra +2 skill slots\n147\t+1\tPath of Shadowing I: extra +1 skill slot\n147\t+4\tPath of Survival I-III: extra +4 skill slots\n147\t+3\tAchievements (combined line from the author's sheet): extra +3 skill slots"
+ },
+ {
+  "point": "Ch. 147 (10 yrs): stat|spells",
+  "text": "Distinct spells\n0\nNone yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): stat|spaff",
+  "text": "Distinct spell affinities\n0\nNone yet."
+ },
+ {
+  "point": "Ch. 147 (10 yrs): lost|all",
+  "text": "Steps lost\n0\nNo steps lost yet."
+ }
+]
