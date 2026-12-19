@@ -17,6 +17,7 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 | `src/js/helpers.js` | Grade scales, capacity maths, small helpers |
 | `src/js/engine.js` | Reads the sheet rows into the status at each row: one reader per column (`applyRow`) and per kind of status line (`applyStatus`); also the shared rule tables (AA tiers, XP bonus, reward sizes, seed grade order) |
 | `src/js/render.js` | Draws the status card and drawers |
+| `src/js/attributes.js` | Attributes: Basic and Advanced Attributes on the sheet, the four stat modes and their bracket boxes, Realm Paragon, held Unallocated, the basic attribute popup |
 | `src/js/paths.js` | Paths: type tags and colours, Active Paths list, the step-reward split, renamed paths, the path popup (in named pieces: tiers, first row, step changes, step sources, state changes) |
 | `src/js/rift.js` | Rift and dungeon paths: list, drawer, popup |
 | `src/js/log.js` | The log and chapter summaries |

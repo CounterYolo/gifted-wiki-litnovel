@@ -19,6 +19,7 @@ import { init as init1 } from "./js/render.js";
 import { init as initRift } from "./js/rift.js";
 import { init as init2 } from "./js/log.js";
 import { init as init3 } from "./js/details.js";
+import { init as initAttributes } from "./js/attributes.js";
 import { init as init4 } from "./js/picker.js";
 import { init as init5 } from "./js/compare.js";
 import { init as init6 } from "./js/views.js";
@@ -30,6 +31,7 @@ init1();
 initRift();   // was part of render.js start-up
 init2();
 init3();
+initAttributes();   // was part of details.js start-up
 init4();
 init5();
 init6();

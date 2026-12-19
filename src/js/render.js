@@ -1,5 +1,6 @@
-import { SLOT_RE, STATMODE, aaLineage, aaTierFromDetails, circ, curCut, detail, excBoon, hist, markInfo, rewardText, rowCh, skillHistory, skillParents, spellCircle, spellHist, srcTxt, xbFor, xbFull, xbFullPlain, xbHTML, xbOff, xbPad } from "./details.js";
-import { AA_TIERS, ROMANS, SEED_GRADE_RANK, aaOrder, xpBonusPct } from "./engine.js";
+import { renderAttributes } from "./attributes.js";
+import { SLOT_RE, aaLineage, aaTierFromDetails, circ, curCut, detail, hist, markInfo, rewardText, rowCh, skillHistory, skillParents, spellCircle, spellHist, srcTxt } from "./details.js";
+import { ROMANS, SEED_GRADE_RANK } from "./engine.js";
 import { $, CORE_PTS, CORE_TYPES, VPLUS, bmcOf, bwcOf, chip, esc, fmtBmc, fmtN, row, tierOf } from "./helpers.js";
 import { colorOf, pathHist, pathType, renderActivePaths, tagHTML } from "./paths.js";
 import { render, sel, start } from "./picker.js";
@@ -11,32 +12,7 @@ import { app } from "./state.js";
    // B, A, E or M
 export function renderStats(D){
   { const o=$("charName").selectedOptions[0]; if(o) o.textContent=D.name; } $("charClass").textContent=D.class;
-  // with the boon shown apart, rows without it (Gifted) keep the same space so all the values line up
-  const XB=excBoon(curCut()), pad=XB&&XB.amt&&STATMODE!=="consolidated"?xbPad():"",
-    sv=(k,v)=>{ const b=xbFor(k,XB); if(!b||v==null||!isFinite(+v)) return STATMODE==="full"&&XB&&XB.amt&&v!=null&&v!==""?["",xbFullPlain(v),""]:[v,v==null||v===""?"":pad,""];
-      return STATMODE==="separated"?[v,xbHTML(b),""]:STATMODE==="official"?[v,xbOff(v,b),""]:STATMODE==="full"?[+v+b.amt,xbFull(v,b),""]:[+v+b.amt,"",""]; };
-  // Unallocated stats earned but not placed yet: shown by the title until a later chapter says where they went
-  // "How the numbers work": the Completionist / Exceptionalism lines only until Realm Paragon is gained (the boon's own description covers it after)
-  { const rp=(D.boons||[]).includes("Realm Paragon"); document.querySelectorAll("[data-howpre]").forEach(x=>x.hidden=rp); }
-  { const u=$("unHeld"); if(u){ u.hidden=!D.unHeld; u.innerHTML=D.unHeld?`<span class="hasinfo" data-info="stat|unheld" tabindex="0" role="button" aria-expanded="false">${D.unHeld} unallocated</span>`:""; } }
-  $("basic").innerHTML=D.basic.map(([k,v])=>{ const [a,x,pr]=sv(k,v); return row(k,a,null,x,pr); }).join("");
-  $("advCount").textContent=`${D.advanced.items.length}/${D.advanced.slots??"?"}`;
-  // Bonus XP, whole percent, rounded down: Gifted = rating ÷ 2.5 (100 → 40%, 233 → 93%);
-  // Talented is half as effective = rating ÷ 5 (100 → 20%, 150 → 30%)
-  // AA tiers: T1 base +10%, each tier doubles (T2 +20%, T3 +40%...), scaled by rating / 100, rounded down.
-  // Talented T2 and Gifted T3 are known; any other AA's tier comes from the Details tab ("T1", "T2"…).
-  const advItems=aaOrder(D.advanced.items, n=>AA_TIERS[String(n).trim().toLowerCase()]||aaTierFromDetails(n)||aaTierInfo(n,curCut())||0);
-  $("advanced").innerHTML=advItems.length?advItems.map(([k,v0])=>{ const [v,xh,xp]=sv(k,v0), r=row(k,v,null,xh,xp), key=String(k).trim().toLowerCase(), t=AA_TIERS[key]||aaTierFromDetails(k);
-    if(!t) return r;
-    const r2=r.replace('</span></span><span class="v">',`</span><span class="aatier">T${t} AA</span></span><span class="v">`);
-    if(v0===""||v0==null||!isFinite(+v0)) return r2;   // the row's own value (in Full, Gifted's shown value sits in the bracket box)
-    // only Talented and Gifted have known percentages; other AA's show none until the story clarifies
-    if(key!=="talented"&&key!=="gifted") return r2;
-    const pct=xpBonusPct(t,+v0);
-    const gx=`<span class="gxp">(+${pct}%)</span>`;
-    // Full, Gifted in the bracket box: the note sits just before the value, with the usual gap
-    if(r2.includes('<span class="xbh">(</span><b class="xbb">')) return r2.replace('<span class="xbh">(</span><b class="xbb">',`<span class="xbh">(</span><b class="xbb"><span class="gxw">${gx}</span>`);
-    return r2.replace('<span class="v">',`<span class="v">${gx}`); }).join(""):'<div class="row empty">Empty</div>';
+  renderAttributes(D);
   $("affCount").textContent=`${D.affinity.items.length}/${D.affinity.slots??"?"}`;
   // "Castable" checkbox: notes how each affinity is reached, and adds combined ones (e.g. Dream through Shadow + Life) as EQUIV-grade rows
   const CA=castableAff(D);

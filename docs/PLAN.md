@@ -18,7 +18,8 @@ Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and
 - 5a done: the script parts are modules (state.js, main.js, init() per part); tests run on a test build.
 - 5b done: applyRow / applyStatus split into one reader per column / status kind; AA tiers, XP formula, seed grade order, reward sizes each kept once (engine.js).
 - 5c done: paths.js and rift.js; path popup split into pieces; tools scripts/move.js and scripts/fix-imports.js. The Non-Active Paths drawer stays in render.js until 5i (drawer tabs share one declaration).
-- Next: 5d (attributes).
+- 5d done: attributes.js (sheet rows, stat modes, Realm Paragon, Unallocated, basic popup).
+- Next: 5e (skills and seeds).
 - Half-done: none.
 
 ## Usage log
@@ -43,7 +44,8 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | 4c Layout tests | 62 → 64 | 17 → 17 | estimate 5–8 session points, 1–2 week points |
 | 5a Modules | 64 → 71 | 17 → 18 | estimate 8–12 session points |
 | 5b Sheet reading | 71 → 74 | 18 → 18 | estimate 8–12 session points |
-| 5c Paths | 74 → ? | 18 → ? | estimate 5–8 session points |
+| 5c Paths | 74 → 81 | 18 → 19 | estimate 5–8; over because of the two tools |
+| 5d Attributes | 81 → ? | 19 → ? | estimate 5–8 session points |
 
 ## Checklist
 
@@ -79,7 +81,7 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 - [x] 5a Modules: the script parts become real modules that say what they use from each other (no behaviour change)
 - [x] 5b Sheet reading: split the two longest functions into one reader per column; remove duplicates
 - [x] 5c Paths: engine, lists, popup
-- [ ] 5d Attributes: incl. Realm Paragon and stat modes
+- [x] 5d Attributes: incl. Realm Paragon and stat modes
 - [ ] 5e Skills and seeds
 - [ ] 5f Spells
 - [ ] 5g Affinities and body features

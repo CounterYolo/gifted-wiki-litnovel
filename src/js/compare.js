@@ -1,4 +1,5 @@
-import { STATMODE, aaTierFromDetails, excBoon, hist, xbFor, xbFull, xbFullPlain, xbHTML, xbOff, xbPad } from "./details.js";
+import { STATMODE, excBoon, xbFor, xbFull, xbFullPlain, xbHTML, xbOff, xbPad } from "./attributes.js";
+import { aaTierFromDetails, hist } from "./details.js";
 import { AA_TIERS, CHARS, aaOrder, baseType, cap, rowsFromTable } from "./engine.js";
 import { $, bmcOf, bwcOf, esc, fmtBmc, parseCSV, row, tierOf } from "./helpers.js";
 import { buildPoints, sel } from "./picker.js";
