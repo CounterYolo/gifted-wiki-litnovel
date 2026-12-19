@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Unlisted page: tells search engines not to list it. Keep this line. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Bastian's Status · Gifted Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+<!--#include styles/page.css -->
+</style>
+
+<style>
+<!--#include styles/tracker.css -->
+</style>
+<!-- Tip: prefix the tracker's CSS rules with #tracker so they can't change the top bar or footer. -->
+
+</head>
+<body>
+
+<header class="wiki-top">
+  <div class="wiki-wrap">
+    <!-- Links back to the main wiki. If the wiki lives at a different address, change "./" to that address. -->
+    <a class="wiki-brand" href="./" aria-label="Back to the Gifted Wiki"><b>Gifted</b><span>Fan Wiki</span></a>
+    <nav class="wiki-links" aria-label="Links">
+      <button type="button" class="wiki-btn" id="howBtn" aria-expanded="false" aria-controls="howPanel" hidden>How the numbers work <span class="caret" aria-hidden="true">▾</span></button>
+      <a class="wiki-btn primary" id="navStatus" href="#" aria-current="page">Status</a>
+      <a class="wiki-btn" id="navCompare" href="#compare">Comparison</a>
+      <a class="wiki-btn" id="sheetLink" href="https://docs.google.com/spreadsheets/d/1gzd7jRoDzpaww3hXswxCaZoNXeBKsRHsLPJjdZnG6I0/edit?usp=sharing" target="_blank" rel="noopener">Spreadsheet ↗</a>
+      <a class="wiki-btn" href="https://www.royalroad.com/fiction/181303/gifted" target="_blank" rel="noopener">Ellake's Royal Road ↗</a>
+      <a class="wiki-btn" href="https://www.patreon.com/cw/Ellake" target="_blank" rel="noopener">Ellake's Patreon ↗</a>
+      <a class="wiki-btn" href="https://www.amazon.com/stores/author/B0DG51611M/allbooks" target="_blank" rel="noopener">Ellake's Amazon ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wiki-main">
+  <div class="wiki-wrap">
+    <div id="tracker">
+      <!-- ===== PASTE THE TRACKER'S HTML HERE (replace the placeholder box below) ===== -->
+      <div class="wrap">
+  <div class="howto" id="howPanel" hidden>
+    <div class="howpanel">
+      <div class="ref">
+        <div class="refcol">
+        <h3>Grade colors</h3>
+        <p class="src" style="margin:0 0 4px">Follows the guardian bracelets' order, from red (lowest) to blue (highest). In the tracker, red is shown as a light pink for easier color differentiation.</p>
+        <div class="ladder">
+          <div style="--c:var(--t1)"><b>1</b>Minor · Basic · Weak</div>
+          <div style="--c:var(--t2)"><b>2</b>Lesser · Adept · Moderate</div>
+          <div style="--c:var(--t3)"><b>3</b><span class="nw">Greater · Advanced</span> · Strong</div>
+          <div style="--c:var(--t4)"><b>4</b>Superior · Elite · Potent</div>
+          <div style="--c:var(--t5)"><b>5</b>Exalted · Master · Perfect</div>
+        </div>
+        <h3>Paths</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Path type</th><th>Tiers</th><th>Steps needed per tier</th></tr></thead>
+          <tbody>
+            <tr><td>Basic</td><td>10</td><td class="steps">10 · 25 · 50 · 100 · 250 · 500 · 1,000 · 2,500 · 5,000 · 10,000</td></tr>
+            <tr><td>Advanced</td><td>5</td><td class="steps">10 · 50 · 200 · 500 · 1,000</td></tr>
+            <tr><td>Elite</td><td>3</td><td class="steps">10 · 100 · 500</td></tr>
+            <tr><td>Class</td><td>10</td><td class="steps">100 each</td></tr>
+          </tbody></table></div>
+        <ul>
+          <li>Steps carry over when a tier is reached; only the target goes up.</li>
+          <li>Moving a path to dormant loses any steps past its last earned tier (VIII earned at 2,500 with 2,504 steps goes back to 2,500). A path unslotted before reaching tier I goes back to the available paths, not the dormant ones.</li>
+          <li>On the status sheet each path is tagged (B), (A) or (E) and colored by its grade: pink for basic, yellow for advanced, green for elite. A mutated path adds -M, as in (B-M), and gets a crosshatched bar.</li>
+          <li data-howpre>Path of the Completionist earns 10 steps per completed basic path, 20 per advanced and 40 per elite, plus a Talented/Gifted bonus. Rift &amp; dungeon paths give none.</li>
+          <li data-howpre>Path of Exceptionalism earns 5 steps per basic path, 10 per advanced and 15 per elite, plus variable amounts from achievements. Talented/Gifted bonuses don't apply to those nor choose-a-path rewards that are applied to said path.</li>
+          <li>Progress speed scales with a race's lifespan. System text shows this as a racial multiplier against the human baseline; longer-lived races like elves progress more slowly.</li>
+        </ul>
+        <h3>Classes</h3>
+        <ul>
+          <li>Humans normally unlock a class at age 12. A class has its own dedicated slot and does not use one of the 10 active path slots. Bastian's shows "Locked" until then.</li>
+          <li>Class grades: Basic, Adept, Advanced, Elite, Master.</li>
+          <li>Classes can come with a range of high-tier rewards. For both basic and adept classes, the mean and median number of these rewards is 1.</li>
+        </ul>
+        <h3>Aether</h3>
+        <ul>
+          <li>Aether Core is volume, Aether Channels are throughput, and the Aether stat is potency.</li>
+          <li>Aether Core sizes use the same grades as skills: Minor, Lesser, Greater, Superior, Exalted.</li>
+        </ul>
+        </div>
+        <div class="refcol"><div class="keep"><h3>Aether Core &amp; Aether Channels scaling</h3>
+        <p class="src" style="margin:0 0 4px">Capacity in Base Minor Cores (BMC) and Base Weak Channels (BWC): a minor core 100 = 1, and having weak channels at 100 = 1. Both scale the same. Each core/channels grade holds 5× the one before (5×5×5×5×5). Reaching 200 upgrades a core/channels to 100 of the next type (e.g. Minor 200 → Lesser 100). Exalted is the highest core/channels type humanity can reach, so Exalted 200 (3,125 BMC or BWC) is the highest capacity anyone can have.</p>
+        <div class="tbl"><table class="core">
+          <thead><tr><th>Type</th><th colspan="5">Rating (BMC or BWC equivalent)</th><th class="chn">Type</th></tr><tr><th>Core</th><th>100</th><th>140</th><th>170</th><th>190</th><th>200</th><th class="chn">Channels</th></tr></thead>
+          <tbody>
+            <tr><td><span class="chip t1">Minor</span></td><td class="steps">1</td><td class="steps">2</td><td class="steps">3</td><td class="steps">4</td><td class="steps">—</td><td class="chn"><span class="chip t1">Weak</span></td></tr>
+            <tr><td><span class="chip t2">Lesser</span></td><td class="steps">5</td><td class="steps">10</td><td class="steps">15</td><td class="steps">20</td><td class="steps">—</td><td class="chn"><span class="chip t2">Moderate</span></td></tr>
+            <tr><td><span class="chip t3">Greater</span></td><td class="steps">25</td><td class="steps">50</td><td class="steps">75</td><td class="steps">100</td><td class="steps">—</td><td class="chn"><span class="chip t3">Strong</span></td></tr>
+            <tr><td><span class="chip t4">Superior</span></td><td class="steps">125</td><td class="steps">250</td><td class="steps">375</td><td class="steps">500</td><td class="steps">—</td><td class="chn"><span class="chip t4">Potent</span></td></tr>
+            <tr><td><span class="chip t5">Exalted</span></td><td class="steps">625</td><td class="steps">1,250</td><td class="steps">1,875</td><td class="steps">2,500</td><td class="steps">3,125</td><td class="chn"><span class="chip t5">Perfect</span></td></tr>
+          </tbody></table></div></div>
+        <h3>Attributes, affinities and skills</h3>
+        <ul>
+          <li>Basic and advanced attributes start at 100 and can keep rising past 200. Each advanced attribute has its own growth condition; path progress is the only one proven so far.</li>
+          <li>A Strong or higher affinity speeds up progress on related paths and on learning spells. Using a skill or casting a spell without a direct affinity for it, but with access through other affinities, costs extra aether.</li>
+          <li>Spellcasting requires the Aethersensing and Aether Manipulation advanced attributes. Without them, affinity-related paths can only advance through sensing an affinity and using skills of that affinity.</li>
+          <li>Affinities start at 100 and move up a grade automatically at 200. Grades: Weak, Moderate, Strong, Potent, Perfect. Affinities affect efficiency, which elements he can wield, and path development.</li>
+          <li>Skills run from 1 to 100. To advance, a skill needs double its current skill slots and an upgraded skill chosen by the user; otherwise it stays at 100. Skill power grades: Minor, Lesser, Greater, Superior, Exalted.</li>
+        </ul>
+        <h3>Advanced attributes</h3>
+        <ul>
+          <li>Talented (T2) gives bonus XP of its rating ÷ 5 (+20% at 100, +40% at 200) and Gifted (T3) gives its rating ÷ 2.5 (+40% at 100, +80% at 200). Fractions are dropped, both from the percent and from the bonus steps, so a 1.9-step bonus adds 1.</li>
+          <li>How an AA's tier relates to the bonus it gives isn't settled yet: Aether Talented, Physically Talented and Socially Talented are T1 AA's but give the same bonus as Talented. Until the story clarifies it, the tracker shows no percentage for any AA other than Talented and Gifted.</li>
+        </ul>
+        </div>
+        <p class="src">Grades, aether roles and step tables are from the author's Discord posts.</p>
+      </div>
+    </div>
+  </div>
+  <div class="sheet">
+    <header>
+      <div class="hc"><h1><select id="charName" aria-label="Character"><option value="bastian">Sebastian</option><option value="kalin">Kalin</option><option value="vana">Vana</option></select></h1></div>
+      <div class="hc"><span class="cls">Class: <b id="charClass">—</b></span></div>
+      <div class="hc pick"><label class="picker" for="point">Status at</label><select id="point"></select></div>
+    </header>
+    <p class="notice" id="notice" hidden style="display:none"></p>
+    <div class="cols" id="stats">
+      <div class="col">
+        <section><h2><span style="white-space:nowrap">Basic Attributes</span><span class="hright"><span class="seg" id="statMode" role="group" aria-label="How the Realm Paragon boon is shown"><button type="button" data-s="full">Full</button><button type="button" data-s="official">Official</button><button type="button" data-s="separated">Separated</button><button type="button" data-s="consolidated">Consolidated</button></span></span></h2><div class="rows" id="basic"></div></section>
+        <section><h2><span style="white-space:nowrap">Advanced Attributes</span><span class="unheld" id="unHeld" hidden></span><span class="hright"><label class="dtoggle"><input type="checkbox" id="showXp">Tier</label><span class="count" id="advCount"></span></span></h2><div class="rows" id="advanced"></div></section>
+        <section><h2><span style="white-space:nowrap">Affinity</span><span class="hright"><label class="dtoggle"><input type="checkbox" id="showBwa">BWA</label><label class="dtoggle"><input type="checkbox" id="showCast">Castable</label><span class="count" id="affCount"></span></span></h2><div class="rows" id="affinity"></div></section>
+        <section><h2><span style="white-space:nowrap">Body Features</span><span class="hright"><label class="dtoggle"><input type="checkbox" id="showBmc">BMC &amp; BWC</label><span class="count" id="bodyCount"></span></span></h2><div class="rows" id="body"></div></section>
+      </div>
+      <div class="col">
+        <section><h2><span style="white-space:nowrap">Active Paths</span><span class="hright"><select id="barMode" class="dsel" aria-label="Path bar style"><option value="classic">Classic view</option><option value="tier">Current tier progress</option><option value="full">Full path</option></select><span class="count" id="pathCount"></span></span></h2>
+          <div class="paths" id="paths"></div></section>
+        <section><h2><span style="white-space:nowrap">Skills</span><span class="hright"><span class="seg spelltabs" id="skillTabs" role="group" aria-label="Which skills"><button type="button" data-t="available">Available <i></i></button><button type="button" data-t="unavailable">Unavailable <i></i></button></span><span class="count" id="skillCount"></span></span></h2><div class="rows" id="skills"></div></section>
+      </div>
+      <div class="col" id="drawers">
+        <div class="dshow" id="drawerShow" role="group" aria-label="Sections to show">
+          <div class="dsrow"><span class="ifctl"><label class="dtoggle"><input type="checkbox" id="infoFull">Full breakdown</label><span class="seg" id="infoMode" role="group" aria-label="How item details open"><button type="button" data-m="popup">Popup</button><button type="button" data-m="dropdown">Dropdown</button></span></span><label class="dtoggle"><input type="checkbox" data-d="rift">Rift Paths</label><label class="dtoggle"><input type="checkbox" data-d="nonactive">Non-Active Paths</label></div>
+          <div class="dsrow"><label class="dtoggle"><input type="checkbox" data-d="spells">Spells</label><label class="dtoggle"><input type="checkbox" data-d="aas">AA Info</label><label class="dtoggle"><input type="checkbox" data-d="seeds">Skill Seeds</label><label class="dtoggle"><input type="checkbox" data-d="achievements">Achievements</label><label class="dtoggle"><input type="checkbox" data-d="stats">Misc. Statistics</label></div>
+        </div>
+        <!-- Boons: first drawer of the 3rd column (same markup as Achievements); open by default -->
+        <details class="drawer" data-d="boons" id="boonSec" open><summary><span class="lbl">Boons</span><span class="count" id="boonCount"></span></summary><ul id="boons"></ul></details>
+        <details class="drawer" data-d="spells"><summary><span class="lbl">Spells</span><span class="sumr"><span class="seg spelltabs" id="spellTabs" role="group" aria-label="Which spells"><button type="button" data-t="learned">Learned <i></i></button><button type="button" data-t="progress">In-Progress <i></i></button><button type="button" data-t="lost">Lost <i></i></button></span><span class="count" id="spellCount"></span></span></summary><ul id="spells"></ul></details>
+        <details class="drawer" data-d="rift"><summary><span class="lbl">Rift/Dungeon Paths</span><span class="sumr"><span class="seg spelltabs" id="riftTabs" role="group" aria-label="Which rift and dungeon paths"><button type="button" data-t="active">Active <i></i></button><button type="button" data-t="completed">Completed <i></i></button></span><span class="count" id="riftCount"></span></span></summary><ul id="riftList"></ul></details>
+        <details class="drawer" data-d="nonactive"><summary><span class="lbl">Non-Active Paths</span><span class="sumr"><span class="seg spelltabs" id="pathTabs" role="group" aria-label="Which paths"><button type="button" data-t="dormant">Dormant <i></i></button><button type="button" data-t="available">Available <i></i></button><button type="button" data-t="completed">Completed <i></i></button></span><span class="count" id="dormCount" hidden></span><span class="count" id="compCount" hidden></span><span class="count" id="availCount" hidden></span></span></summary><ul id="dormant"></ul><ul id="completed"></ul><ul id="available"></ul></details>
+        <details class="drawer" data-d="aas"><summary><span class="lbl">AA Info</span><span class="sumr"><span class="seg spelltabs" id="aaTabs" role="group" aria-label="Which AA's"><button type="button" data-t="available">Available <i></i></button><button type="button" data-t="slotted">Slotted <i></i></button><button type="button" data-t="evolved">Evolved <i></i></button></span><span class="count" id="aaCount" hidden></span></span></summary><ul id="aaList"></ul></details>
+        <details class="drawer" data-d="seeds"><summary><span class="lbl">Skill Seeds</span><span class="sumr"><span class="seg spelltabs" id="seedTabs" role="group" aria-label="Which skill seeds"><button type="button" data-t="available">Available <i></i></button><button type="button" data-t="used">Used <i></i></button><button type="button" data-t="relinquished">Relinquished <i></i></button></span><span class="count" id="seedCount"></span></span></summary><ul id="seedList"></ul></details>
+        <details class="drawer" data-d="achievements"><summary><span class="lbl">Achievements</span><span class="count" id="achCount"></span></summary><ul id="achList"></ul></details>
+        <details class="drawer" data-d="stats"><summary><span class="lbl">Misc. Statistics</span></summary><div id="statsBox"></div></details>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <h2><span>Achievements &amp; Path Progress</span><span class="seg" id="logMode" role="group" aria-label="Log view"><button type="button" data-m="age">Age summary</button><button type="button" data-m="summary">Chapter summary</button><button type="button" data-m="rows">By entry</button></span></h2>
+    <p class="lead" id="logLead"></p>
+
+    <div id="history"></div>
+  </div>
+
+  <div class="cmp" id="cmp" hidden><div class="cbox">
+    <div id="cmpCols"></div>
+  </div></div>
+</div>
+      <!-- ===== END OF TRACKER HTML ===== -->
+    </div>
+  </div>
+</main>
+
+<footer class="wiki-foot">
+  <div class="wiki-wrap">
+    <p>A free fan project. <em>Gifted</em> and its world belong to Ellake. Read the story on <a href="https://www.royalroad.com/fiction/181303/gifted" target="_blank" rel="noopener">Royal Road</a>, and support Ellake financially on <a href="https://www.patreon.com/cw/Ellake" target="_blank" rel="noopener">Patreon</a> or by buying the books when they come out on <a href="https://www.amazon.com/stores/author/B0DG51611M/allbooks" target="_blank" rel="noopener">Amazon</a> &amp; other distributors.</p>
+    <p><a href="./">Back to the wiki</a></p>
+  </div>
+</footer>
+
+<script type="module" src="./main.js"></script>
+
+</body>
+</html>

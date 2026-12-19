@@ -1,0 +1,176 @@
+import { boonAt, boonPart, infoAA, infoBoon, splitNote } from "./aas.js";
+import { infoAff, infoBody, infoEquiv } from "./affinity.js";
+import { heldFates, infoBasic } from "./attributes.js";
+import { CMP, CMP_CUTS, inCtx } from "./compare.js";
+import { CHARS } from "./engine.js";
+import { $, esc, fmtAge, row, sgn } from "./helpers.js";
+import { curCut, hist, isScreenRow, rowCh, setCutOverride, srcTxt } from "./history.js";
+import { infoPath, pathAchievements, rewardSplit } from "./paths.js";
+import { start } from "./picker.js";
+import { infoAdded, infoLost, infoStatList } from "./render.js";
+import { infoRift } from "./rift.js";
+import { infoSeed, infoSkill } from "./skills.js";
+import { infoSpell } from "./spells.js";
+import { app } from "./state.js";
+// Popups (SPEC 8.2): what each item opens (infoHTML), dropdown or popup, placing and closing; shared popup pieces
+// (change-history tables, reward text, achievement and slot popups).
+// ---------------- item details (Popup info / Dropdown info) ----------------
+// Everything here is worked out from the Bastian tab rows up to the chosen chapter (no spoilers).
+// Descriptions will come from a Details tab later; until then each panel shows a placeholder.
+export let INFOMODE="dropdown", INFOFULL=true;
+
+export const prog=html=>INFOFULL?html:"";   // the chapter-by-chapter tables, hidden when "Full breakdown" is off
+
+// changes of one number over the rows, grouped by chapter: [{ch, delta, total, srcs:[...]}]
+// the row that caused a change: when the change only shows up through a status line (column K) on row k,
+// use the row in the same chapter whose own text, rewards or notes mention the item (nearest one, earlier first)
+export const ownTxt=r=>[r.text,r.attr,r.other,r.notes,r.aa,r.paths].join(" | ");
+export const reEsc2=x=>String(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+export function causeRow(k,re){ const r=app.LOGROWS[k-1]; if(!r||re.test(ownTxt(r))) return k; let best=null;
+  app.LOGROWS.forEach((q,i)=>{ const j=i+1; if(j===k||q.ch!==r.ch||!re.test(ownTxt(q))) return;
+    const dj=Math.abs(j-k), db=best==null?1e9:Math.abs(best-k); if(dj<db||(dj===db&&j<k)) best=j; });
+  return best??k; }
+// base: the value something starts at when gained (an AA starts at 100), so a rise in the same row it's gained in shows as a line
+export function series(get,cut,names,base){ const H=hist(), out=[]; let prev=get(H[0]);
+  for(let k=1;k<=cut;k++){ let v=get(H[k]); if(v!=null&&prev==null&&base!=null&&v!==base) prev=base;
+    if(v==null||prev==null||v===prev){ if(v!=null) prev=v; continue; }
+    const d=v-prev, ch=rowCh(k), s=isScreenRow(k)&&!/^Path of|Skill|Achievement/i.test(srcTxt(k))?"status screen":srcTxt(k);
+    const bp=names?boonPart(k,names):[];
+    // unallocated kept from earlier rows and put in here: one line per row it was earned in
+    const held=heldParts(k); let rest=d, tot=prev;
+    held.forEach(([src,n])=>{ tot+=n; rest-=n; out.push({ch,delta:n,total:tot,srcs:[[src+" (unallocated kept until Talented was taken)",n,[]]]}); });
+    if(rest) out.push({ch,delta:rest,total:v,srcs:[[s,rest,bp]]});   // one line per source, even within a chapter
+    prev=v; }
+  return out; }
+// rows whose unallocated was kept for Talented, put in at row k ("the N unallocated kept from earlier rows put into ...")
+export function heldParts(k){ const r=app.LOGROWS[k-1]; if(!r||!/unallocated kept from earlier rows put into/i.test(r.notes||"")) return [];
+  const out=[]; for(let j=k-1;j>=1;j--){ const q=app.LOGROWS[j-1], m=String(q.notes||"").match(/Unallocated (\d+) kept unspent for Talented/i);
+    if(/unallocated kept from earlier rows put into/i.test(q.notes||"")) break;
+    if(m) out.unshift([srcTxt(j),+m[1]]); }
+  return out; }
+export function seriesTable(rows,label){ if(!rows.length) return '<p class="muted">No changes yet.</p>';
+  return `<table class="iftab"><thead><tr><th>Ch.</th><th>${label||"Change"}</th><th>Total</th><th>From</th></tr></thead><tbody>${rows.map(g=>
+    `<tr><td>${g.ch}</td><td class="num">${sgn(g.delta)}</td><td class="num">${g.total.toLocaleString()}</td><td>${g.srcs.map(([s,d,bp])=>`${esc(s)}${bp&&bp.length?` <span class="muted">(${esc(splitNote(d,bp))})</span>`:""}`).join("; ")}</td></tr>`).join("")}</tbody></table>`; }
+
+// every reward column of the sheet (E–H), in sheet order. Built from this one list so no column can be left out;
+// a reward column added to the sheet later has to be added here (and to COLS in the engine) to show up.
+export const REWARD_COLS=[
+  ["paths",v=>"Unlocked: "+v],
+  ["aa",v=>"Advanced Attribute unlocked: "+v.replace(/\(evolved version of /i,"(evolved from ")],
+  ["attr",(v,r)=>splitAttr(v,r)],
+  ["other",v=>v]];
+// "Strength +3" with a Child Warrior +1 in the notes -> "Strength +3 (includes Child Warrior +1)";
+// "Unallocated +3 (Aethersensing +2, Aether Manipulation +1)" -> "... (Aethersensing +2, Aether Manipulation +1; includes Child Aether Knight +1)"
+export function splitAttr(v,r){ const k=app.LOGROWS.indexOf(r)+1, bb=boonAt(k), used=new Set();
+  const txt=v.split(/,\s*(?![^()]*\))/).map(it=>{ const m=it.match(/^(.+?)\s*\+(\d+)(?:\s*\(([^)]+)\))?$/); if(!m) return it;
+    const nm=m[1].trim(), parts=bb.filter((b,i)=>!used.has(i)&&(b.stat===nm||(/^unallocated$/i.test(nm)&&/^unallocated$/i.test(b.stat)))).map(b=>{ used.add(bb.indexOf(b)); return [b.boon,b.n]; });
+    return parts.length?(m[3]?`${nm} +${m[2]} (${m[3]}; ${splitNote(+m[2],parts)})`:`${it} (${splitNote(+m[2],parts)})`):it; }).join(", ");
+  const left=bb.filter((b,i)=>!used.has(i)); return txt+(left.length?` [note also lists ${left.map(b=>b.boon+" +"+b.n+" "+b.stat).join(", ")}, not in this row's increases]`:""); }
+export function rewardText(r,oth,cut){ const t=REWARD_COLS.map(([key,fmt])=>{ const v=key==="other"&&oth!=null?oth:String(r[key]||"").trim(); return v?fmt(v,r):""; }).filter(Boolean).join("; ");
+  // held Unallocated that a later row placed: say where it went (as of the chapter shown)
+  const k=app.LOGROWS.indexOf(r)+1, f=k&&heldFates(cut??curCut())[k];
+  return f?t.replace(/\(not yet allocated\)/i,`(allocated Ch. ${f.ch}: ${f.to.join(", ")})`):t; }
+
+export function infoAch(i,cut){ i=+i; let n=-1, k=null; for(let j=1;j<=cut;j++) if(/^y/i.test(app.LOGROWS[j-1].ach||"")&&++n===i){ k=j; break; }
+  if(k==null) return '<p class="muted">Not earned yet.</p>';
+  const r=app.LOGROWS[k-1], H=hist();
+  const oth=String(r.other||"").replace(/Path of ([^,;+]+?) \+(\d+)/g,(m0,p,n)=>{ const sp=rewardSplit(k,p.trim(),+n).short; return sp?`${m0} (${sp})`:m0; });
+  const rew=rewardText(r,oth,cut);
+  let by=null; for(const pn of Object.keys(H[cut].ptiers||{})) if(pathAchievements(pn,cut).some(a=>a.k===k)){ by=pn; break; }
+  const age=r.age!=null?`: ${fmtAge(r.age).replace(/^Age /,"age ")}`:"";
+  return `<div class="ifhead"><b>${esc(r.text)}</b></div>
+    <dl class="ifdl"><dt>Earned</dt><dd>Ch. ${r.ch}${esc(age)}</dd>
+    ${by?`<dt>Earned by</dt><dd>completing Path of ${esc(by)}</dd>`:""}
+    <dt>Rewards</dt><dd>${rew?esc(rew):'<span class="muted">none recorded</span>'}</dd>
+    ${r.notes?`<dt>Notes</dt><dd>${esc(r.notes)}</dd>`:""}</dl>`; }
+// where a slot count comes from: what they started with, then every change with the row that caused it
+export const SLOT_NAME={aa:"Advanced attribute slots",affinity:"Affinity slots",skill:"Skill slots"};
+export const SLOT_RE={aa:/(advanced attribute|\bAA) slot/i, affinity:/affinity slot/i, skill:/skill slot/i};
+export function infoSlots(key,cut){ const H=hist(), get=D=>key==="aa"?D.advanced.slots:key==="affinity"?D.affinity.slots:D.skills.slots;
+  const start=get(H[0]), rows=[]; let prev=start;
+  for(let k=1;k<=cut;k++){ const v=get(H[k]); if(v!==prev&&v!=null){ const r=app.LOGROWS[k-1];
+    const why=/^status screen/i.test(r.text||"")?"status screen":[srcTxt(k),String(r.other||"").split(/,\s*(?![^()]*\))/).find(x=>SLOT_RE[key].test(x))].filter(Boolean).join(": ");
+    rows.push({k,d:v-(prev??0),v,why}); prev=v; } }
+  const now=get(H[cut]);
+  return `<div class="ifhead"><b>${SLOT_NAME[key]}</b><span class="num">${now??"?"}</span></div>
+    <table class="iftab"><thead><tr><th>Ch.</th><th>Change</th><th>Total</th><th>From</th></tr></thead><tbody>
+    <tr><td>start</td><td></td><td class="num">${start??"?"}</td><td class="muted">${app.CHAR===CHARS.bastian?"what he started with":"what they were born with"}</td></tr>
+    ${rows.map(x=>`<tr><td>${rowCh(x.k)}</td><td class="num">${x.d>0?"+":""}${x.d}</td><td class="num">${x.v}</td><td>${esc(x.why)}</td></tr>`).join("")}</tbody></table>`; }
+export function infoHTML(kind,name){ const cut=curCut();
+  try{ return ({basic:infoBasic,aa:infoAA,body:infoBody,boon:infoBoon,path:infoPath,skill:infoSkill,ach:infoAch,seed:infoSeed,rift:infoRift,slots:infoSlots,lost:infoLost,added:infoAdded,stat:infoStatList,aff:infoAff,equiv:infoEquiv,spell:infoSpell})[kind](name,cut); }
+  catch(e){ console.error(e); return '<p class="muted">Couldn\'t build these details.</p>'; } }
+
+// mark the items that have details, after every render
+export function markInfo(){
+  const mark=(el,kind,name)=>{ if(!el||!name) return; el.classList.add("hasinfo"); el.dataset.info=kind+"|"+name; el.tabIndex=0; el.setAttribute("role","button"); el.setAttribute("aria-expanded","false"); };
+  document.querySelectorAll("#statsBox [data-st]").forEach(r=>{ const [k,v]=r.dataset.st.split(":"); mark(r,k,v); });
+  mark($("advCount"),"slots","aa"); mark($("affCount"),"slots","affinity"); mark($("skillCount"),"slots","skill");
+  document.querySelectorAll("#basic .row").forEach(r=>mark(r,"basic",r.querySelector(".nm")?.textContent.trim()));
+  document.querySelectorAll("#advanced .row").forEach(r=>mark(r,"aa",r.querySelector(".nm")?.textContent.trim()));
+  document.querySelectorAll("#body .row").forEach(r=>mark(r,"body",r.querySelector(".nm")?.textContent.trim()));
+  document.querySelectorAll("#boons .boon").forEach(r=>mark(r,"boon",r.textContent.trim()));
+  document.querySelectorAll("#paths .path").forEach(r=>{ const t=r.querySelector(".top>span:first-child")?.firstChild?.textContent||""; const m=t.match(/^Path of (.+)$/); if(m) mark(r,"path",m[1].trim()); });
+  document.querySelectorAll("#skills .path").forEach(r=>mark(r,"skill",r.querySelector(".name")?.textContent.trim()));
+  document.querySelectorAll("#dormant li>span:first-child, #completed li>span:first-child").forEach(r=>{ const m=(r.firstChild?.textContent||"").match(/^Path of (.+)$/); if(m) mark(r,"path",m[1].trim()); });
+  document.querySelectorAll("#aaList li>span[data-aa]").forEach(r=>mark(r,"aa",r.dataset.aa));
+  document.querySelectorAll("#achList li>span:first-child").forEach((r,i)=>mark(r,"ach",String(i)));
+  document.querySelectorAll("#seedList li>span[data-si]").forEach(r=>mark(r,"seed",r.dataset.si));
+  document.querySelectorAll("#riftList li>span[data-rk]").forEach(r=>mark(r,"rift",r.dataset.rk));
+  document.querySelectorAll("#available li>span:first-child").forEach(r=>{ const m=(r.firstChild?.textContent||"").match(/^Path of (.+)$/); if(m) mark(r,"path",m[1].trim()); });
+  document.querySelectorAll("#affinity .row").forEach(r=>mark(r,r.classList.contains("affequiv")?"equiv":"aff",r.querySelector(".nm")?.textContent.trim()));
+  document.querySelectorAll("#spells li>span:first-child").forEach(r=>mark(r,"spell",(r.firstChild?.textContent||"").trim()));
+  closeInfo(); }
+export let POP=null, POPFOR=null;
+export function closeInfo(){ document.querySelectorAll(".infodrop").forEach(x=>x.remove()); document.querySelectorAll(".hasinfo[aria-expanded=true]").forEach(x=>x.setAttribute("aria-expanded","false"));
+  if(POP){ POP.remove(); POP=null; POPFOR=null; } }
+export function openInfo(el){ const [kind,name]=el.dataset.info.split("|"), open=el.getAttribute("aria-expanded")==="true";
+  closeInfo(); if(open) return;
+  el.setAttribute("aria-expanded","true");
+  const cs=el.closest("[data-cside]"), body=cs&&typeof inCtx==="function"?inCtx(CMP.keys[+cs.dataset.cside],()=>{ setCutOverride(CMP_CUTS[+cs.dataset.cside]); app.CUR_PT=(hist()[CMP_CUTS[+cs.dataset.cside]]||{}).ptypes||{};
+      try{ return infoHTML(kind,name); } finally{ setCutOverride(null); } }):infoHTML(kind,name);
+  const html=`<button type="button" class="ifclose" aria-label="Close details">×</button><div class="ifbody">${body}</div>`;
+  if(INFOMODE==="dropdown"){ const d=document.createElement("div"); d.className="infodrop"; d.innerHTML=html; if(el.closest("#cmp .blks,#cmp .mst")){ el.closest("#cmp .blks,#cmp .mst").after(d); return; } if(el.parentElement&&el.parentElement.classList.contains("stp2")){ const i=[...el.parentElement.children].filter(x=>!x.classList.contains("infodrop")).indexOf(el); (i%2===0&&el.nextElementSibling?el.nextElementSibling:el).after(d); } else if(name==="unheld"&&$("basic")) $("basic").after(d);   /* the breakdown stays in the Basic Attributes section, above the Advanced header */
+  else if(kind==="slots"&&el.closest("h2")) el.closest("h2").after(d);   /* a header box: the dropdown goes under the header, not inside it */ else if(el.parentElement&&el.parentElement.tagName==="LI") el.parentElement.appendChild(d); else el.after(d); return; }
+  POP=document.createElement("div"); POP.className="infopop"; POP.setAttribute("role","dialog"); POP.setAttribute("aria-label",(kind==="ach"?el.textContent.trim():name)+" details"); POP.innerHTML=html; POPFOR=el;
+  (document.getElementById("tracker")||document.querySelector(".wrap")||document.body).appendChild(POP); placePop(); POP.querySelector(".ifclose").focus({preventScroll:true}); }
+export function placePop(){ if(!POP||!POPFOR) return; const narrow=innerWidth<700; POP.classList.toggle("sheet",narrow); if(narrow){ POP.style.left=POP.style.top=""; return; }
+  const r=POPFOR.getBoundingClientRect();
+  // stay inside the grey panel the item sits in (the status sheet, a comparison box, the log)
+  const box=(POPFOR.closest(".sheet,.cbox,.log,.howpanel")||document.getElementById("tracker")||document.body).getBoundingClientRect();
+  const L=Math.max(8,box.left+6), R=Math.min(innerWidth-8,box.right-6); let w=Math.min(560,R-L);
+  // only as wide as the title and table need; descriptions wrap to that width
+  { const ds=[...POP.querySelectorAll(".ifdesc,.ifbody>p")], ts=[...POP.querySelectorAll(".iftab")], th=[...POP.querySelectorAll(".iftab th")].map(x=>[x,x.style.width]), hs=[...POP.querySelectorAll(".ifhead")];
+    ds.forEach(d=>d.style.display="none"); ts.forEach(t=>t.style.width="auto"); th.forEach(([x])=>x.style.width=""); hs.forEach(h=>h.style.display="inline-flex");
+    POP.style.width="max-content"; w=Math.min(w,Math.max(300,Math.ceil(POP.getBoundingClientRect().width)+24));
+    ds.forEach(d=>d.style.display=""); ts.forEach(t=>t.style.width=""); th.forEach(([x,v])=>x.style.width=v); hs.forEach(h=>h.style.display=""); }
+  POP.style.width=w+"px";
+  let x=Math.min(Math.max(L,r.left),R-w), y=r.bottom+6; const h=POP.offsetHeight;
+  const up=POPFOR.closest("#unHeld")&&r.top-h-6>12;   // the Unallocated breakdown opens upward, over the basic attributes
+  if(up||(y+h>innerHeight-12&&r.top-h-6>12)) y=r.top-h-6; y=Math.max(12,Math.min(y,innerHeight-h-12));
+  POP.style.left=x+"px"; POP.style.top=y+"px"; }
+ 
+
+export function setInfoMode(m){ INFOMODE=m; try{ localStorage.setItem("infoMode",m); }catch(e){} closeInfo();
+  document.querySelectorAll("#infoMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m?"true":"false")); }
+
+// start-up: run by main.js once every part is loaded, in the original order
+export function init(){
+  (function(){ try{ INFOFULL=localStorage.getItem("infoFull")!=="0"; }catch(e){} })();
+  (function(){ try{ const v=localStorage.getItem("infoMode"); if(v==="popup"||v==="dropdown") INFOMODE=v; }catch(e){} })();
+  addEventListener("resize",placePop);
+  addEventListener("scroll",()=>{ if(POP&&!POP.classList.contains("sheet")) closeInfo(); },{passive:true});
+  document.addEventListener("click",e=>{ if(e.target.closest("label")?.querySelector("#infoFull")) return;
+    if(e.target.closest(".ifclose")){ const back=POPFOR; closeInfo(); back&&back.focus&&back.focus({preventScroll:true}); return; }
+    const it=e.target.closest(".hasinfo"); if(it&&!e.target.closest("input,select,button,label,.infodrop")){ openInfo(it); return; }
+    // anywhere on a list row opens that row's item
+    const row=!e.target.closest(".infodrop,input,select,button,label")&&e.target.closest(".drawer li,#cmp .cpl li"), rit=row&&row.querySelector(":scope>.hasinfo");
+    if(rit){ openInfo(rit); return; }
+    if(POP&&!e.target.closest(".infopop")) closeInfo(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&(POP||document.querySelector(".infodrop"))){ const back=POPFOR||document.querySelector(".hasinfo[aria-expanded=true]"); closeInfo(); back&&back.focus(); return; }
+    const it=e.target.closest&&e.target.closest(".hasinfo"); if(it&&(e.key==="Enter"||e.key===" ")&&e.target===it){ e.preventDefault(); openInfo(it); } });
+  document.querySelectorAll("#infoMode button").forEach(b=>b.addEventListener("click",()=>setInfoMode(b.dataset.m)));
+  setInfoMode(INFOMODE);
+  (function(){ const cb=document.getElementById("infoFull"); if(!cb) return; cb.checked=INFOFULL;
+    cb.addEventListener("change",()=>{ INFOFULL=cb.checked; try{ localStorage.setItem("infoFull",cb.checked?"1":"0"); }catch(e){}
+      const el=POPFOR||document.querySelector(".hasinfo[aria-expanded=true]"); if(el){ closeInfo(); openInfo(el); } }); })();
+}
