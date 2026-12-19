@@ -22,6 +22,7 @@ import { init as init2 } from "./js/log.js";
 import { init as init3 } from "./js/details.js";
 import { init as initAttributes } from "./js/attributes.js";
 import { init as init4 } from "./js/picker.js";
+import { init as initAffinity } from "./js/affinity.js";
 import { init as init5 } from "./js/compare.js";
 import { init as init6 } from "./js/views.js";
 import { init as init7 } from "./js/how-panel.js";
@@ -35,6 +36,7 @@ init2();
 init3();
 initAttributes();   // was part of details.js start-up
 init4();
+initAffinity();   // was part of picker.js start-up
 init5();
 init6();
 init7();

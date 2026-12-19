@@ -21,7 +21,8 @@ Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and
 - 5d done: attributes.js (sheet rows, stat modes, Realm Paragon, Unallocated, basic popup).
 - 5e done: skills.js; the unmatched-seed list is read through unmatchedSeeds(cut). The Skill Seeds drawer stays in render.js until 5i.
 - 5f done: spells.js. The Spells drawer stays in render.js until 5i.
-- Next: 5g (affinities and body features). Paused 2026-12-19 00:26 at 86% session / 19% week; the user returns after the session limit resets.
+- 5g done: affinity.js (lists, castable / BWA maths, popups, checkboxes).
+- Next: 5h (AAs and boons).
 
 ## Resume here (read first after any pause)
 
@@ -69,6 +70,7 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | 5d Attributes | 81 → 83 | 19 → 19 | estimate 5–8 session points |
 | 5e Skills and seeds | 83 → 85 | 19 → 19 | estimate 4–6 session points |
 | 5f Spells | 85 → 86 | 19 → 19 | estimate 3–5 session points; session paused here (2026-12-19 00:26) |
+| 5g Affinities and body | new session → ? | 19 → ? | estimate 4–6 session points |
 
 ## Checklist
 
@@ -107,7 +109,7 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 - [x] 5d Attributes: incl. Realm Paragon and stat modes
 - [x] 5e Skills and seeds
 - [x] 5f Spells
-- [ ] 5g Affinities and body features
+- [x] 5g Affinities and body features
 - [ ] 5h AAs and boons
 - [ ] 5i Popups, log and summaries
 - [ ] 5j Comparison view

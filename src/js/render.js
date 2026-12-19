@@ -1,11 +1,11 @@
+import { affFor, castableAff, renderAffinities } from "./affinity.js";
 import { renderAttributes } from "./attributes.js";
 import { SLOT_RE, aaLineage, aaTierFromDetails, curCut, hist, markInfo, rewardText, rowCh, srcTxt } from "./details.js";
 import { ROMANS, SEED_GRADE_RANK } from "./engine.js";
-import { $, CORE_PTS, CORE_TYPES, VPLUS, bmcOf, bwcOf, esc, fmtBmc, row, tierOf } from "./helpers.js";
+import { $, esc } from "./helpers.js";
 import { colorOf, pathHist, pathType, renderActivePaths, tagHTML } from "./paths.js";
 import { sel, start } from "./picker.js";
 import { renderRift, riftList } from "./rift.js";
-import { COMBO_AFF } from "./settings.js";
 import { renderSkills, seedList, skillHistory, skillParents, unmatchedSeeds } from "./skills.js";
 import { circ, distinctSpells, spellCircle } from "./spells.js";
 import { app } from "./state.js";
@@ -15,24 +15,7 @@ import { app } from "./state.js";
 export function renderStats(D){
   { const o=$("charName").selectedOptions[0]; if(o) o.textContent=D.name; } $("charClass").textContent=D.class;
   renderAttributes(D);
-  $("affCount").textContent=`${D.affinity.items.length}/${D.affinity.slots??"?"}`;
-  // "Castable" checkbox: notes how each affinity is reached, and adds combined ones (e.g. Dream through Shadow + Life) as EQUIV-grade rows
-  const CA=castableAff(D);
-  // strongest first, castable ones mixed in among his own (they only show with "Castable" ticked);
-  // a tie (same rounded rating) goes to the one whose parts add up to more BWA (Poison over Dream), then to his own
-  $("affinity").innerHTML=Object.entries(CA).sort(AFF_ORDER).map(([k,a])=>{
-    // own affinity: T2 if it's a combined one (Kinetic), else T1; reached ones: a combined affinity through its two parts ("T2, Life+Shadow"),
-    // or a part reached through a combined one Bastian/they have ("T1, via Kinetic")
-    const src=`<span class="affsrc">${!a.via?(COMBO_AFF[k]?"T2 affinity":"T1 affinity"):COMBO_AFF[k]?"T2, "+a.via.map(esc).join("+"):"T1, via "+a.via.map(esc).join("+")}</span>`;
-    // BWA: the affinity against a Base Weak Affinity (Weak 100 = 1), on the Aether Channels scale; shown with the "BWA" checkbox
-    const bma=`<span class="bmc bma">(${fmtBmc(bmaOf(a))}${a.plus?"+":""} BWA)</span>`;
-    if(!a.via){ const r=row(k,a.v,a.grade,a.plus&&a.v!=null?VPLUS:""); return r.replace(/(<span class="chip[^>]*>[^<]*<\/span>)/,"$1"+src).replace('<span class="v">','<span class="v">'+bma); }
-    return `<div class="row affequiv"><span class="name"><span class="nm">${esc(k)}</span><span class="chip ${a.tc}">${esc(a.grade)}</span>${src}</span><span class="v equivv">${bma}${a.v==null?"":esc(a.v)+(a.plus?VPLUS:"")}</span></div>`;
-  }).join("");
-  $("bodyCount").textContent=`(${D.body.length})`;
-  $("body").innerHTML=D.body.map(([k,g,v,pl])=>{ const r=row(k,v,g,pl&&v!=null?VPLUS:""), core=/aether core/i.test(k), chan=/aether channels/i.test(k);
-    const b=core?bmcOf(g,v):chan?bwcOf(g,v):null, unit=core?"BMC":"BWC";
-    return b==null?r:r.replace('<span class="v">',`<span class="v"><span class="bmc">(${fmtBmc(b)} ${unit})</span>`); }).join("");
+  renderAffinities(D);
   // same list rows as the other drawers (Achievements, Skill Seeds…)
   fill("boons","boonCount",D.boons,b=>`<li><span class="boon">${esc(b)}</span></li>`);
   renderActivePaths(D);
@@ -124,38 +107,7 @@ export function li(n,t){ return `<li><span>Path of ${esc(n)}${t?`<span class="ti
    // "given" rows that matched no seed the character still had (filled by seedList)
 
 export function fill(id,cid,arr,html){ $(cid).textContent=`(${arr.length})`; $(id).innerHTML=arr.length?arr.map(html).join(""):'<li class="empty">None</li>'; }
-// Affinities Bastian can cast with: his own (T1), plus combined ones reachable through two of his affinities (T2).
-// Combined affinities (author's rule): 25% of the total of the affinities it combines.
-// Affinities scale the same way as Aether Channels (the BWC scale): Weak 100 = 1, each grade is 5x the one below
-// (Moderate 100 = 5, Strong 100 = 25, Potent 100 = 125, Perfect 100 = 625), and within a grade 100/140/170/190/200 = 1x/2x/3x/4x/5x.
-// The other way round, each part of a combined affinity someone has is 25% of that combined affinity.
-// These can fall below Weak 100 (the usual floor). Ratings are rounded down to whole numbers.
-export const bmaOf=a=>bmcOf(CORE_TYPES[a.tier-1],a.v)??0;   // the grade and rating as shown
-export const affAmt=a=>a.amt!=null?a.amt:(bmcOf(CORE_TYPES[a.tier-1],a.v)??0);
-export const affFromAmt=x=>{ let tr=1; while(tr<5&&x>=Math.pow(5,tr)-1e-9) tr++;
-  const f=x/Math.pow(5,tr-1); let v;
-  if(f<=1) v=f*100; else { v=200; for(let k=1;k<CORE_PTS.length;k++){ const [a,fa]=CORE_PTS[k-1],[b,fb]=CORE_PTS[k]; if(f>=fa-1e-9&&f<=fb+1e-9){ v=a+(f-fa)/(fb-fa)*(b-a); break; } } }
-  return {tier:tr,v:Math.floor(v+1e-9),amt:x}; };
-// an unaspected spell needs no affinity: it casts as if through a Weak 100 affinity (the least efficient there is)
-export const UNASP={rank:1100,tc:"t1",tier:1,grade:"Weak",v:100,unasp:true};
-export const affFor=(aff,n)=>/^unaspected$/i.test(String(n||""))?UNASP:aff[n];
-export const AFF_ORDER=(a,b)=>(b[1].rank-a[1].rank)||((b[1].total??0)-(a[1].total??0))||(!!a[1].via-!!b[1].via);
-export function castableAff(S){
-  const aff={}; S.affinity.items.forEach(([n,g,v,pl])=>aff[n]={rank:tierOf(g)*1000+(v||0),tc:"t"+tierOf(g),tier:tierOf(g),grade:g,v,plus:!!pl});
-  Object.entries(COMBO_AFF).forEach(([n,parts])=>{
-    if(!parts.every(p=>aff[p])||aff[n]) return;
-    // 25% of the parts' total: Shadow Potent 118 (181.25) + Life Moderate 100 (5) = 186.25 -> 46.56 = Strong 134 Dream
-    const total=parts.reduce((t,p)=>t+affAmt(aff[p]),0), {tier:tr,v}=affFromAmt(total*0.25);
-    aff[n]={rank:tr*1000+(v||0),tc:"t"+tr,tier:tr,grade:GRADE_AFF[tr-1],v,via:[...parts].sort((x,y)=>(aff[y].rank-aff[x].rank)||x.localeCompare(y)),total,plus:parts.some(p=>aff[p].plus)};
-  });
-  // the other way round: having a combined (T2) affinity gives access to the two it's made of (Kinetic gives Wind and Lightning).
-  // Each part is 25% of the combined one: Kinetic Moderate 140 (10) gives Wind and Lightning at 2.5 = Weak 155.
-  Object.entries(COMBO_AFF).forEach(([n,parts])=>{ const own=aff[n]; if(!own||own.via) return;
-    const total=affAmt(own), {tier:tr,v}=affFromAmt(total*0.25);
-    parts.forEach(p=>{ if(!aff[p]) aff[p]={rank:tr*1000+(v||0),tc:"t"+tr,tier:tr,grade:GRADE_AFF[tr-1],v,via:[n],total,plus:own.plus}; }); });
-  return aff;
-}
-export const GRADE_AFF=["Weak","Moderate","Strong","Potent","Perfect"];
+   // the grade and rating as shown
 export function renderDrawers(S){
   const tier=S.ptiers, PO={E:0,A:1,B:2,M:4};
   const byType=(a,b)=>(PO[pathType(a)]-PO[pathType(b)])||((tier[b]||0)-(tier[a]||0))||a.localeCompare(b);

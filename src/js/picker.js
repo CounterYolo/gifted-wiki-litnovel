@@ -2,7 +2,7 @@ import { markInfo } from "./details.js";
 import { computeStatus } from "./engine.js";
 import { $, esc, fmtAge, isNum } from "./helpers.js";
 import { LOGMODE, SNAPCACHE, ageGroups, chapterSummaryHTML, entryHTML, setLogMode } from "./log.js";
-import { alignCols, fitPaths, renderDrawers, renderStats } from "./render.js";
+import { fitPaths, renderDrawers, renderStats } from "./render.js";
 import { MERGE } from "./settings.js";
 import { app } from "./state.js";
 import { setView } from "./views.js";
@@ -121,15 +121,6 @@ export function init(){
     const key="showD_"+d; let on=true; try{ const v=localStorage.getItem(key); on=v!=="0"; }catch(e){} cb.checked=on;
     const apply=()=>{ dr.hidden=!cb.checked; try{ localStorage.setItem(key,cb.checked?"1":"0"); }catch(e){} };
     cb.addEventListener("change",apply); apply(); });
-  (function(){ const cb=$("showBmc"); if(!cb) return; let on=false; try{ on=localStorage.getItem("showBmc")==="1"; }catch(e){}
-    const apply=()=>{ $("body").classList.toggle("nobmc",!cb.checked); try{ localStorage.setItem("showBmc",cb.checked?"1":"0"); }catch(e){} };
-    cb.checked=on; apply(); cb.addEventListener("change",apply); })();
-  (function(){ const cb=$("showCast"); if(!cb) return; let on=false; try{ on=localStorage.getItem("showCast")==="1"; }catch(e){}
-    const apply=()=>{ $("affinity").classList.toggle("castable",cb.checked); try{ localStorage.setItem("showCast",cb.checked?"1":"0"); }catch(e){} alignCols(); };
-    cb.checked=on; apply(); cb.addEventListener("change",apply); })();
-  (function(){ const cb=$("showBwa"); if(!cb) return; let on=false; try{ const v=localStorage.getItem("showBwa"); on=v!=null?v==="1":localStorage.getItem("showCast")==="1"; }catch(e){}
-    const apply=()=>{ $("affinity").classList.toggle("bwa",cb.checked); try{ localStorage.setItem("showBwa",cb.checked?"1":"0"); }catch(e){} alignCols(); };
-    cb.checked=on; apply(); cb.addEventListener("change",apply); })();
   (function(){ const cb=$("showXp"); if(!cb) return; let on=false; try{ on=localStorage.getItem("showXp")==="1"; }catch(e){}
     const apply=()=>{ $("advanced").classList.toggle("noxp",!cb.checked); try{ localStorage.setItem("showXp",cb.checked?"1":"0"); }catch(e){} };
     cb.checked=on; apply(); cb.addEventListener("change",apply); })();

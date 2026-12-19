@@ -1,15 +1,15 @@
 import { EMBEDDED_DETAILS } from "../data/details.js";
+import { infoAff, infoBody, infoEquiv } from "./affinity.js";
 import { excBoon, heldFates, infoBasic, xbLine, xbNum } from "./attributes.js";
 import { CMP, CMP_CUTS, inCtx } from "./compare.js";
-import { AA_TIERS, CHARS, applyRow, cap, newState, pathName, snapshot, splitList, unParts, xpBonusPct } from "./engine.js";
-import { $, CORE_TYPES, bmcOf, bwcOf, chip, esc, fmtAge, fmtBmc, row, tierOf } from "./helpers.js";
+import { AA_TIERS, CHARS, applyRow, newState, pathName, snapshot, splitList, unParts, xpBonusPct } from "./engine.js";
+import { $, esc, fmtAge, row } from "./helpers.js";
 import { infoPath, pathAchievements, rewardSplit } from "./paths.js";
 import { sel, start } from "./picker.js";
-import { aaIsSecondEvo, bmaOf, castableAff, infoAdded, infoLost, infoStatList } from "./render.js";
+import { aaIsSecondEvo, infoAdded, infoLost, infoStatList } from "./render.js";
 import { infoRift } from "./rift.js";
-import { COMBO_AFF } from "./settings.js";
 import { infoSeed, infoSkill } from "./skills.js";
-import { infoSpell, spellsOf } from "./spells.js";
+import { infoSpell } from "./spells.js";
 import { app } from "./state.js";
 // ---------------- item details (Popup info / Dropdown info) ----------------
 // Everything here is worked out from the Bastian tab rows up to the chosen chapter (no spoilers).
@@ -121,30 +121,6 @@ ${descPH("Advanced Attribute",curName)}
       ${/^gifted$/i.test(curName)?`<dt>Cap</dt><dd>250 until the Basic Class Path is completed</dd>`:capK>=0?`<dt>Cap</dt><dd>${cur[1]} (reached in Ch. ${app.LOGROWS[capK].ch})</dd>`:""}
     </dl>${prog(seriesTable(series(get,cut,shown,everSlotted?100:null)))}`; }
 
-// body changes: the row that names the feature; if only a status screen shows the new value, say so
-export function bodySrc(k,name){ const re=new RegExp(reEsc2(name),"i");
-  const c=causeRow(k,re);
-  return re.test(ownTxt(app.LOGROWS[c-1]))?srcTxt(c):isScreenRow(c)?"natural growth through use (first shown on a status screen)":srcTxt(c); }
-export function infoBody(name,cut){ const H=hist(), D=H[cut], cur=D.body.find(b=>b[0]===name); if(!cur) return '<p class="muted">Not gained yet.</p>';
-  const start=H[0].body.find(b=>b[0]===name), unit=/core/i.test(name)?"BMC":/channel/i.test(name)?"BWC":null;
-  const cap=(g,v)=>unit==="BMC"?bmcOf(g,v):unit==="BWC"?bwcOf(g,v):null;
-  const steps=[]; let prev=start||null;
-  for(let k=1;k<=cut;k++){ const b=H[k].body.find(x=>x[0]===name); if(!b) continue;
-    // a value given after an unstated increase is credited to that increase
-    if(!prev||b[1]!==prev[1]||b[2]!==prev[2]) steps.push({k,ch:rowCh(k),g:b[1],v:b[2],plus:b[3]===k,src:prev&&prev[3]&&!b[3]?`${srcTxt(prev[3])} (the Ch. ${rowCh(prev[3])} increase; amount shown on: ${srcTxt(k)})`:bodySrc(k,name)});
-    else if(b[3]&&b[3]!==prev[3]) steps.push({k,ch:rowCh(k),g:b[1],v:b[2],plus:1,src:`${srcTxt(k)} (increased, amount not stated)`});
-    prev=b; }
-  // what they were born with (Ch. 0 rows) is the starting line, not a change from a default grade
-  let born=null; while(steps.length&&String(app.LOGROWS[steps[0].k-1]?.ch)==="0") born=steps.shift();
-  const startRow=born?`<tr><td>0</td><td>${esc(born.g)}</td><td class="num">${born.v??""}</td>${unit?`<td class="num">${born.v!=null?fmtBmc(cap(born.g,born.v)):""}</td>`:""}<td>${esc(born.src)}</td></tr>`
-    :start?`<tr><td>start</td><td>${esc(start[1])}</td><td class="num">${start[2]}</td>${unit?`<td class="num">${fmtBmc(cap(start[1],start[2]))}</td>`:""}<td class="muted">starting value</td></tr>`:"";
-  const fmtCap=(g,v)=>{ const c=cap(g,v); return c==null?"":` (${fmtBmc(c)} ${unit})`; };
-  return `<div class="ifhead"><b>${esc(name)}</b> ${chip(cur[1])}<span class="num">${cur[2]??""}${cur[3]&&cur[2]!=null?"+":""}</span></div>
-    ${descPH("Body Feature",name)}
-    ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Grade</th><th>Rating</th>${unit?`<th>${unit}</th>`:""}<th>From</th></tr></thead><tbody>
-    ${startRow}
-    ${steps.map(s=>`<tr><td>${s.ch}</td><td>${esc(s.g)}</td><td class="num">${s.v??""}${s.plus?"+":""}</td>${unit?`<td class="num">${s.v!=null?fmtBmc(cap(s.g,s.v))+(s.plus?"+":""):""}</td>`:""}<td>${esc(s.src)}</td></tr>`).join("")}</tbody></table>`)}`; }
-
 // extra lines for boons that act on something: Favoured Completionist names the dormant path whose steps it keeps; Realm Paragon its current bonus
 export function boonExtra(name,cut){
   if(/^favoured completionist$/i.test(name)){ let pn=null; for(let k=1;k<=cut;k++) splitList(app.LOGROWS[k-1].status).forEach(x=>{ const m=String(x).match(/^unslotted\s*\(steps kept\):?\s*(.+)$/i), p=m&&pathName(m[1].trim()); if(p) pn=p.name; });
@@ -194,28 +170,6 @@ export function infoAch(i,cut){ i=+i; let n=-1, k=null; for(let j=1;j<=cut;j++) 
     ${by?`<dt>Earned by</dt><dd>completing Path of ${esc(by)}</dd>`:""}
     <dt>Rewards</dt><dd>${rew?esc(rew):'<span class="muted">none recorded</span>'}</dd>
     ${r.notes?`<dt>Notes</dt><dd>${esc(r.notes)}</dd>`:""}</dl>`; }
-   // the sheet records spells only as status lines, so just the chapter
-export function infoAff(name,cut){ const H=hist(), D=H[cut], cur=D.affinity.items.find(x=>x[0]===name); if(!cur) return '<p class="muted">Not gained yet.</p>';
-  const at=S=>S.affinity.items.find(a=>a[0]===name)||null;
-  const start=at(H[0]), steps=[]; let prev=start;
-  for(let k=1;k<=cut;k++){ const x=at(H[k]); if(!x) continue;
-    // a value given after an unstated increase is credited to that increase
-    if(!prev||x[1]!==prev[1]||x[2]!==prev[2]) steps.push({k,ch:rowCh(k),g:x[1],v:x[2],plus:x[3]===k,src:prev&&prev[3]&&!x[3]?`${srcTxt(prev[3])} (the Ch. ${rowCh(prev[3])} increase; amount shown on: ${srcTxt(k)})`:(prev?"":"gained: ")+bodySrc(k,name)});
-    else if(x[3]&&x[3]!==prev[3]) steps.push({k,ch:rowCh(k),g:x[1],v:x[2],plus:1,src:`${srcTxt(k)} (increased, amount not stated)`});
-    prev=x; }
-  return `<div class="ifhead"><b>${esc(name)}</b> ${chip(cur[1])} <span class="aatag">T1 affinity</span><span class="num">${cur[2]}${cur[3]?"+":""}</span></div>${descPH("Affinity",name)}
-    ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Grade</th><th>Rating</th><th>From</th></tr></thead><tbody>
-    ${start?`<tr><td>start</td><td>${esc(start[1])}</td><td class="num">${start[2]??""}</td><td class="muted">starting value</td></tr>`:""}
-    ${steps.map(s=>`<tr><td>${s.ch}</td><td>${esc(s.g)}</td><td class="num">${s.v??""}${s.plus?"+":""}</td><td>${esc(s.src)}</td></tr>`).join("")}</tbody></table>`)}`; }
-export function infoEquiv(name,cut){ const H=hist(), D=H[cut], ca=castableAff(D)[name]; if(!ca||!ca.via) return '<p class="muted">Not reachable yet.</p>';
-  const parts=ca.via.map(v=>{ const x=D.affinity.items.find(a=>a[0]===v); return x?`${v} (${x[1]} ${x[2]}${x[3]?"+":""})`:v; });
-  let k0=null; for(let k=1;k<=cut;k++){ const c=castableAff(H[k])[name]; if(c&&c.via){ k0=k; break; } }
-  const sp=spellsOf(name,cut);
-  return `<div class="ifhead ifequiv"><b>${esc(name)}</b> <span class="chip ${ca.tc}">${esc(ca.grade)}</span> <span class="aatag">${COMBO_AFF[name]?"T2, "+ca.via.map(esc).join("+"):"T1, via "+ca.via.map(esc).join("+")}</span><span class="num equivv">${ca.v??""}${ca.plus?"+":""}</span></div>${descPH("Affinity",name)}
-    <dl class="ifdl"><dt>Cast through</dt><dd>${parts.map(esc).join(" + ")}</dd>
-    <dt>Worked out</dt><dd>25% of ${ca.via.length>1?"their total":esc(ca.via[0])} on the Aether Channels scale (${ca.via.length>1?ca.via.map(p=>{ const x=D.affinity.items.find(a=>a[0]===p); return fmtBmc(bmcOf(CORE_TYPES[tierOf(x[1])-1],x[2])); }).join(" + ")+" = ":""}${fmtBmc(ca.total)}) = ${fmtBmc(ca.total*0.25)}, rounded down to ${esc(ca.grade)} ${ca.v??""}'s ${fmtBmc(bmaOf(ca))} BWA</dd>
-    ${k0?`<dt>Reachable since</dt><dd>Ch. ${rowCh(k0)}</dd>`:""}
-</dl>`; }
 // where a slot count comes from: what they started with, then every change with the row that caused it
 export const SLOT_NAME={aa:"Advanced attribute slots",affinity:"Affinity slots",skill:"Skill slots"};
 export const SLOT_RE={aa:/(advanced attribute|\bAA) slot/i, affinity:/affinity slot/i, skill:/skill slot/i};

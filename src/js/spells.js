@@ -1,7 +1,7 @@
+import { affFor, castableAff } from "./affinity.js";
 import { descPH, detail, hist, prog, rowCh } from "./details.js";
 import { splitVer, verStatus } from "./engine.js";
 import { esc } from "./helpers.js";
-import { affFor, castableAff } from "./render.js";
 import { app } from "./state.js";
 // Spells (SPEC 5): spell history and versions, circles, the spell popup, distinct-spell counts.
 // a spell's circle: from its rows, or else from the Details tab ("2 circle", "cantrip")
