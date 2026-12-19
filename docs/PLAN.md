@@ -27,6 +27,7 @@ Work happens only on branch `tracker-claude`: the tracker is edited in `src/` an
 - 5j done: renderCmp builds the page from four section functions; dead branch (showC) removed; fetchChar to picker.js, alignRift to render.js, alignBrand to views.js.
 - 5k done: 23 unused style rules and the hidden box removed (page.css, the wiki theme, left as is); screenshots identical at 1400 and 390 px, status and comparison.
 - 5l done: the build writes tracker.html; tracker-claude.html removed; pull request opened from tracker-claude into tracker for the user to review and merge.
+- Pull request #2 merged by the user 2026-12-19 03:02 (merge commit 06c3016): the rebuilt tracker is live on `tracker`. The old branch is kept as `tracker-old`.
 - **The plan is finished.** From now on every change follows SPEC 10.5: spec, then tests, then code (in src/), then npm run build and npm test, then a pull request.
 
 ## Resume here (read first after any pause)
