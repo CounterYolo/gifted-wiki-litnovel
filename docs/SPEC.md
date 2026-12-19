@@ -2,7 +2,7 @@
 
 What the tracker does today, written down so changes can be checked against it. Each section describes current behaviour; a change to the tracker starts by changing this file.
 
-Sections: 1 Sheet, 2 Attributes, 3 Paths. Later: 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules.
+Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds. Later: 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules.
 
 ---
 
@@ -354,3 +354,60 @@ Opened by clicking any path (any list).
 ### 3.7 Chapter summary (paths)
 
 Lines, each listing the paths: "Tiers gained" ("Shadowing III (1 tier)", "Brewing III–V (3 tiers)"; a leading "the" is dropped), "Paths completed" (closed ones marked), "Made active", "Made dormant", "Back to available" (unslotted before tier I), "Paths unlocked", "Paths renamed" (renamed paths gain no tiers or steps from the rename).
+
+---
+
+## 4. Skills and skill seeds
+
+### 4.1 Skills
+
+- **Gained** by H `Skill: X (Grade)`. Grade defaults to Minor. A skill already held with a new grade is a grade change (skill advancement), not a new skill.
+- **Slots** follow the grade (Minor 1, Lesser 2, Greater 4, Superior 8) unless the notes give "N slots"; K "[N slots]" also sets them.
+- **Level** (out of 100) is unknown until a status line gives it: shown as "1+" until then. "28+" = at least 28. A level not given in the chapter shown also gets "+".
+- **Removed** by: D "`<Skill> (<grade>) at end of path, evolved`" (the skill evolved into the new one in H), or K "Removed skill: X".
+- **Merged:** notes "merged from: A, B" on the row the new skill is gained name the skills merged into it. With no note, the skills that left on that row are its parents; one parent named in the event text (or a single parent) is the one it evolved from.
+- **Versions:** skills have none. "Spider Grip v2" is its own skill name (a different version, not an upgrade).
+- **Header count:** slots used / skill slots ("18/23 slots").
+
+### 4.2 Skills list
+
+- **Tabs:** Available (skills held now) and Unavailable (skills held before and no longer: evolved, merged or removed). The tabs show only once there is an Unavailable skill; the choice is remembered in the browser.
+- **Available order:** most slots first, then highest level.
+- **Row:** name, grade chip (colour by grade, the grade word always shown), "N slot(s)", "level/100", and a bar.
+- **Unavailable rows:** name, grade chip and slots as last held, and the chapters it was held.
+- Grade colour scale (tier 1 to 5): Minor, Lesser, Greater, Superior, Perfect.
+
+### 4.3 Skill popup
+
+- Header: name, grade chip, slots, level/100 (current skills).
+- Description and notes from Details, for each grade it has held.
+- **Seed acquired:** for a skill from a seed, the row that gave that seed (the nth use of a seed type matches the nth time it was gained); "not found in the sheet" if none. Bought: "bought (not earned from a path)".
+- **Gained:** Ch. N and the row. An evolution at the end of a path reads "<old> evolved into it: skill advancement, not a path reward".
+- **Skill advancement:** each later grade change with its slots.
+- **Evolved from / Merged in**, and **Ended** for former skills ("Evolved into X in Ch. N", "Upgraded into…" when the gaining row says upgrade, "Merged into…", "Removed in Ch. N").
+- The parent skills' own blocks follow underneath (two levels deep).
+
+### 4.4 Skill seeds
+
+- **Gained:** H `Skill Seed (<Type>) (<Grade>)`; ", kept as a physical object" when not used at once.
+- **Bought:** D "Bought …" with H `Skill: X (Grade)`: a seed used at once, its type from Details ("Minor / Laundry").
+- **Used:** D `Skill Seed (<Type>) (<Grade>) used`, with H naming the skill. Takes the oldest matching seed. "Used immediately" if in the same chapter, else "Kept as a physical object, used Ch. N".
+- **Given:** D `Skill Seed (<Type>) (<Grade>) given <to whom>`; Notes = what for. Type matches singular or plural. "given Ch. N: to Nazim (for …)".
+- **Sold:** Notes `<Grade> <Type> skill seed sold` ("auction" adds "(auction house)").
+- Each seed is matched to the oldest unspent seed of the same type and grade gained before that row.
+- **A given row with no seed left to match** is never skipped: it shows under the list as "Not matched: <row> (Ch. N): no seed of that type and grade was left", and in the chapter summary as "Skill seed rows with no matching seed".
+
+### 4.5 Skill Seeds drawer
+
+- **Tabs:** Available (still held), Used, Relinquished (given or sold), each with a count. Hidden when there are no seeds. Choice remembered.
+- **Header row in every tab**, two fixed-width columns: "Acquired" and then "Used" / "Relinquished" (empty in Available), so "Acquired" sits in the same place in all three.
+- **Row:** "Type (Grade)", acquired chapter, end chapter. Used and relinquished names are shown in the "equipped" style.
+- **Order:** Available sorted by type (A to Z), then grade (Minor, Lesser, Greater, Superior, Perfect), then oldest. Used and Relinquished: oldest first.
+- **Seed popup:** type and grade chip; "Gained Ch. N: <row>" (or "Bought"); "Kept: as a physical object"; then Used / Sold / Given with the chapter and what it went to, or "Now: still has it".
+
+### 4.6 Chapter summary (skills and seeds)
+
+- "Skills": "X (Grade, new)", "X Lesser → Greater", "X (removed)".
+- "Slots": each slot count that changed (Path, Skill, Adv. attribute, Affinity).
+- "Skill seeds relinquished": "Type (Grade): given to … / sold (auction house)", sorted by type then grade.
+- "Skill seed rows with no matching seed".
