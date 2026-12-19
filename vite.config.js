@@ -1,4 +1,4 @@
-// Builds src/tracker-claude.html into one self-contained page.
+// Builds the page frame src/page.html into one self-contained page (scripts/publish.js saves it as tracker-claude.html).
 // "<!--#include path -->" lines in the template are replaced by that file from src/, in place and unchanged,
 // so the built page is the same single file as before (styles and scripts inline, nothing to load but the sheet and the font).
 import { defineConfig } from "vite";
@@ -25,6 +25,6 @@ export default defineConfig({
   build: {
     outDir: resolve(import.meta.dirname, "dist"),
     emptyOutDir: true,
-    rollupOptions: { input: resolve(SRC, "tracker-claude.html") },
+    rollupOptions: { input: resolve(SRC, "page.html") },
   },
 });

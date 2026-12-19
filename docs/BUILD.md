@@ -6,7 +6,7 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 
 | Path | What it is |
 |---|---|
-| `src/tracker-claude.html` | The page: head, markup, and `<!--#include … -->` lines where the styles and scripts go |
+| `src/page.html` | The frame of the page: head, markup, and `<!--#include … -->` lines where the styles and scripts go (not a working tracker on its own) |
 | `src/styles/page.css` | Shared wiki theme (top bar, colours, fonts) |
 | `src/styles/tracker.css` | The tracker's styles (all scoped to `#tracker`) |
 | `src/js/settings.js`, `settings-details.js` | Sheet addresses, merged chapters, combined affinities |
@@ -31,7 +31,7 @@ Needs Node.js 20 or newer. Once: `npm install`.
 
 | Command | Does |
 |---|---|
-| `npm run dev` | Opens a local copy that reloads on every save (http://localhost:5173/tracker-claude.html) |
+| `npm run dev` | Opens a local copy that reloads on every save (http://localhost:5173/page.html) |
 | `npm run build` | Builds and writes `tracker-claude.html` at the repo root |
 | `npm run check` | Builds and fails if `tracker-claude.html` is not what the sources build to |
 
