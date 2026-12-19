@@ -2,7 +2,7 @@
 
 What the tracker does today, written down so changes can be checked against it. Each section describes current behaviour; a change to the tracker starts by changing this file.
 
-Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons. Later: 8 Popups and summaries, 9 Layout and display, 10 House rules.
+Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries. Later: 9 Layout and display, 10 House rules.
 
 ---
 
@@ -586,3 +586,77 @@ The grade word is always shown in a chip, so colour is never the only clue.
 ### 7.6 Chapter summary (AAs)
 
 "AA's unlocked", "AA's evolved" (counted ones only, "Old → New"), "AA's slotted" ("X (value)"), "AA's unslotted". An AA that evolved while slotted is listed as evolved, not as one unslotted and another slotted. AA value gains are in "Stats", row by row.
+
+---
+
+## 8. Chapter picker, popups and summaries
+
+### 8.1 Chapter picker (what point in the story is shown)
+
+- Everything shown is worked out from the rows up to the chosen point: nothing from later chapters appears (no spoilers).
+- **Entries:**
+  - Bastian's Ch. 1 has one entry per in-chapter status screen: "Ch. 1 (0 mo. gest)", "(4 mo. gest)", "(7 mo. gest)", then "Ch. 1 (newborn)" at its end. Kalin and Vana's Ch. 1 is one entry.
+  - Every later chapter is one entry at its end: "Ch. N (age)", with " status" added when a status screen was shown in it. A screen recorded for a later chapter ("Status screen (chapter 65)" on a Ch. 60 row) doesn't count for its own chapter.
+  - Merged chapters are one entry "Ch. A–B": 2–3, 7–9, 17–19, 27–28, 50–51, 126–127.
+- **Default:** the latest entry.
+- **Link to a chapter:** `tracker.html#ch-120` opens at the end of chapter 119 (going into 120). Choosing an entry updates the address the same way.
+
+### 8.2 Popups
+
+- **Anything with details** is underlined and clickable, and reachable by keyboard (Tab, then Enter or Space). A whole list row opens its item. One popup is open at a time; clicking the same item again closes it.
+- **Two styles**, a switch remembered in the browser:
+  - **Dropdown info** (default): the details open in place, under the item. Under a header box (slot counts, Unallocated), they open under the header, not inside it.
+  - **Popup info:** a floating box beside the item.
+    - It stays inside the grey panel the item sits in, and is only as wide as its title and tables need (between 300 and 560 px); descriptions wrap to that width.
+    - It opens below the item, or above when there's no room below. The Unallocated breakdown always opens upward.
+    - Below 700 px wide, it becomes a sheet across the bottom of the screen.
+    - Scrolling closes it (not the sheet). Clicking outside closes it.
+- **Close:** the × button, Escape, or clicking the item again. Focus returns to the item.
+- **"Full breakdown"** checkbox (remembered, default on): off hides the chapter-by-chapter tables, leaving the summary lines.
+- **Content per kind** is in sections 2 to 7. Common parts: a header (name, tags, number), the italic description from Details ("No description yet." when missing), its notes, a list of facts, then the history table.
+- If building a popup fails, it says "Couldn't build these details." instead of breaking the page.
+
+### 8.3 Log (Achievements & Path Progress)
+
+Three views, remembered in the browser (default: Age summary):
+
+- **Age summary:** one collapsible group per year of age ("Before Birth" for Ch. 1, "Age N", and "Ages 2–3" together for the time skip). Its heading gives the chapter range, chapter count, chapters with entries and entry count. Opened, it shows the chapter summary for the whole group.
+- **Chapter summary:** one collapsible group per chapter ("Chapter N (age → age)", entry count), showing that chapter's summary.
+- **By entry:** one collapsible group per chapter listing each row: the event (achievements marked), then "Unlocks", "Adv. attribute", "Stats", "Reward", "Progress", "Status" from E to K, then the notes.
+
+Only rows up to the chosen point are listed.
+
+### 8.4 Chapter summary
+
+Compares the status just before the group's first row with the status after its last row. A path renamed in the group is compared under its new name, so a rename never shows as an unlock, tier, or made active.
+
+Lines, in this order (a line shows only if it has something):
+
+1. Achievements
+2. Paths renamed
+3. Skill seed rows with no matching seed
+4. Skill seeds relinquished
+5. Paths unlocked
+6. Tiers gained
+7. Paths completed
+8. Made active
+9. Made dormant
+10. Back to available
+11. Stats (basic attributes, held Unallocated, AA gains row by row, affinity rating changes within a grade)
+12. AA's unlocked
+13. AA's evolved
+14. AA's slotted
+15. AA's unslotted
+16. Affinities
+17. Body features
+18. Boons
+19. Skills
+20. Slots
+21. Spells learned
+22. Spells in progress
+23. Spells being re-learned
+24. Spells re-learned
+25. Spells lost
+26. Status screen: "shown this chapter" (or "shown in this period" for a group)
+
+Nothing changed: "No changes to the status sheet."
