@@ -80,7 +80,7 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | 5i Popups and drawers | 8 → 11 | 20 → 21 | estimate 6–9 session points |
 | 5j Comparison view | 11 → 14 | 21 → 21 | estimate 3–5 session points |
 | 5k Styles | 14 → 18 | 21 → 21 | estimate 4–7 session points |
-| 5l Finish | 18 → ? | 21 → ? | estimate 3–5 session points |
+| 5l Finish | 18 → 20 | 21 → 22 | estimate 3–5 session points |
 
 ## Checklist
 
