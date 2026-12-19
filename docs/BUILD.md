@@ -1,6 +1,6 @@
 # Building the tracker
 
-The tracker is edited as source files in `src/` and built into one page, `tracker-claude.html` (later `tracker.html`), which is what the site serves. Never edit the built file by hand: the next build overwrites it.
+The tracker is edited as source files in `src/` and built into one page, `tracker.html`, which is what the site serves. Never edit the built file by hand: the next build overwrites it.
 
 ## Files
 
@@ -48,8 +48,8 @@ Needs Node.js 20 or newer. Once: `npm install`.
 | Command | Does |
 |---|---|
 | `npm run dev` | Opens a local copy that reloads on every save (http://localhost:5173/page.html) |
-| `npm run build` | Builds and writes `tracker-claude.html` at the repo root |
-| `npm run check` | Builds and fails if `tracker-claude.html` is not what the sources build to |
+| `npm run build` | Builds and writes `tracker.html` at the repo root |
+| `npm run check` | Builds and fails if `tracker.html` is not what the sources build to |
 | `npm test` | `check`, then builds the test copy and runs the tests (below) |
 | `npm run test:update` | Builds and saves new snapshots (only after the spec says the change is intended) |
 

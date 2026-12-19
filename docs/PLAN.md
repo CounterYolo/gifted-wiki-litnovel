@@ -1,6 +1,6 @@
 # Tracker rebuild plan
 
-Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and the files under `docs/` and, later, the source folder). `tracker.html` and the `tracker` and `main` branches are never edited. Changes reach `tracker` only through a pull request the user reviews and merges.
+Work happens only on branch `tracker-claude`: the tracker is edited in `src/` and built into `tracker.html` (`docs/BUILD.md`). Until step 5l Claude worked in a copy, `tracker-claude.html`. Changes reach `tracker` only through pull requests the user merges.
 
 ## How a session runs
 - Start: pull `tracker-claude`, read this file and `docs/NOTES.md`, then do the next unchecked item.
@@ -26,7 +26,8 @@ Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and
 - 5i done: each drawer (Non-Active Paths, AA Info, Skill Seeds, Spells) with its tab setting is in its area's part; details.js split into history.js, details-tab.js and popups.js; log.js unchanged (already its own part).
 - 5j done: renderCmp builds the page from four section functions; dead branch (showC) removed; fetchChar to picker.js, alignRift to render.js, alignBrand to views.js.
 - 5k done: 23 unused style rules and the hidden box removed (page.css, the wiki theme, left as is); screenshots identical at 1400 and 390 px, status and comparison.
-- Next: 5l (finish: build writes tracker.html, tracker-claude.html removed, pull request).
+- 5l done: the build writes tracker.html; tracker-claude.html removed; pull request opened from tracker-claude into tracker for the user to review and merge.
+- **The plan is finished.** From now on every change follows SPEC 10.5: spec, then tests, then code (in src/), then npm run build and npm test, then a pull request.
 
 ## Resume here (read first after any pause)
 
@@ -78,7 +79,8 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | 5h AAs and boons | 7 → 8 | 20 → 20 | estimate 4–6 session points |
 | 5i Popups and drawers | 8 → 11 | 20 → 21 | estimate 6–9 session points |
 | 5j Comparison view | 11 → 14 | 21 → 21 | estimate 3–5 session points |
-| 5k Styles | 14 → ? | 21 → ? | estimate 4–7 session points |
+| 5k Styles | 14 → 18 | 21 → 21 | estimate 4–7 session points |
+| 5l Finish | 18 → ? | 21 → ? | estimate 3–5 session points |
 
 ## Checklist
 
@@ -122,4 +124,4 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 - [x] 5i Popups, log and summaries
 - [x] 5j Comparison view
 - [x] 5k Styles: unused rules out; the hidden "Since this status screen" box out
-- [ ] 5l Finish: the build writes tracker.html, tracker-claude.html removed, final pull request to the user
+- [x] 5l Finish: the build writes tracker.html, tracker-claude.html removed, final pull request to the user

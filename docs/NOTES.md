@@ -50,3 +50,4 @@
 - 2026-12-18: docs/SPEC.md is the full description of the tracker. Every change starts by updating it.
 - 2026-12-18: the tracker is now built with Vite from src/ (docs/BUILD.md). Edit src/, run npm run build, commit sources and tracker-claude.html together. Never edit tracker-claude.html by hand.
 - 2026-12-19: rewrite paused after 5f (see docs/PLAN.md "Resume here"). Developer tools: scripts/move.js, scripts/fix-imports.js, scripts/compare-builds.cjs.
+- 2026-12-19: rewrite finished (5l). The build now writes tracker.html; tracker-claude.html is gone. Claude still works only on branch tracker-claude, edits src/, runs npm run build and npm test, and the user merges pull requests into tracker. The 2026-12-18 rule about working in tracker-claude.html is replaced by this.

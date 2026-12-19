@@ -1,4 +1,4 @@
-// Builds the page frame src/page.html into one self-contained page (scripts/publish.js saves it as tracker-claude.html).
+// Builds the page frame src/page.html into one self-contained page (scripts/publish.js saves it as tracker.html).
 // "<!--#include path -->" lines (the two stylesheets) are replaced by that file from src/, unchanged.
 // The script is src/main.js and the modules it loads; vite-plugin-singlefile puts the bundled script inline,
 // so the built page is still one file with nothing to load but the sheet and the font. Not minified: the built file stays readable.

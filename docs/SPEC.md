@@ -755,7 +755,7 @@ Two characters side by side ("#compare" in the address).
 - Repo: CounterYolo/gifted-wiki-litnovel.
   - `tracker`: the live tracker (`tracker.html`).
   - `main`: other, unfinished wiki work. Never touched.
-  - `tracker-claude`: all of Claude's work, in `tracker-claude.html` only. `tracker.html` is never edited there.
+  - `tracker-claude`: all of Claude's work. The tracker is edited only through `src/` and rebuilt into `tracker.html` (until rewrite step 5l, Claude's copy was `tracker-claude.html`).
 - Changes reach `tracker` only through a pull request the user reviews and merges. Claude never merges.
 - One tracker file: no test or demo material inside it. It is edited only through `src/` and rebuilt (`npm run build`); `npm run check` confirms the built file matches the sources. Test copies are separate, temporary files, deleted after use.
 - `<meta name="robots" content="noindex, nofollow">` stays.

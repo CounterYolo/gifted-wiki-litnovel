@@ -1,11 +1,11 @@
 // Developer tool (not part of the tracker): compares what the page shows between the committed build (HEAD) and the
-// current tracker-claude.html, for the parts the tests don't cover: switching characters, a #ch- link, every tab of the
+// current tracker.html, for the parts the tests don't cover: switching characters, a #ch- link, every tab of the
 // Skills, Spells and Skill Seeds sections, and the comparison view in all four stat modes with its tabs clicked.
 // Run after npm run build: NODE_PATH=$(npm root -g) node scripts/compare-builds.cjs   (prints "same" or what differs)
 const { chromium } = require("playwright");
 const { execSync } = require("node:child_process");
 const { writeFileSync } = require("node:fs");
-writeFileSync("/tmp/old-tracker.html", execSync("git show HEAD:tracker-claude.html"));
+writeFileSync("/tmp/old-tracker.html", execSync("git show HEAD:tracker.html"));
 async function look(b, file){
   const p = await b.newPage({ viewport: { width: 1400, height: 900 } }), errs = [], out = {};
   p.on("pageerror", e => errs.push(e.message));
@@ -30,7 +30,7 @@ async function look(b, file){
 }
 (async () => {
   const b = await chromium.launch();
-  const A = await look(b, "/tmp/old-tracker.html"), B = await look(b, process.cwd() + "/tracker-claude.html");
+  const A = await look(b, "/tmp/old-tracker.html"), B = await look(b, process.cwd() + "/tracker.html");
   await b.close();
   const diff = Object.keys({ ...A.out, ...B.out }).filter(k => A.out[k] !== B.out[k]);
   console.log(diff.length ? "DIFFERENT: " + diff.join(", ") : "same (" + Object.keys(A.out).length + " views)");
