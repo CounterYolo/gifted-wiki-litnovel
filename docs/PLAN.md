@@ -14,7 +14,8 @@ Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and
 - Step 3 done: Vite builds tracker-claude.html from src/ (docs/BUILD.md).
 - 4a done: tests/numbers.spec.js, npm test.
 - 4b done: tests/text.spec.js (popups and summaries).
-- Next: 4c (layout checks).
+- 4c done: tests/layout.spec.js. Step 4 done: npm test runs 17 tests.
+- Next: step 5 (rewrite one area per chunk).
 - Half-done: none.
 
 ## Usage log
@@ -35,7 +36,8 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | 1j House rules | 51 → 52 | 15 → 16 | estimate 2–3; step 2 done with it |
 | 3 Vite | 52 → 56 | 16 → 16 | estimate 8–14; came in at 4 (the split stayed byte-identical); includes the page.html rename |
 | 4a Number tests | 56 → 59 | 16 → 16 | estimate 5–8 session points, 1–2 week points |
-| 4b Popup and summary tests | 59 → ? | 16 → ? | estimate 5–8 session points, 1–2 week points |
+| 4b Popup and summary tests | 59 → 62 | 16 → 17 | estimate 5–8 session points, 1–2 week points |
+| 4c Layout tests | 62 → ? | 17 → ? | estimate 5–8 session points, 1–2 week points |
 
 ## Checklist
 
@@ -65,6 +67,6 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 ### 4. Tests
 - [x] 4a Snapshots of every chapter's numbers for Bastian, Kalin, Vana
 - [x] 4b Snapshots of popups and chapter summaries
-- [ ] 4c Layout checks (alignment, sizes, phone width)
+- [x] 4c Layout checks (alignment, sizes, phone width)
 
 ### 5. Rewrite, one area per chunk (list filled in after step 4)

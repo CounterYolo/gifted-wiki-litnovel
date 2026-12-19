@@ -47,7 +47,8 @@ In `tests/`, run in Chromium against the built `tracker-claude.html`, with the G
 |---|---|
 | `numbers.spec.js` | At every chapter-picker entry, for Bastian, Kalin and Vana: name, class, attributes, held Unallocated, AAs (slotted, earned, values, counts), Realm Paragon, affinities (own and castable), body features, boons, paths (every state, type, tier, steps), rift and dungeon paths, skills, spells, seeds, achievement count. No page errors. |
 | `text.spec.js` | The text of every popup (every attribute, AA, body feature, boon, path, skill including former ones, seed, spell, own and reached affinity, rift path, achievement, slot count and Misc. Statistics item) at the latest chapter, plus Bastian at his last entry before Ch. 189 (before Realm Paragon); no popup may fail to build. The text of every group in both log summary views (Chapter summary, Age summary). |
-| `snapshots/*.json` | The saved results, one line per field per entry |
+| `layout.spec.js` | At desktop (1400 px) and phone (390 px) width: in all four stat modes, the numbers in Basic and Advanced Attributes line up, every bracket box has the same width and right edge, Full's bold values (Gifted's included) line up, and the text size is the same in every mode; affinity and body feature numbers line up with BWA / Castable / BMC on and off; nothing is wider than the screen; popups stay inside their grey panel, at most 560 px wide and on screen (a sheet across the bottom at phone width). Edges and sizes are compared with each other, not with fixed pixels. |
+| `snapshots/*.json` | The saved results of the numbers, popups and summaries tests, one line per field per entry |
 
 A failure lists the first differences by chapter and field, e.g. `Ch. 203 (9 yrs 7 mo) basic/0/1: saved 162, now 161`; for popups and summaries, the first line that differs.
 
