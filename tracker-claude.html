@@ -1088,8 +1088,11 @@ function snapshot(S){
   [...S.paths.values()].sort((a, b) => a.first - b.first).forEach(p => {
     const t = p.type || knownType(p.name) || "B", done = p.tier >= MAX_TIER[baseType(t)];
     D.ptypes[p.name] = t; D.ptiers[p.name] = p.tier; (D.psteps = D.psteps || {})[p.name] = p.steps;
-    if (p.slotted && !done) D.paths.items.push([p.name, ROMANS[p.tier] || null, p.steps, p.maxo || pathMax(t, p.tier), p.approx || staleSteps(S, p)]);
-    else if (done) D.completed.push(p.name); else if (p.tier > 0) D.dormant.push(p.name); else D.available.push(p.name);
+    // Path of Exceptionalism (or a variant) not completed when the class is gained can't be slotted again: listed as completed
+    const closed = !done && /Exceptionalism/i.test(p.name) && S.cls && !/^locked$/i.test(S.cls);
+    if (closed) (D.closed = D.closed || []).push(p.name);
+    if (p.slotted && !done && !closed) D.paths.items.push([p.name, ROMANS[p.tier] || null, p.steps, p.maxo || pathMax(t, p.tier), p.approx || staleSteps(S, p)]);
+    else if (done || closed) D.completed.push(p.name); else if (p.tier > 0) D.dormant.push(p.name); else D.available.push(p.name);
   });
   D.unHeld = S.unHeld || 0; D.unHeldSrc = [...(S.unHeldSrc || [])]; D.unSpent = [...(S.unSpent || [])];
   D.skills = {slots:S.slots.skill, items:[...S.skills.entries()].map(([n, s]) => [n, s.grade, s.value ?? 1, 100, s.approx || s.value == null || s.seenCh !== S.curCh, s.slots])};
@@ -1378,7 +1381,7 @@ function renderDrawers(S){
   const H=hist(), cutP=curCut(), since=(list,n)=>{ const PH=pathHist(n); let k=cutP; while(k>0&&(PH[k-1][list]||[]).includes(n)) k--; return k?`Ch. ${rowCh(k)}`:"start"; };
   const withCh=(html,ch)=>html.replace(/<\/li>$/,`<span class="sub">${ch}</span></li>`);
   fill("dormant","dormCount",[...S.dormant].sort(byType),n=>withCh(li(n,tier[n]),since("dormant",n)));
-  fill("completed","compCount",[...S.completed].sort(byType),n=>withCh(li(n,tier[n]),since("completed",n)));
+  fill("completed","compCount",[...S.completed].sort(byType),n=>withCh(li(n,tier[n]),since("completed",n)+((S.closed||[]).includes(n)?" (closed: class gained)":"")));
   fill("available","availCount",[...S.available].sort(byType),n=>li(n,0));
   // one drawer, three tabs: only the chosen list shows
   const pc={dormant:S.dormant.length,completed:S.completed.length,available:S.available.length};
@@ -1553,7 +1556,7 @@ function chapterSummaryHTML(first,last,es){
   const kA=known(A); add("Paths unlocked",[...known(B)].filter(n=>!kA.has(n)).map(n=>"Path of "+n));
   const tiers=[]; Object.entries(B.ptiers||{}).forEach(([n,t])=>{ const f=(A.ptiers||{})[n]||0; if(t>f){ const lo=f+1; tiers.push(`${n.replace(/^the\s+/i,"")} ${lo===t?`${ROMANS[t]} (1 tier)`:`${ROMANS[lo]}–${ROMANS[t]} (${t-f} tiers)`}`); } });
   add("Tiers gained",tiers);
-  const cA=new Set(A.completed); add("Paths completed",B.completed.filter(n=>!cA.has(n)).map(n=>"Path of "+n));
+  const cA=new Set(A.completed); add("Paths completed",B.completed.filter(n=>!cA.has(n)).map(n=>"Path of "+n+((B.closed||[]).includes(n)?" (closed: class gained)":"")));
   const actA=new Set(A.paths.items.map(p=>p[0])), actB=new Set(B.paths.items.map(p=>p[0])), cB=new Set(B.completed);
   add("Made active",[...actB].filter(n=>!actA.has(n)).map(n=>"Path of "+n));
   // an unslotted path with no tier yet resets to 0 and goes back to the available list instead of going dormant
@@ -1638,7 +1641,7 @@ const xbFull=(v,b)=>xbBox(`(<b class="xbb">${v}</b> + ${b.amt})`,'(<b class="xbb
 function excBoon(cut){ const H=hist(); if(!H[cut]) return null;
   const locked=c=>!c||/^locked$/i.test(c);
   for(let k=1;k<=cut;k++){ const S=H[k], en=Object.keys(S.psteps||{}).find(n=>/Exceptionalism/i.test(n)); if(!en) continue;
-    const done=S.completed.includes(en), cls=!locked(S.class)&&locked(H[k-1].class);
+    const done=S.completed.includes(en)&&!(S.closed||[]).includes(en), cls=!locked(S.class)&&locked(H[k-1].class);
     if(!done&&!cls) continue;
     const st=S.psteps[en]||0, pct=done?20:st>=400?10:st>=300?5:0;
     const D=H[cut], gi=(D.advanced.items.find(([n])=>isGiftedType(n))||Object.entries(D.aaVal||{}).find(([n])=>isGiftedType(n)&&(D.aaEarned||[]).includes(n)));

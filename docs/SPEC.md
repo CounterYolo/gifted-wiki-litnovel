@@ -226,6 +226,7 @@ Columns, found by header: Category, Name, Grade / Type, Description, Notes. Look
   - the path is completed: 20%;
   - the class is gained before the path is completed: 10% at 400 to 499 steps, 5% at 300 to 399 steps, no boon below 300.
 - A completion after the class is gained does not change it.
+- **Closed at class:** if the class is gained before the path is completed, the path can never be slotted again. From that row on it is treated as completed: it moves to the Completed list (freeing its path slot), keeps its tier and steps, and is marked "(closed: class gained)" there and in the chapter summary's "Paths completed". It does not count as completed for the boon (which stays 10%, 5% or none).
 - Bastian completed the path (Ch. 189) before gaining a class: 20%.
 - Boost = `floor(pct × current Gifted (or Talented) rating / 100)`, added to every basic attribute and every AA **except Gifted itself**.
 - Before Realm Paragon is gained, "How the numbers work" explains Path of the Completionist and Path of Exceptionalism. Once it is gained, those two lines are hidden (the boon's description covers it).
