@@ -28,8 +28,8 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 | `src/js/history.js` | The status at each row (`hist`), the chapter shown (`curCut`, with a setter for the comparison view), row helpers |
 | `src/js/details-tab.js` | The Details tab: descriptions, grades and notes looked up by category and name |
 | `src/js/popups.js` | Popups: what each item opens, dropdown or popup, placing and closing; shared pieces (history tables, reward text, achievement and slot popups) |
-| `src/js/picker.js` | Chapter picker, loading the sheet, settings switches |
-| `src/js/compare.js` | Comparison view |
+| `src/js/picker.js` | Chapter picker, loading the sheet (`fetchChar`, one request per tab), settings switches |
+| `src/js/compare.js` | Comparison view: the shared-moment points, each side's data, and the page in four section functions (header, attributes and affinities, paths and skills, Misc. Statistics) |
 | `src/js/views.js` | Switching views, start-up |
 | `src/js/how-panel.js` | "How the numbers work" panel |
 | `vite.config.js` | The build: puts the stylesheets in place unchanged, bundles the modules and puts the script inline (not minified) |

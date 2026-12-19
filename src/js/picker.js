@@ -1,9 +1,10 @@
-import { computeStatus } from "./engine.js";
-import { $, esc, fmtAge, isNum } from "./helpers.js";
+import { ROWS_CACHE } from "./compare.js";
+import { CHARS, computeStatus, rowsFromTable } from "./engine.js";
+import { $, esc, fmtAge, isNum, parseCSV } from "./helpers.js";
 import { LOGMODE, SNAPCACHE, ageGroups, chapterSummaryHTML, entryHTML, setLogMode } from "./log.js";
 import { markInfo } from "./popups.js";
 import { fitPaths, renderDrawers, renderStats } from "./render.js";
-import { MERGE } from "./settings.js";
+import { MERGE, SHEET_CSV } from "./settings.js";
 import { app } from "./state.js";
 import { setView } from "./views.js";
 // ---------------- picker points ----------------
@@ -113,6 +114,22 @@ export function layoutSbars(){ document.querySelectorAll(".sbar[data-th]").forEa
 
 // Bar style for Active Paths (default "classic"): "full" (whole path, tier separators), "tier" (current tier only), "classic" (toward the next tier's total).
 // Works with either a <select id="barMode"> or checkboxes with name="barMode"; remembered per browser.
+
+// one request per character tab, shared by everything that asks for it
+export const FETCHING={};
+export function fetchChar(key){
+  if(FETCHING[key]) return FETCHING[key];
+  if(!SHEET_CSV) return FETCHING[key]=Promise.resolve(null);
+  const builtIn=rowsFromTable(CHARS[key].table());
+  return FETCHING[key]=fetch(SHEET_CSV.replace(/gid=\d+/,"gid="+CHARS[key].gid),{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.text(); })
+    .then(t=>{ const table=parseCSV(t); const head=(table[0]||[]).map(h=>String(h).trim());
+      // only switch to the live sheet once it has the Path Progress column
+      if(!head.some(h=>/^path progress/i.test(h))) return null;
+      const rows=rowsFromTable(table); if(!rows.length) return null;
+      // built-in rows for chapters the live sheet doesn't reach yet are kept on the end, until the sheet catches up
+      const liveMax=Math.max(...rows.map(r=>r.ch)), ahead=builtIn.filter(r=>r.ch>liveMax);
+      return ROWS_CACHE[key]=rows.concat(ahead); }).catch(()=>null);
+}
 
 // start-up: run by main.js once every part is loaded, in the original order
 export function init(){

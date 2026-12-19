@@ -2,7 +2,7 @@ import { aaEarnedCount, aaEarnedList, aaEvolvedCounted, aaTierInfo, renderAAInfo
 import { affFor, castableAff, renderAffinities } from "./affinity.js";
 import { renderAttributes } from "./attributes.js";
 import { ROMANS } from "./engine.js";
-import { $, esc } from "./helpers.js";
+import { $, esc, row } from "./helpers.js";
 import { curCut, hist, rowCh, srcTxt } from "./history.js";
 import { colorOf, renderActivePaths, renderNonActivePaths, tagHTML } from "./paths.js";
 import { sel, start } from "./picker.js";
@@ -145,6 +145,24 @@ export function fitPaths(){
   });
 }
 export let fitTimer;
+
+// top row lines up with the row below: "Rift Paths" above "Achievements", "Non-Active Paths" above "Misc. Statistics"
+// (only when both rows are on one line each, and only if the top row still fits on one line)
+export function alignRift(){ const L=d=>document.querySelector(`#drawerShow input[data-d="${d}"]`)?.closest("label");
+  const pairs=[[L("rift"),L("achievements")],[L("nonactive"),L("stats")]]; if(pairs.some(p=>!p[0]||!p[1])) return;
+  pairs.forEach(([t])=>t.style.marginLeft=""); document.querySelector("#drawerShow .dsrow").style.flexWrap=""; const sg=document.getElementById("infoMode"); if(sg) sg.style.marginLeft="";
+  const mid=x=>{ const b=x.getBoundingClientRect(); return b.top+b.height/2; }, oneLine=row=>[...row.children].every(x=>Math.abs(mid(x)-mid(row.firstElementChild))<6);
+  const r1=pairs[0][0].parentElement, r2=pairs[0][1].parentElement; if(!oneLine(r1)||!oneLine(r2)) return;
+  // one at a time, left to right. The top row may run a little into the column's side padding (Non-Active Paths is a bit
+  // longer than Misc. Statistics), but never past the column's edge
+  r1.style.flexWrap="nowrap"; const edge=document.getElementById("drawers").getBoundingClientRect().right-4;
+  pairs.forEach(([t,u])=>{ const d=u.getBoundingClientRect().left-t.getBoundingClientRect().left;
+    const room=edge-r1.lastElementChild.getBoundingClientRect().right;
+    const m=Math.min(d,room); if(m>0) t.style.marginLeft=m+"px"; });
+  // Popup/Dropdown sits halfway between "Full breakdown" and "Rift Paths" (Rift Paths stays where it is)
+  const seg=document.getElementById("infoMode"), fb=seg&&seg.previousElementSibling, rp=pairs[0][0];
+  if(seg&&fb){ seg.style.marginLeft=""; const gl=seg.getBoundingClientRect().left-fb.getBoundingClientRect().right, gr=rp.getBoundingClientRect().left-seg.getBoundingClientRect().right, x=(gr-gl)/2;
+    if(x>0){ seg.style.marginLeft=x+"px"; rp.style.marginLeft=Math.max(0,(parseFloat(rp.style.marginLeft)||0)-x)+"px"; } } }
 
 // start-up: run by main.js once every part is loaded, in the original order
 export function init(){

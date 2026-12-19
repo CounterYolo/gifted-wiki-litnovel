@@ -2,33 +2,21 @@ import { aaTierFromDetails, aaTierInfo } from "./aas.js";
 import { AFF_ORDER, bmaOf, castableAff } from "./affinity.js";
 import { STATMODE, excBoon, xbFor, xbFull, xbFullPlain, xbHTML, xbOff, xbPad } from "./attributes.js";
 import { AA_TIERS, CHARS, aaOrder, baseType, cap, rowsFromTable } from "./engine.js";
-import { $, bmcOf, bwcOf, esc, fmtBmc, parseCSV, row, tierOf } from "./helpers.js";
+import { $, bmcOf, bwcOf, esc, fmtBmc, tierOf } from "./helpers.js";
 import { hist } from "./history.js";
-import { buildPoints, sel } from "./picker.js";
-import { li, miscStats } from "./render.js";
+import { buildPoints, fetchChar } from "./picker.js";
+import { alignRift, li, miscStats } from "./render.js";
 import { riftList } from "./rift.js";
-import { COMBO_AFF, SHEET_CSV } from "./settings.js";
+import { COMBO_AFF } from "./settings.js";
 import { formerSkills } from "./skills.js";
 import { app } from "./state.js";
+import { alignBrand } from "./views.js";
 // ================= COMPARISON VIEW =================
 // Two characters side by side, each worked out with the same engine as the status view (their own rows, their own start).
 // Only what every status sheet has: attributes, AA's, boons, affinities, body features, paths (tiers only), skills (grade only),
 // and the statistics that don't need steps, spells or skill seeds.
-export const ROWS_CACHE={}, FETCHING={}, CMP_HIST={}, CMP_CUTS=[null,null];
+export const ROWS_CACHE={}, CMP_HIST={}, CMP_CUTS=[null,null];
 export const rowsFor=key=>ROWS_CACHE[key]||(ROWS_CACHE[key]=rowsFromTable(CHARS[key].table()));
-export function fetchChar(key){
-  if(FETCHING[key]) return FETCHING[key];
-  if(!SHEET_CSV) return FETCHING[key]=Promise.resolve(null);
-  const builtIn=rowsFromTable(CHARS[key].table());
-  return FETCHING[key]=fetch(SHEET_CSV.replace(/gid=\d+/,"gid="+CHARS[key].gid),{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.text(); })
-    .then(t=>{ const table=parseCSV(t); const head=(table[0]||[]).map(h=>String(h).trim());
-      // only switch to the live sheet once it has the Path Progress column
-      if(!head.some(h=>/^path progress/i.test(h))) return null;
-      const rows=rowsFromTable(table); if(!rows.length) return null;
-      // built-in rows for chapters the live sheet doesn't reach yet are kept on the end, until the sheet catches up
-      const liveMax=Math.max(...rows.map(r=>r.ch)), ahead=builtIn.filter(r=>r.ch>liveMax);
-      return ROWS_CACHE[key]=rows.concat(ahead); }).catch(()=>null);
-}
 // run fn as if the status view were showing this character (same engine, same helpers), then put everything back
 export function inCtx(key,fn){
   const sv={L:app.LOGROWS,H:app.HIST,HR:app.HISTROWS,C:app.CHAR,S:app.START,P:app.POINTS,PT:app.CUR_PT};
@@ -129,40 +117,16 @@ export function alignCmp(){ setTimeout(alignBrand,0); const st=$("cmp"), bx=st&&
 // measured in the browser's own font.
 export function inkLeft(text,el){ const c=document.createElement("canvas").getContext("2d"), st=getComputedStyle(el);
   c.font=`${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`; return c.measureText(text).actualBoundingBoxLeft||0; }
-export function alignBrand(){ const b=document.querySelector(".wiki-brand b"); if(!b) return;
-  try{ const sel=[document.querySelector("#cmp:not([hidden]) .namesel"),$("charName")].find(x=>x&&x.offsetParent);
-    b.style.marginLeft="0px"; if(!sel) return;
-    const nameInk=sel.getBoundingClientRect().left;   // the name box's left edge
-    const brandInk=b.getBoundingClientRect().left-inkLeft((b.textContent||"").charAt(0),b);
-    b.style.marginLeft=(nameInk-brandInk)+"px"; }catch(e){} }
  
 
-// top row lines up with the row below: "Rift Paths" above "Achievements", "Non-Active Paths" above "Misc. Statistics"
-// (only when both rows are on one line each, and only if the top row still fits on one line)
-export function alignRift(){ const L=d=>document.querySelector(`#drawerShow input[data-d="${d}"]`)?.closest("label");
-  const pairs=[[L("rift"),L("achievements")],[L("nonactive"),L("stats")]]; if(pairs.some(p=>!p[0]||!p[1])) return;
-  pairs.forEach(([t])=>t.style.marginLeft=""); document.querySelector("#drawerShow .dsrow").style.flexWrap=""; const sg=document.getElementById("infoMode"); if(sg) sg.style.marginLeft="";
-  const mid=x=>{ const b=x.getBoundingClientRect(); return b.top+b.height/2; }, oneLine=row=>[...row.children].every(x=>Math.abs(mid(x)-mid(row.firstElementChild))<6);
-  const r1=pairs[0][0].parentElement, r2=pairs[0][1].parentElement; if(!oneLine(r1)||!oneLine(r2)) return;
-  // one at a time, left to right. The top row may run a little into the column's side padding (Non-Active Paths is a bit
-  // longer than Misc. Statistics), but never past the column's edge
-  r1.style.flexWrap="nowrap"; const edge=document.getElementById("drawers").getBoundingClientRect().right-4;
-  pairs.forEach(([t,u])=>{ const d=u.getBoundingClientRect().left-t.getBoundingClientRect().left;
-    const room=edge-r1.lastElementChild.getBoundingClientRect().right;
-    const m=Math.min(d,room); if(m>0) t.style.marginLeft=m+"px"; });
-  // Popup/Dropdown sits halfway between "Full breakdown" and "Rift Paths" (Rift Paths stays where it is)
-  const seg=document.getElementById("infoMode"), fb=seg&&seg.previousElementSibling, rp=pairs[0][0];
-  if(seg&&fb){ seg.style.marginLeft=""; const gl=seg.getBoundingClientRect().left-fb.getBoundingClientRect().right, gr=rp.getBoundingClientRect().left-seg.getBoundingClientRect().right, x=(gr-gl)/2;
-    if(x>0){ seg.style.marginLeft=x+"px"; rp.style.marginLeft=Math.max(0,(parseFloat(rp.style.marginLeft)||0)-x)+"px"; } } }
   
 export function renderCmp(){
   const box=$("cmp"); if(!box||box.hidden) return;
   const cols=[0,1].map(colData);
   const aa=aaLines(cols), body=bodyLines(cols);
   const boons=cols.map(c=>c.boons.map(b=>cr(esc(b),null,{info:"boon|"+b})));
-  const showC=true;   /* the Comparison tab always shows castable affinities and tiers */
-  const affRows=c=>!showC?c.aff.map(([n,g,v])=>cr(esc(n),v,{chip:g,info:"aff|"+n})):
-    Object.entries(c.cast).sort(AFF_ORDER).map(([k,a])=>{   // same order as the status sheet
+  // always with castable affinities and BWA (SPEC 9.5), in the status sheet's order
+  const affRows=c=>Object.entries(c.cast).sort(AFF_ORDER).map(([k,a])=>{   // same order as the status sheet
       const src=!a.via?(COMBO_AFF[k]?"T2 affinity":"T1 affinity"):COMBO_AFF[k]?"T2, "+a.via.join("+"):"T1, via "+a.via.join("+");
       const pre=`(${fmtBmc(bmaOf(a))} BWA)`;
       return a.via?cr(esc(k),a.v,{chip:a.grade,eq:true,src,pre,info:"equiv|"+k}):cr(esc(k),a.v,{chip:a.grade,src,pre,info:"aff|"+k}); });
@@ -171,36 +135,44 @@ export function renderCmp(){
   const ptabs=[["active","Active"],["dormant","Dormant"],["completed","Completed"],["rift","Rift/Dungeon"]], stabs=[["available","Available"],["unavailable","Unavailable"]];
   const seg=(tabs,cur,c,attr)=>`<span class="seg spelltabs" role="group">${tabs.map(([t,l])=>`<button type="button" data-${attr}="${t}" aria-pressed="${t===cur}">${l} <i>${c[t]}</i></button>`).join("")}</span>`;
   $("cmpCols").innerHTML=`
-    <div class="cgrid chead">${cols.map((c,i)=>`<div>
+${cmpHead(cols)}
+${cmpStatus(cols,basic,aa,boons,aff,body)}
+${cmpPathsSkills(cols,ptabs,stabs,seg)}
+${cmpMisc(cols)}`;
+  alignCmp();
+}
+
+// header row: character pickers, their chapter pickers (when not locked), class, the lock
+function cmpHead(cols){ return `    <div class="cgrid chead">${cols.map((c,i)=>`<div>
       <div class="cname"><select class="namesel" data-side="${i}" aria-label="Character ${i+1}">${Object.keys(CHARS).map(k=>`<option value="${k}"${k===c.key?" selected":""}>${esc(k==="bastian"?"Sebastian":k===c.key?c.name:CHARS[k].start.name)}</option>`).join("")}</select>
         ${CMP.lock?"":`<span class="pk">Status at <select data-pside="${i}">${c.P.map((p,j)=>`<option value="${j}"${j===c.idx?" selected":""}>${esc(p.label)}</option>`).reverse().join("")}</select></span>`}
         <span class="ccls">Class: <b>${esc(c.cls)}</b></span>
-        ${i===0?"":`<span class="lock"><label class="lk"><input type="checkbox" id="cmpLock"${CMP.lock?" checked":""} title="Show both at the same point">Both at</label>${CMP.lock?`<select id="cmpShared" aria-label="Both shown at">${CMP_SHARED.map(o=>`<option value="${o.v}"${o.v===CMP.shared?" selected":""}>${esc(o.label)}</option>`).join("")}</select>`:""}</span>`}</div></div>`).join("")}</div>
-    <div class="csec"><div class="cgrid">${cols.map((c,i)=>`<div data-cside="${i}"><div class="blks">
+        ${i===0?"":`<span class="lock"><label class="lk"><input type="checkbox" id="cmpLock"${CMP.lock?" checked":""} title="Show both at the same point">Both at</label>${CMP.lock?`<select id="cmpShared" aria-label="Both shown at">${CMP_SHARED.map(o=>`<option value="${o.v}"${o.v===CMP.shared?" selected":""}>${esc(o.label)}</option>`).join("")}</select>`:""}</span>`}</div></div>`).join("")}</div>`; }
+// attributes, Advanced Attributes, boons, affinity, body features: paired rows, one column per character
+function cmpStatus(cols,basic,aa,boons,aff,body){ return `    <div class="csec"><div class="cgrid">${cols.map((c,i)=>`<div data-cside="${i}"><div class="blks">
       <div class="blk"><div class="bt">Basic Attributes</div>${basic[i].join("")}</div>
       <div class="stk"><div class="blk"><div class="bth"><span class="bt">Advanced Attributes</span><span class="cnt hasinfo" data-info="slots|aa" tabindex="0" role="button" aria-expanded="false">${c.aa.length}/${c.aaSlots??"?"}</span></div>${aa[i].join("")}</div>
         ${c.boons.length?`<div class="blk"><div class="bth"><span class="bt">Boons</span><span class="cnt">(${c.boons.length})</span></div>${boons[i].join("")}</div>`:""}</div>
       <div class="stk chipcol"><div class="blk"><div class="bth"><span class="bt">Affinity</span><span class="cnt hasinfo" data-info="slots|affinity" tabindex="0" role="button" aria-expanded="false">${c.aff.length}/${c.affSlots??"?"}</span></div>${aff[i].join("")}</div>
         <div class="blk"><div class="bth"><span class="bt">Body Features</span><span class="cnt">(${c.body.length})</span></div>${body[i].join("")}</div></div>
-    </div></div>`).join("")}</div></div>
-    <div class="csec"><div class="cgrid">${cols.map((c,i)=>{ const pc={active:c.paths.active.length,dormant:c.paths.dormant.length,completed:c.paths.completed.length,rift:c.paths.rift.length};
+    </div></div>`).join("")}</div></div>`; }
+// paths (tabs Active, Dormant, Completed, Rift/Dungeon) and skills (Available, Unavailable)
+function cmpPathsSkills(cols,ptabs,stabs,seg){ return `    <div class="csec"><div class="cgrid">${cols.map((c,i)=>{ const pc={active:c.paths.active.length,dormant:c.paths.dormant.length,completed:c.paths.completed.length,rift:c.paths.rift.length};
       const sc={available:c.skills.length,unavailable:c.former.length}, sk=CMP.stab==="available"?c.skills:c.former;
       return `<div data-cside="${i}"><div class="blks">
       <div class="blk grow"><div class="bth"><span class="bt">Paths</span><span class="cnt">${pc.active}/${c.pslots??10}</span></div>${seg(ptabs,CMP.ptab,pc,"ptab")}
         <ul class="cpl">${c.paths[CMP.ptab].join("")||'<li class="empty">None</li>'}</ul></div>
       <div class="blk grow"><div class="bth"><span class="bt">Skills</span><span class="cnt hasinfo" data-info="slots|skill" tabindex="0" role="button" aria-expanded="false">${c.skills.reduce((t,s)=>t+(s.sl||0),0)}/${c.skSlots??"?"} slots</span></div>${seg(stabs,CMP.stab,sc,"stab")}
         <div class="skl">${sk.length?sk.map(s=>cr(esc(s.n),null,{chip:s.g,s:s.sl?`${s.sl} slot${s.sl>1?"s":""}`:"",info:"skill|"+s.n})).join(""):cr("None",null,{empty:true})}</div></div>
-    </div></div>`; }).join("")}</div></div>
-    <div class="csec"><div class="cgrid">${cols.map((c,i)=>{ const m=c.m, tot=o=>o.B+o.A+o.E;
+    </div></div>`; }).join("")}</div></div>`; }
+// Misc. Statistics for each character
+function cmpMisc(cols){ return `    <div class="csec"><div class="cgrid">${cols.map((c,i)=>{ const m=c.m, tot=o=>o.B+o.A+o.E;
       return `<div data-cside="${i}"><div class="bt mt">Misc. Statistics</div><div class="mst">
       <table class="ptab"><thead><tr><th>Paths</th>${["Basic","Advanced","Elite","Total"].map(h=>`<th><span class="lg">${h}</span><span class="sh">${h[0]}</span></th>`).join("")}</tr></thead><tbody>
         <tr><td>obtained</td><td>${m.po.B}</td><td>${m.po.A}</td><td>${m.po.E}</td><td>${tot(m.po)}</td></tr>
         <tr><td>completed</td><td>${m.pc.B}</td><td>${m.pc.A}</td><td>${m.pc.E}</td><td>${tot(m.pc)}</td></tr></tbody></table>
       <div class="pairs">${[["AA's earned",m.aaE,"stat|aaearned"],["AA's evolved",m.aaEv,"stat|aaevolved"],["AA slots added",m.aaSl,"added|aa"],["Affinity slots added",m.afSl,"added|affinity"],["Skill slots added",m.skSl,"added|skill"],["Body features added",m.body],["Boons earned",m.boons],["Achievements",c.ach==null?"-":c.ach,"stat|achievements"]].map(([l,v,inf])=>cr(esc(l),v,inf?{info:inf}:{})).join("")}</div>
-      </div></div>`; }).join("")}</div></div>`;
-  alignCmp();
-}
-
+      </div></div>`; }).join("")}</div></div>`; }
 // start-up: run by main.js once every part is loaded, in the original order
 export function init(){
   (function(){ try{ const s=JSON.parse(localStorage.getItem("cmp")||"null"); if(s){ if(Array.isArray(s.keys)&&s.keys.every(k=>CHARS[k])) CMP.keys=s.keys;

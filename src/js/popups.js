@@ -1,5 +1,3 @@
-// Popups (SPEC 8.2): what each item opens (infoHTML), dropdown or popup, placing and closing; shared popup pieces
-// (change-history tables, reward text, achievement and slot popups).
 import { boonAt, boonPart, infoAA, infoBoon, splitNote } from "./aas.js";
 import { infoAff, infoBody, infoEquiv } from "./affinity.js";
 import { heldFates, infoBasic } from "./attributes.js";
@@ -14,6 +12,8 @@ import { infoRift } from "./rift.js";
 import { infoSeed, infoSkill } from "./skills.js";
 import { infoSpell } from "./spells.js";
 import { app } from "./state.js";
+// Popups (SPEC 8.2): what each item opens (infoHTML), dropdown or popup, placing and closing; shared popup pieces
+// (change-history tables, reward text, achievement and slot popups).
 // ---------------- item details (Popup info / Dropdown info) ----------------
 // Everything here is worked out from the Bastian tab rows up to the chosen chapter (no spoilers).
 // Descriptions will come from a Details tab later; until then each panel shows a placeholder.

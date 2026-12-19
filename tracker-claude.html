@@ -2792,6 +2792,19 @@ function loadChar(key) {
     if (rows && rows !== first && seq === LOADSEQ) start(rows);
   });
 }
+function alignBrand() {
+  const b = document.querySelector(".wiki-brand b");
+  if (!b) return;
+  try {
+    const sel2 = [document.querySelector("#cmp:not([hidden]) .namesel"), $("charName")].find((x) => x && x.offsetParent);
+    b.style.marginLeft = "0px";
+    if (!sel2) return;
+    const nameInk = sel2.getBoundingClientRect().left;
+    const brandInk = b.getBoundingClientRect().left - inkLeft((b.textContent || "").charAt(0), b);
+    b.style.marginLeft = nameInk - brandInk + "px";
+  } catch (e) {
+  }
+}
 function init$7() {
   $("navCompare").addEventListener("click", (e) => {
     e.preventDefault();
@@ -2986,6 +2999,23 @@ function layoutSbars() {
     layoutSbar(el);
     if (sbarRO) sbarRO.observe(el);
   });
+}
+const FETCHING = {};
+function fetchChar(key) {
+  if (FETCHING[key]) return FETCHING[key];
+  const builtIn = rowsFromTable(CHARS[key].table());
+  return FETCHING[key] = fetch(SHEET_CSV.replace(/gid=\d+/, "gid=" + CHARS[key].gid), { cache: "no-store" }).then((r) => {
+    if (!r.ok) throw 0;
+    return r.text();
+  }).then((t) => {
+    const table = parseCSV(t);
+    const head = (table[0] || []).map((h) => String(h).trim());
+    if (!head.some((h) => /^path progress/i.test(h))) return null;
+    const rows = rowsFromTable(table);
+    if (!rows.length) return null;
+    const liveMax = Math.max(...rows.map((r) => r.ch)), ahead = builtIn.filter((r) => r.ch > liveMax);
+    return ROWS_CACHE[key] = rows.concat(ahead);
+  }).catch(() => null);
 }
 function init$6() {
   window.addEventListener("resize", layoutSbars);
@@ -3303,24 +3333,8 @@ function init$5() {
     cb.addEventListener("change", apply);
   })();
 }
-const ROWS_CACHE = {}, FETCHING = {}, CMP_HIST = {}, CMP_CUTS = [null, null];
+const ROWS_CACHE = {}, CMP_HIST = {}, CMP_CUTS = [null, null];
 const rowsFor = (key) => ROWS_CACHE[key] || (ROWS_CACHE[key] = rowsFromTable(CHARS[key].table()));
-function fetchChar(key) {
-  if (FETCHING[key]) return FETCHING[key];
-  const builtIn = rowsFromTable(CHARS[key].table());
-  return FETCHING[key] = fetch(SHEET_CSV.replace(/gid=\d+/, "gid=" + CHARS[key].gid), { cache: "no-store" }).then((r) => {
-    if (!r.ok) throw 0;
-    return r.text();
-  }).then((t) => {
-    const table = parseCSV(t);
-    const head = (table[0] || []).map((h) => String(h).trim());
-    if (!head.some((h) => /^path progress/i.test(h))) return null;
-    const rows = rowsFromTable(table);
-    if (!rows.length) return null;
-    const liveMax = Math.max(...rows.map((r) => r.ch)), ahead = builtIn.filter((r) => r.ch > liveMax);
-    return ROWS_CACHE[key] = rows.concat(ahead);
-  }).catch(() => null);
-}
 function inCtx(key, fn) {
   const sv = { L: app.LOGROWS, H: app.HIST, HR: app.HISTROWS, C: app.CHAR, S: app.START, P: app.POINTS, PT: app.CUR_PT };
   app.LOGROWS = rowsFor(key);
@@ -3492,54 +3506,6 @@ function inkLeft(text, el) {
   c.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
   return c.measureText(text).actualBoundingBoxLeft || 0;
 }
-function alignBrand() {
-  const b = document.querySelector(".wiki-brand b");
-  if (!b) return;
-  try {
-    const sel2 = [document.querySelector("#cmp:not([hidden]) .namesel"), $("charName")].find((x) => x && x.offsetParent);
-    b.style.marginLeft = "0px";
-    if (!sel2) return;
-    const nameInk = sel2.getBoundingClientRect().left;
-    const brandInk = b.getBoundingClientRect().left - inkLeft((b.textContent || "").charAt(0), b);
-    b.style.marginLeft = nameInk - brandInk + "px";
-  } catch (e) {
-  }
-}
-function alignRift() {
-  const L = (d) => {
-    var _a;
-    return (_a = document.querySelector(`#drawerShow input[data-d="${d}"]`)) == null ? void 0 : _a.closest("label");
-  };
-  const pairs = [[L("rift"), L("achievements")], [L("nonactive"), L("stats")]];
-  if (pairs.some((p) => !p[0] || !p[1])) return;
-  pairs.forEach(([t]) => t.style.marginLeft = "");
-  document.querySelector("#drawerShow .dsrow").style.flexWrap = "";
-  const sg = document.getElementById("infoMode");
-  if (sg) sg.style.marginLeft = "";
-  const mid = (x) => {
-    const b = x.getBoundingClientRect();
-    return b.top + b.height / 2;
-  }, oneLine = (row2) => [...row2.children].every((x) => Math.abs(mid(x) - mid(row2.firstElementChild)) < 6);
-  const r1 = pairs[0][0].parentElement, r2 = pairs[0][1].parentElement;
-  if (!oneLine(r1) || !oneLine(r2)) return;
-  r1.style.flexWrap = "nowrap";
-  const edge = document.getElementById("drawers").getBoundingClientRect().right - 4;
-  pairs.forEach(([t, u]) => {
-    const d = u.getBoundingClientRect().left - t.getBoundingClientRect().left;
-    const room = edge - r1.lastElementChild.getBoundingClientRect().right;
-    const m = Math.min(d, room);
-    if (m > 0) t.style.marginLeft = m + "px";
-  });
-  const seg = document.getElementById("infoMode"), fb = seg && seg.previousElementSibling, rp = pairs[0][0];
-  if (seg && fb) {
-    seg.style.marginLeft = "";
-    const gl = seg.getBoundingClientRect().left - fb.getBoundingClientRect().right, gr = rp.getBoundingClientRect().left - seg.getBoundingClientRect().right, x = (gr - gl) / 2;
-    if (x > 0) {
-      seg.style.marginLeft = x + "px";
-      rp.style.marginLeft = Math.max(0, (parseFloat(rp.style.marginLeft) || 0) - x) + "px";
-    }
-  }
-}
 function renderCmp() {
   const box = $("cmp");
   if (!box || box.hidden) return;
@@ -3559,19 +3525,30 @@ function renderCmp() {
   const ptabs = [["active", "Active"], ["dormant", "Dormant"], ["completed", "Completed"], ["rift", "Rift/Dungeon"]], stabs = [["available", "Available"], ["unavailable", "Unavailable"]];
   const seg = (tabs, cur, c, attr) => `<span class="seg spelltabs" role="group">${tabs.map(([t, l]) => `<button type="button" data-${attr}="${t}" aria-pressed="${t === cur}">${l} <i>${c[t]}</i></button>`).join("")}</span>`;
   $("cmpCols").innerHTML = `
-    <div class="cgrid chead">${cols.map((c, i) => `<div>
+${cmpHead(cols)}
+${cmpStatus(cols, basic, aa, boons, aff, body)}
+${cmpPathsSkills(cols, ptabs, stabs, seg)}
+${cmpMisc(cols)}`;
+  alignCmp();
+}
+function cmpHead(cols) {
+  return `    <div class="cgrid chead">${cols.map((c, i) => `<div>
       <div class="cname"><select class="namesel" data-side="${i}" aria-label="Character ${i + 1}">${Object.keys(CHARS).map((k) => `<option value="${k}"${k === c.key ? " selected" : ""}>${esc(k === "bastian" ? "Sebastian" : k === c.key ? c.name : CHARS[k].start.name)}</option>`).join("")}</select>
         ${CMP.lock ? "" : `<span class="pk">Status at <select data-pside="${i}">${c.P.map((p, j) => `<option value="${j}"${j === c.idx ? " selected" : ""}>${esc(p.label)}</option>`).reverse().join("")}</select></span>`}
         <span class="ccls">Class: <b>${esc(c.cls)}</b></span>
-        ${i === 0 ? "" : `<span class="lock"><label class="lk"><input type="checkbox" id="cmpLock"${CMP.lock ? " checked" : ""} title="Show both at the same point">Both at</label>${CMP.lock ? `<select id="cmpShared" aria-label="Both shown at">${CMP_SHARED.map((o) => `<option value="${o.v}"${o.v === CMP.shared ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select>` : ""}</span>`}</div></div>`).join("")}</div>
-    <div class="csec"><div class="cgrid">${cols.map((c, i) => `<div data-cside="${i}"><div class="blks">
+        ${i === 0 ? "" : `<span class="lock"><label class="lk"><input type="checkbox" id="cmpLock"${CMP.lock ? " checked" : ""} title="Show both at the same point">Both at</label>${CMP.lock ? `<select id="cmpShared" aria-label="Both shown at">${CMP_SHARED.map((o) => `<option value="${o.v}"${o.v === CMP.shared ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select>` : ""}</span>`}</div></div>`).join("")}</div>`;
+}
+function cmpStatus(cols, basic, aa, boons, aff, body) {
+  return `    <div class="csec"><div class="cgrid">${cols.map((c, i) => `<div data-cside="${i}"><div class="blks">
       <div class="blk"><div class="bt">Basic Attributes</div>${basic[i].join("")}</div>
       <div class="stk"><div class="blk"><div class="bth"><span class="bt">Advanced Attributes</span><span class="cnt hasinfo" data-info="slots|aa" tabindex="0" role="button" aria-expanded="false">${c.aa.length}/${c.aaSlots ?? "?"}</span></div>${aa[i].join("")}</div>
         ${c.boons.length ? `<div class="blk"><div class="bth"><span class="bt">Boons</span><span class="cnt">(${c.boons.length})</span></div>${boons[i].join("")}</div>` : ""}</div>
       <div class="stk chipcol"><div class="blk"><div class="bth"><span class="bt">Affinity</span><span class="cnt hasinfo" data-info="slots|affinity" tabindex="0" role="button" aria-expanded="false">${c.aff.length}/${c.affSlots ?? "?"}</span></div>${aff[i].join("")}</div>
         <div class="blk"><div class="bth"><span class="bt">Body Features</span><span class="cnt">(${c.body.length})</span></div>${body[i].join("")}</div></div>
-    </div></div>`).join("")}</div></div>
-    <div class="csec"><div class="cgrid">${cols.map((c, i) => {
+    </div></div>`).join("")}</div></div>`;
+}
+function cmpPathsSkills(cols, ptabs, stabs, seg) {
+  return `    <div class="csec"><div class="cgrid">${cols.map((c, i) => {
     const pc = { active: c.paths.active.length, dormant: c.paths.dormant.length, completed: c.paths.completed.length, rift: c.paths.rift.length };
     const sc = { available: c.skills.length, unavailable: c.former.length }, sk = CMP.stab === "available" ? c.skills : c.former;
     return `<div data-cside="${i}"><div class="blks">
@@ -3580,8 +3557,10 @@ function renderCmp() {
       <div class="blk grow"><div class="bth"><span class="bt">Skills</span><span class="cnt hasinfo" data-info="slots|skill" tabindex="0" role="button" aria-expanded="false">${c.skills.reduce((t, s) => t + (s.sl || 0), 0)}/${c.skSlots ?? "?"} slots</span></div>${seg(stabs, CMP.stab, sc, "stab")}
         <div class="skl">${sk.length ? sk.map((s) => cr(esc(s.n), null, { chip: s.g, s: s.sl ? `${s.sl} slot${s.sl > 1 ? "s" : ""}` : "", info: "skill|" + s.n })).join("") : cr("None", null, { empty: true })}</div></div>
     </div></div>`;
-  }).join("")}</div></div>
-    <div class="csec"><div class="cgrid">${cols.map((c, i) => {
+  }).join("")}</div></div>`;
+}
+function cmpMisc(cols) {
+  return `    <div class="csec"><div class="cgrid">${cols.map((c, i) => {
     const m = c.m, tot = (o) => o.B + o.A + o.E;
     return `<div data-cside="${i}"><div class="bt mt">Misc. Statistics</div><div class="mst">
       <table class="ptab"><thead><tr><th>Paths</th>${["Basic", "Advanced", "Elite", "Total"].map((h) => `<th><span class="lg">${h}</span><span class="sh">${h[0]}</span></th>`).join("")}</tr></thead><tbody>
@@ -3590,7 +3569,6 @@ function renderCmp() {
       <div class="pairs">${[["AA's earned", m.aaE, "stat|aaearned"], ["AA's evolved", m.aaEv, "stat|aaevolved"], ["AA slots added", m.aaSl, "added|aa"], ["Affinity slots added", m.afSl, "added|affinity"], ["Skill slots added", m.skSl, "added|skill"], ["Body features added", m.body], ["Boons earned", m.boons], ["Achievements", c.ach == null ? "-" : c.ach, "stat|achievements"]].map(([l, v, inf]) => cr(esc(l), v, inf ? { info: inf } : {})).join("")}</div>
       </div></div>`;
   }).join("")}</div></div>`;
-  alignCmp();
 }
 function init$4() {
   (function() {
@@ -4340,6 +4318,41 @@ function fitPaths() {
   });
 }
 let fitTimer;
+function alignRift() {
+  const L = (d) => {
+    var _a;
+    return (_a = document.querySelector(`#drawerShow input[data-d="${d}"]`)) == null ? void 0 : _a.closest("label");
+  };
+  const pairs = [[L("rift"), L("achievements")], [L("nonactive"), L("stats")]];
+  if (pairs.some((p) => !p[0] || !p[1])) return;
+  pairs.forEach(([t]) => t.style.marginLeft = "");
+  document.querySelector("#drawerShow .dsrow").style.flexWrap = "";
+  const sg = document.getElementById("infoMode");
+  if (sg) sg.style.marginLeft = "";
+  const mid = (x) => {
+    const b = x.getBoundingClientRect();
+    return b.top + b.height / 2;
+  }, oneLine = (row2) => [...row2.children].every((x) => Math.abs(mid(x) - mid(row2.firstElementChild)) < 6);
+  const r1 = pairs[0][0].parentElement, r2 = pairs[0][1].parentElement;
+  if (!oneLine(r1) || !oneLine(r2)) return;
+  r1.style.flexWrap = "nowrap";
+  const edge = document.getElementById("drawers").getBoundingClientRect().right - 4;
+  pairs.forEach(([t, u]) => {
+    const d = u.getBoundingClientRect().left - t.getBoundingClientRect().left;
+    const room = edge - r1.lastElementChild.getBoundingClientRect().right;
+    const m = Math.min(d, room);
+    if (m > 0) t.style.marginLeft = m + "px";
+  });
+  const seg = document.getElementById("infoMode"), fb = seg && seg.previousElementSibling, rp = pairs[0][0];
+  if (seg && fb) {
+    seg.style.marginLeft = "";
+    const gl = seg.getBoundingClientRect().left - fb.getBoundingClientRect().right, gr = rp.getBoundingClientRect().left - seg.getBoundingClientRect().right, x = (gr - gl) / 2;
+    if (x > 0) {
+      seg.style.marginLeft = x + "px";
+      rp.style.marginLeft = Math.max(0, (parseFloat(rp.style.marginLeft) || 0) - x) + "px";
+    }
+  }
+}
 function init$1() {
   window.addEventListener("resize", () => alignCols());
   window.addEventListener("resize", () => {

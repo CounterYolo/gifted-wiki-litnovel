@@ -1,8 +1,8 @@
-import { CMP, alignBrand, fetchChar, renderCmp, rowsFor } from "./compare.js";
+import { CMP, inkLeft, renderCmp, rowsFor } from "./compare.js";
 import { loadDetails } from "./details-tab.js";
 import { CHARS } from "./engine.js";
 import { $, parseCSV } from "./helpers.js";
-import { sel, start } from "./picker.js";
+import { fetchChar, sel, start } from "./picker.js";
 import { DETAILS_CSV } from "./settings-details.js";
 import { app } from "./state.js";
 // ----- switching between the Status and Comparison views (the two buttons at the top) -----
@@ -26,6 +26,13 @@ export function loadChar(key){
   start(first);
   fetchChar(key).then(rows=>{ if(rows&&rows!==first&&seq===LOADSEQ) start(rows); });
 }
+
+export function alignBrand(){ const b=document.querySelector(".wiki-brand b"); if(!b) return;
+  try{ const sel=[document.querySelector("#cmp:not([hidden]) .namesel"),$("charName")].find(x=>x&&x.offsetParent);
+    b.style.marginLeft="0px"; if(!sel) return;
+    const nameInk=sel.getBoundingClientRect().left;   // the name box's left edge
+    const brandInk=b.getBoundingClientRect().left-inkLeft((b.textContent||"").charAt(0),b);
+    b.style.marginLeft=(nameInk-brandInk)+"px"; }catch(e){} }
 
 // start-up: run by main.js once every part is loaded, in the original order
 export function init(){
