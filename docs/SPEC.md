@@ -2,7 +2,7 @@
 
 What the tracker does today, written down so changes can be checked against it. Each section describes current behaviour; a change to the tracker starts by changing this file.
 
-Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries. Later: 9 Layout and display, 10 House rules.
+Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display. Later: 10 House rules.
 
 ---
 
@@ -669,3 +669,57 @@ Lines, in this order (a line shows only if it has something):
 26. Status screen: "shown this chapter" (or "shown in this period" for a group)
 
 Nothing changed: "No changes to the status sheet."
+
+---
+
+## 9. Layout and display
+
+### 9.1 Page
+
+- One HTML file: markup, styles and script together; no outside scripts. The only outside requests are the Google Sheet (1.1) and the Alegreya Sans font.
+- Keeps `<meta name="robots" content="noindex, nofollow">`.
+- **Top bar:** "Back to the Gifted Wiki" brand (its text hides below 600 px), then links: "How the numbers work" (a panel that opens under the bar), "Status" (this view), "Comparison", and "Spreadsheet" (the sheet tab of the character shown).
+- **Header of the status card:** character picker (Bastian, Kalin, Vana; the name shown is the character's current name, "Unnamed" early on), class, chapter picker (8.1).
+- A notice line shows when the sheet couldn't be reached and the built-in copy is used.
+
+### 9.2 Columns
+
+| Width | Columns |
+|---|---|
+| over 1180 px | 3: attributes / paths and skills / drawers (widths 0.9 : 1.2 : 1) |
+| 861 to 1180 px | 2: attributes / paths and skills; the drawers go below |
+| 860 px and under | 1 |
+
+- **Column 1:** Basic Attributes (with the four stat-mode tabs), Advanced Attributes (with the Unallocated box), Affinity (BWA and Castable checkboxes), Body Features (BMC & BWC checkbox).
+- **Column 2:** Active Paths (bar-style dropdown), Skills (Available / Unavailable tabs).
+- **Column 3:** a control block, then drawers.
+  - Controls, top row: "Full breakdown", Popup / Dropdown info. Then checkboxes to show or hide each drawer (Spells, AA Info, Skill Seeds, Achievements, Misc. Statistics, Rift Paths, Non-Active Paths), remembered.
+  - Drawers, in order: Boons (open by default), Spells, Rift/Dungeon Paths, Non-Active Paths, AA Info, Skill Seeds, Achievements, Misc. Statistics. Each opens and closes (not remembered between visits); clicking one of a drawer's tabs opens it. Shown / hidden (the checkboxes) is remembered.
+- **Below the card:** the log (8.3).
+
+### 9.3 Look
+
+- Dark theme. One font throughout: Alegreya Sans (falls back to Segoe UI / system). Base size 15 px. Numbers use lining, even-width digits so columns line up.
+- **Grade colours** (tier 1 to 5): pink, orange, yellow, green, blue. Shown on chips, tier numerals, path tags and bars, **always with the grade word, tier numeral or type tag in text**: colour never carries meaning alone.
+- Rows: name on the left, value on the right; values line up down each section. Bracket boxes (2.6) and the "+" for minimums (6.6) take fixed or zero width so numbers never shift.
+- Headers: title on the left, controls on the right; the count sits at the far right.
+- Long path names shrink (down to 66%) to fit on one line instead of wrapping.
+- Reduced-motion setting: drawer and arrow animations are turned off.
+
+### 9.4 Style rules for changes
+
+- A new variant of something copies a sibling's markup and classes; search a class name before reusing it.
+- Replaced CSS and script are deleted, not left behind.
+- Check size, weight, colour and edges against the siblings at desktop and phone width.
+
+### 9.5 Comparison view
+
+Two characters side by side ("#compare" in the address).
+- Each side picks a character and a point. **Lock** (on by default) keeps both at the same moment: "Birth" or "Songleaf Year 1" (Ch. 147); otherwise each side has its own chapter picker.
+- Shows, for both, the same sections as the status card in matching rows: attributes, AAs, affinities (always with castable ones and BWA), body features, boons, paths (tabs Active, Dormant, Completed, Rift), skills (Available / Unavailable), and section counts. Popups open for that side's character and point.
+- Characters, lock, shared point and tabs are remembered.
+- At 1000 px and wider the view uses the full window width; at 760 px and under, paired lists stack.
+
+### 9.6 Leftovers
+
+- A hidden "Since this status screen" box exists in the page but is never filled. To be removed in the rewrite unless wanted.

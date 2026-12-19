@@ -9,8 +9,8 @@ Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and
 - "Stop" or "pause" from the user: finish or report the current chunk, push, and note any half-done work under "Where things stand".
 
 ## Where things stand
-- Last finished: 1h (SPEC.md section 8, picker, popups, log and summaries).
-- Next: 1i (layout and display rules).
+- Last finished: 1i (SPEC.md section 9, layout and display).
+- Next: 1j (house rules).
 - Half-done: none.
 
 ## Usage log
@@ -26,7 +26,8 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | 1e Spells | 39 → 41 | 14 → 14 | estimate 3–5 session points |
 | 1f Affinities and body | 41 → 43 | 14 → 15 | estimate 5–7 session points |
 | 1g AAs and boons | 43 → 44 | 15 → 15 | estimate 4–6 session points |
-| 1h Popups and summaries | 44 → ? | 15 → ? | estimate 4–6 session points |
+| 1h Popups and summaries | 44 → 47 | 15 → 15 | estimate 4–6; includes the #ch link fix |
+| 1i Layout | 47 → ? | 15 → ? | estimate 4–6; includes the rift spec correction |
 
 ## Checklist
 
@@ -43,7 +44,7 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 - [x] 1f Affinities, combined affinities, BWA, body features, "+" increases
 - [x] 1g AAs, evolutions, boons
 - [x] 1h Popups and chapter summaries
-- [ ] 1i Layout and display rules (sheet, dropdowns, comparison tab, alignment, phone width)
+- [x] 1i Layout and display rules (sheet, dropdowns, comparison tab, alignment, phone width)
 - [ ] 1j House rules (writing, colour, paste-file format, branch rules)
 
 ### 2. Every later change starts with the spec
