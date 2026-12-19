@@ -722,7 +722,7 @@ Two characters side by side ("#compare" in the address).
 
 ### 9.6 Leftovers
 
-- A hidden "Since this status screen" box exists in the page but is never filled. To be removed in the rewrite unless wanted.
+- None. (The hidden, never-filled "Since this status screen" box was removed in rewrite step 5k, with its styles.)
 
 ---
 

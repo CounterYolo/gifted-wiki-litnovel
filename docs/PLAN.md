@@ -25,7 +25,8 @@ Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and
 - 5h done: aas.js. The AA Info drawer stays in render.js until 5i; aaOrder stays in engine.js (sheet order rules).
 - 5i done: each drawer (Non-Active Paths, AA Info, Skill Seeds, Spells) with its tab setting is in its area's part; details.js split into history.js, details-tab.js and popups.js; log.js unchanged (already its own part).
 - 5j done: renderCmp builds the page from four section functions; dead branch (showC) removed; fetchChar to picker.js, alignRift to render.js, alignBrand to views.js.
-- Next: 5k (styles).
+- 5k done: 23 unused style rules and the hidden box removed (page.css, the wiki theme, left as is); screenshots identical at 1400 and 390 px, status and comparison.
+- Next: 5l (finish: build writes tracker.html, tracker-claude.html removed, pull request).
 
 ## Resume here (read first after any pause)
 
@@ -76,7 +77,8 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | 5g Affinities and body | new session → 7 | 19 → 20 | estimate 4–6; includes reloading the conversation after the reset |
 | 5h AAs and boons | 7 → 8 | 20 → 20 | estimate 4–6 session points |
 | 5i Popups and drawers | 8 → 11 | 20 → 21 | estimate 6–9 session points |
-| 5j Comparison view | 11 → ? | 21 → ? | estimate 3–5 session points |
+| 5j Comparison view | 11 → 14 | 21 → 21 | estimate 3–5 session points |
+| 5k Styles | 14 → ? | 21 → ? | estimate 4–7 session points |
 
 ## Checklist
 
@@ -119,5 +121,5 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 - [x] 5h AAs and boons
 - [x] 5i Popups, log and summaries
 - [x] 5j Comparison view
-- [ ] 5k Styles: unused rules out; the hidden "Since this status screen" box out
+- [x] 5k Styles: unused rules out; the hidden "Since this status screen" box out
 - [ ] 5l Finish: the build writes tracker.html, tracker-claude.html removed, final pull request to the user

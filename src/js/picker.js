@@ -36,7 +36,7 @@ export const sel=$("point");
 export function render(i){
   const P=app.POINTS[i]; if(!P) return; sel.value=i;
   const S=computeStatus(app.LOGROWS,P.cut); app.CUR_PT=S.ptypes;
-  $("notice").hidden=true; $("since").hidden=true; $("stats").hidden=false;
+  $("notice").hidden=true; $("stats").hidden=false;
   renderStats(S); renderDrawers(S); fitPaths(); layoutSbars(); markInfo();
   $("logLead").textContent=`Everything up to this point, newest first. Later entries are hidden to avoid spoilers.`;
   const upto=app.LOGROWS.slice(0,P.cut);

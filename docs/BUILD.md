@@ -35,6 +35,8 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 | `vite.config.js` | The build: puts the stylesheets in place unchanged, bundles the modules and puts the script inline (not minified) |
 | `scripts/publish.js` | Copies the build to the repo root; `--check` compares instead |
 | `scripts/move.js` | Developer tool: moves named declarations (with their comments) from one part to another |
+| `scripts/unused-css.js` | Developer tool: lists style classes and IDs that appear nowhere in the page or script (names built at run time, like `bars-` + style, show up too: check before removing) |
+| `scripts/compare-builds.cjs` | Developer tool: compares 23 views the tests don't cover between the last commit and the current build |
 | `scripts/fix-imports.js` | Developer tool: rewrites every part's import lines from what it actually uses |
 
 Each part is a module: it imports what it uses from the others and exports its own names. Start-up code (event listeners, saved settings, first draw) sits in each part's `init()`, run by `main.js` in order, so nothing runs before the parts it needs are loaded.
