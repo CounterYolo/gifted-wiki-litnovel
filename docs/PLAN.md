@@ -21,7 +21,26 @@ Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and
 - 5d done: attributes.js (sheet rows, stat modes, Realm Paragon, Unallocated, basic popup).
 - 5e done: skills.js; the unmatched-seed list is read through unmatchedSeeds(cut). The Skill Seeds drawer stays in render.js until 5i.
 - 5f done: spells.js. The Spells drawer stays in render.js until 5i.
-- Next: 5g (affinities and body features).
+- Next: 5g (affinities and body features). Paused 2026-12-19 00:26 at 86% session / 19% week; the user returns after the session limit resets.
+
+## Resume here (read first after any pause)
+
+1. **Repo:** `/home/claude/gifted-wiki-litnovel`, branch `tracker-claude` (shallow clone; push with `git -c push.negotiate=true push origin tracker-claude`). If the folder is gone: attach CounterYolo/gifted-wiki-litnovel, clone branch `tracker-claude`, `npm install`. The browser for tests is in /opt/pw-browsers; elsewhere `npx playwright install chromium`.
+2. **Read:** `docs/NOTES.md` (standing rules), `docs/SPEC.md` (what the tracker does), `docs/BUILD.md` (files and commands), this file.
+3. **How each chunk runs:** say what it covers and its estimated size; wait for go; afterwards commit, push, tick it here and log the usage the user reports. Never edit `tracker.html`; never merge.
+4. **How a rewrite chunk is done (5g to 5k), no behaviour change unless the spec says so:**
+   - Move code: `node scripts/move.js js/from.js js/to.js name1 name2 …`, then `node scripts/fix-imports.js`.
+   - A part may only assign its own `let` values. Values several parts change are in `src/js/state.js` (`app.X`). Start-up lines that assign a moved `let` move with it into the new part's `init()`, and `src/main.js` calls that `init()` where the old part's start-up ran (see `initAttributes`, `initSkills`, `initRift`).
+   - Check: `npm run build`, `npx vite build --mode test`, `npx playwright test` (17 tests), then `NODE_PATH=$(npm root -g) node scripts/compare-builds.cjs` (compares with the last commit across 23 views the tests don't cover; must say "same" and "page errors: none").
+   - Update the file table in `docs/BUILD.md`, tick the chunk here, commit (with the Co-Authored-By / Claude-Session lines), push.
+5. **What is left, with where the code is now:**
+   - **5g Affinities and body features** → new `affinity.js`: from render.js `castableAff`, `AFF_ORDER`, `affFor`, `UNASP`, `affAmt`, `affFromAmt`, `bmaOf`, `GRADE_AFF`, and the affinity + body list part of `renderStats` (after `renderAttributes(D)`); from details.js `infoAff`, `infoEquiv`, `infoBody`, `bodySrc`. The BWA / Castable / BMC checkbox start-up lines: find them with `grep -n showBwa src/js/*.js`.
+   - **5h AAs and boons** → `aas.js`: `aaEarnedList`, `aaEarnedCount`, `aaEvolved`, `aaEvolvedCounted`, `aaIsSecondEvo`, `aaWhen`, `aaTierInfo` (render.js); `aaLineage`, `aaPct`, `aaTierFromDetails`, `infoAA`, `boonBonuses`, `boonAt`, `boonPart`, `splitNote`, `boonExtra`, `infoBoon` (details.js).
+   - **5i Popups, log, drawers:** `renderDrawers` and its tab values are in render.js; the tab values share one declaration `export let SPELLTAB, LASTS, SEEDTAB, PATHTAB, AATAB` (split it when the drawers move). Popup framework in details.js (`openInfo`, `closeInfo`, `placePop`, `markInfo`, `infoHTML`, `descPH`, `series`, `seriesTable`…). The Non-Active Paths, Skill Seeds and Spells drawers move here or to their area's part.
+   - **5j Comparison view:** compare.js.
+   - **5k Styles:** remove unused CSS; remove the hidden "Since this status screen" box (`#since` in src/page.html and the line that hides it). That box removal is in SPEC 9.6 as planned.
+   - **5l Finish:** the build writes `tracker.html` (publish.js, tests' check), `tracker-claude.html` is deleted, one pull request to `tracker` for the user to review and merge.
+6. **Usage so far:** estimates have been close or high except 5c (tools). Before starting a chunk whose high estimate would pass about 92% of the session, say so.
 - Half-done: none.
 
 ## Usage log
@@ -49,7 +68,7 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | 5c Paths | 74 → 81 | 18 → 19 | estimate 5–8; over because of the two tools |
 | 5d Attributes | 81 → 83 | 19 → 19 | estimate 5–8 session points |
 | 5e Skills and seeds | 83 → 85 | 19 → 19 | estimate 4–6 session points |
-| 5f Spells | 85 → ? | 19 → ? | estimate 3–5 session points |
+| 5f Spells | 85 → 86 | 19 → 19 | estimate 3–5 session points; session paused here (2026-12-19 00:26) |
 
 ## Checklist
 
