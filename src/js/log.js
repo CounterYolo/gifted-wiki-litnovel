@@ -1,9 +1,9 @@
-import { app } from "./state.js";
-import { esc, isNum } from "./helpers.js";
-import { RENAME_RE, ROMANS, SEED_GRADE_RANK, computeStatus, keptRow, pathName, splitList } from "./engine.js";
-import { SEED_UNMATCHED, aaEvolved, aaEvolvedCounted, affFor, castableAff, seedList } from "./render.js";
 import { hist, spellCircle } from "./details.js";
+import { RENAME_RE, ROMANS, SEED_GRADE_RANK, computeStatus, keptRow, pathName, splitList } from "./engine.js";
+import { esc, isNum } from "./helpers.js";
 import { render, sel } from "./picker.js";
+import { SEED_UNMATCHED, aaEvolved, aaEvolvedCounted, affFor, castableAff, seedList } from "./render.js";
+import { app } from "./state.js";
 // ---------------- log list ----------------
 export function entryHTML(r){
   const rw=[], add=(l,v)=>{ if(v) rw.push(`<span><b>${l}</b>${esc(v)}</span>`); };

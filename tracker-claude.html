@@ -1293,7 +1293,7 @@ function computeStatus(rows, cut) {
   rows.slice(0, cut).forEach((r) => applyRow(S, r));
   return snapshot(S);
 }
-function init$7() {
+function init$8() {
   app.CHAR = CHARS.bastian;
   app.START = START_BASTIAN;
 }
@@ -1474,7 +1474,7 @@ function setLogMode(m) {
   document.querySelectorAll("#logMode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m ? "true" : "false"));
   render(+sel.value);
 }
-function init$6() {
+function init$7() {
   (function() {
     try {
       const v = localStorage.getItem("logMode");
@@ -1482,6 +1482,463 @@ function init$6() {
     } catch (e) {
     }
   })();
+}
+const isCmpView = () => location.hash === "#compare";
+function setView() {
+  setTimeout(() => alignBrand(), 0);
+  const cmp = isCmpView();
+  document.querySelectorAll("#tracker .sheet,#tracker .log").forEach((el) => el.hidden = cmp);
+  $("cmp").hidden = !cmp;
+  $("navStatus").classList.toggle("primary", !cmp);
+  $("navCompare").classList.toggle("primary", cmp);
+  $("navStatus").toggleAttribute("aria-current", !cmp);
+  $("navCompare").toggleAttribute("aria-current", cmp);
+  if (cmp) {
+    renderCmp();
+    CMP.keys.forEach((k) => fetchChar(k).then((r) => {
+      if (r && isCmpView()) renderCmp();
+    }));
+  }
+}
+let LOADSEQ = 0;
+function loadChar(key) {
+  if (!CHARS[key]) key = "bastian";
+  app.CHAR = CHARS[key];
+  app.START = app.CHAR.start;
+  const seq = ++LOADSEQ;
+  $("charName").value = key;
+  try {
+    localStorage.setItem("char", key);
+  } catch (e) {
+  }
+  const link = $("sheetLink");
+  if (link) link.href = "https://docs.google.com/spreadsheets/d/1gzd7jRoDzpaww3hXswxCaZoNXeBKsRHsLPJjdZnG6I0/edit?usp=sharing" + (app.CHAR.gid ? "#gid=" + app.CHAR.gid : "");
+  const first = rowsFor(key);
+  start(first);
+  fetchChar(key).then((rows) => {
+    if (rows && rows !== first && seq === LOADSEQ) start(rows);
+  });
+}
+function init$6() {
+  $("navCompare").addEventListener("click", (e) => {
+    e.preventDefault();
+    if (!isCmpView()) {
+      try {
+        history.pushState(null, "", "#compare");
+      } catch (x) {
+        location.hash = "compare";
+      }
+    }
+    setView();
+  });
+  $("navStatus").addEventListener("click", (e) => {
+    e.preventDefault();
+    if (isCmpView()) {
+      const P = app.POINTS[+sel.value];
+      try {
+        history.pushState(null, "", P && P.end && +sel.value !== app.POINTS.length - 1 ? "#ch-" + (P.last ?? P.ch) : location.pathname + location.search);
+      } catch (x) {
+        location.hash = "";
+      }
+    }
+    setView();
+  });
+  window.addEventListener("popstate", setView);
+  $("charName").addEventListener("change", (e) => {
+    loadChar(e.target.value);
+    setTimeout(alignBrand, 50);
+  });
+  {
+    let k = "bastian";
+    try {
+      k = localStorage.getItem("char") || k;
+    } catch (e) {
+    }
+    loadChar(k);
+  }
+  setView();
+  if (DETAILS_CSV) fetch(DETAILS_CSV, { cache: "no-store" }).then((r) => {
+    if (!r.ok) throw 0;
+    return r.text();
+  }).then((t) => {
+    const table = parseCSV(t);
+    if (/^category/i.test(String((table[0] || [])[0] || "").trim())) loadDetails(table);
+  }).catch(() => {
+  });
+}
+const CH1_LABELS = ["Ch. 1 (0 mo. gest)", "Ch. 1 (4 mo. gest)", "Ch. 1 (7 mo. gest)", "Ch. 1 (newborn)"];
+function buildPoints() {
+  const P = [], rows = app.LOGROWS;
+  const lastIdx = {};
+  rows.forEach((r, i) => {
+    lastIdx[r.ch] = i;
+  });
+  const span = (ch) => MERGE.find((s) => ch >= s[0] && ch <= s[1]);
+  const isScreen = (r) => {
+    const m = (r.status || "").match(/(?:^|;)\s*status screen(?:\s*\(chapter (\d+)\))?/i);
+    return !!m && (!m[1] || +m[1] === r.ch);
+  };
+  const ageTxt = (cut) => {
+    let a = null;
+    rows.slice(0, cut).forEach((r) => {
+      if (isNum(r.age)) a = r.age;
+    });
+    return fmtAge(a).replace(/^Age /, "").replace(/^Newborn$/, "newborn").replace(/^Unborn · (\d+) months? before birth$/, "unborn");
+  };
+  if (lastIdx[1] != null) {
+    const c1 = app.CHAR.gest ? [0] : [];
+    if (app.CHAR.gest) rows.forEach((r, i) => {
+      if (r.ch === 1 && isScreen(r) && i !== lastIdx[1]) c1.push(i + 1);
+    });
+    c1.push(lastIdx[1] + 1);
+    c1.forEach((cut, k) => P.push({ cut, ch: 1, last: 1, end: k === c1.length - 1, label: k === c1.length - 1 ? CH1_LABELS[3] : CH1_LABELS[k] || `Ch. 1 (${ageTxt(cut)})` }));
+  }
+  const chs = Object.keys(lastIdx).map(Number).filter((c) => c !== 1).sort((a, b) => a - b);
+  chs.forEach((ch) => {
+    const s = span(ch);
+    if (s && ch !== Math.max(...chs.filter((c) => c >= s[0] && c <= s[1]))) return;
+    const from = s ? s[0] : ch, inCh = rows.filter((r) => r.ch >= from && r.ch <= ch);
+    const cut = lastIdx[ch] + 1, ag = ageTxt(cut);
+    P.push({ cut, ch: from, last: ch, end: true, label: `Ch. ${from !== ch ? from + "–" + ch : ch}${ag ? ` (${ag})` : ""}${inCh.some(isScreen) ? " status" : ""}` });
+  });
+  return P.sort((a, b) => a.cut - b.cut);
+}
+const sel = $("point");
+function render(i) {
+  const P = app.POINTS[i];
+  if (!P) return;
+  sel.value = i;
+  const S = computeStatus(app.LOGROWS, P.cut);
+  app.CUR_PT = S.ptypes;
+  $("notice").hidden = true;
+  $("since").hidden = true;
+  $("stats").hidden = false;
+  renderStats(S);
+  renderDrawers(S);
+  fitPaths();
+  layoutSbars();
+  markInfo();
+  $("logLead").textContent = `Everything up to this point, newest first. Later entries are hidden to avoid spoilers.`;
+  const upto = app.LOGROWS.slice(0, P.cut);
+  const chs = [...new Set(upto.map((e) => e.ch))].sort((x, y) => y - x);
+  const summary = LOGMODE === "summary";
+  if (LOGMODE === "age") {
+    const AG = ageGroups(upto);
+    AG.forEach((g, i2) => {
+      g.c0 = upto[g.first].ch;
+      g.c1 = i2 < AG.length - 1 ? upto[AG[i2 + 1].first].ch - 1 : upto[g.last - 1].ch;
+    });
+    $("history").innerHTML = AG.reverse().map((g) => {
+      const es = upto.slice(g.first, g.last), chs2 = [...new Set(es.map((e) => e.ch))], c0 = g.c0, c1 = g.c1, chTxt = c0 !== c1 ? `Ch. ${c0}–${c1}` : `Ch. ${c0}`, nCh = c1 - c0 + 1;
+      return `<details class="agegrp"><summary><span class="ch">${esc(g.label)} <span class="chage">(${chTxt})</span></span><span class="age">${nCh} chapter${nCh > 1 ? "s" : ""} (${chs2.length} with entries) · ${es.length} entr${es.length > 1 ? "ies" : "y"}</span></summary>
+      ${chapterSummaryHTML(g.first, g.last, es)}</details>`;
+    }).join("");
+    return;
+  }
+  $("history").innerHTML = chs.map((x, k) => {
+    const es = upto.filter((e) => e.ch === x);
+    const agl = [...new Set(es.filter((e) => isNum(e.age)).map((e) => fmtAge(e.age)))], ages = agl.length > 1 ? agl[0] + " → " + agl[agl.length - 1] : agl[0] || "";
+    let body;
+    if (summary) {
+      const first = upto.findIndex((e) => e.ch === x), last = first + es.length;
+      body = chapterSummaryHTML(first, last, es);
+    } else body = `<ul class="entries">${es.map(entryHTML).join("")}</ul>`;
+    return `<details><summary><span class="ch">Chapter ${x}${ages ? ` <span class="chage">(${esc(ages)})</span>` : ""}</span><span class="age">${es.length} entr${es.length > 1 ? "ies" : "y"}</span></summary>
+      ${body}</details>`;
+  }).join("");
+}
+function fromHash() {
+  const m = location.hash.match(/^#ch-(\d+)$/);
+  if (!m) return app.POINTS.length - 1;
+  const t = +m[1];
+  let best = 0;
+  app.POINTS.forEach((p, i) => {
+    if (p.end && p.ch <= t) best = i;
+  });
+  return best;
+}
+function start(rows) {
+  app.LOGROWS = rows;
+  SNAPCACHE.clear();
+  app.POINTS = buildPoints();
+  sel.innerHTML = app.POINTS.map((p, i) => `<option value="${i}">${esc(p.label)}</option>`).reverse().join("");
+  render(fromHash());
+}
+const SEG_MIN = 8, SEG_GAP = 3;
+function layoutSbar(el) {
+  const W = el.clientWidth;
+  if (!W) return;
+  const th = el.dataset.th.split(",").map(Number), n = th.length - 1, tot = th[n];
+  const t = [];
+  for (let k = 0; k < n; k++) t.push((th[k + 1] - th[k]) / tot * W);
+  const posT = th.map((v) => v / tot * W);
+  let w = null, B = n;
+  for (let b = 0; b <= n; b++) {
+    if (t.slice(b).some((x) => x < SEG_MIN)) continue;
+    const P = b === n ? W : posT[b];
+    if (P < b * SEG_MIN) continue;
+    if (b === 0) {
+      w = [];
+      B = 0;
+      break;
+    }
+    const ex = t.slice(0, b).map((x) => x - t[0]), sx = ex.reduce((a, x) => a + x, 0);
+    const s = sx > 0 ? (P - b * SEG_MIN) / sx : 0, ww = ex.map((x) => SEG_MIN + s * x);
+    if (sx === 0) ww.fill(P / b);
+    if (b < n && ww[b - 1] > t[b]) continue;
+    w = ww;
+    B = b;
+    break;
+  }
+  if (!w) {
+    w = new Array(n).fill(W / n);
+    B = n;
+  }
+  const edges = [0];
+  if (B > 0) {
+    const P = Math.round(B === n ? W : posT[B]), fl = w.map(Math.floor);
+    let r = P - fl.reduce((a, x) => a + x, 0);
+    for (let k = B - 1; k >= 0 && r > 0; k--, r--) fl[k]++;
+    for (let k = 0; k < B; k++) edges.push(edges[k] + fl[k]);
+  }
+  for (let k = B + 1; k <= n; k++) edges.push(k === n ? W : Math.round(posT[k]));
+  [...el.children].forEach((seg, k) => {
+    seg.style.left = edges[k] + "px";
+    seg.style.width = edges[k + 1] - edges[k] - (k < n - 1 ? SEG_GAP : 0) + "px";
+  });
+}
+const sbarRO = typeof ResizeObserver !== "undefined" ? new ResizeObserver((es) => es.forEach((e) => layoutSbar(e.target))) : null;
+function layoutSbars() {
+  document.querySelectorAll(".sbar[data-th]").forEach((el) => {
+    layoutSbar(el);
+    if (sbarRO) sbarRO.observe(el);
+  });
+}
+function init$5() {
+  window.addEventListener("resize", layoutSbars);
+  document.querySelectorAll("#drawerShow input[data-d]").forEach((cb) => {
+    const d = cb.dataset.d, dr = document.querySelector(`details.drawer[data-d=${d}]`);
+    if (!dr) return;
+    const key = "showD_" + d;
+    let on = true;
+    try {
+      const v = localStorage.getItem(key);
+      on = v !== "0";
+    } catch (e) {
+    }
+    cb.checked = on;
+    const apply = () => {
+      dr.hidden = !cb.checked;
+      try {
+        localStorage.setItem(key, cb.checked ? "1" : "0");
+      } catch (e) {
+      }
+    };
+    cb.addEventListener("change", apply);
+    apply();
+  });
+  (function() {
+    const cb = $("showBmc");
+    if (!cb) return;
+    let on = false;
+    try {
+      on = localStorage.getItem("showBmc") === "1";
+    } catch (e) {
+    }
+    const apply = () => {
+      $("body").classList.toggle("nobmc", !cb.checked);
+      try {
+        localStorage.setItem("showBmc", cb.checked ? "1" : "0");
+      } catch (e) {
+      }
+    };
+    cb.checked = on;
+    apply();
+    cb.addEventListener("change", apply);
+  })();
+  (function() {
+    const cb = $("showCast");
+    if (!cb) return;
+    let on = false;
+    try {
+      on = localStorage.getItem("showCast") === "1";
+    } catch (e) {
+    }
+    const apply = () => {
+      $("affinity").classList.toggle("castable", cb.checked);
+      try {
+        localStorage.setItem("showCast", cb.checked ? "1" : "0");
+      } catch (e) {
+      }
+      alignCols();
+    };
+    cb.checked = on;
+    apply();
+    cb.addEventListener("change", apply);
+  })();
+  (function() {
+    const cb = $("showBwa");
+    if (!cb) return;
+    let on = false;
+    try {
+      const v = localStorage.getItem("showBwa");
+      on = v != null ? v === "1" : localStorage.getItem("showCast") === "1";
+    } catch (e) {
+    }
+    const apply = () => {
+      $("affinity").classList.toggle("bwa", cb.checked);
+      try {
+        localStorage.setItem("showBwa", cb.checked ? "1" : "0");
+      } catch (e) {
+      }
+      alignCols();
+    };
+    cb.checked = on;
+    apply();
+    cb.addEventListener("change", apply);
+  })();
+  (function() {
+    const cb = $("showXp");
+    if (!cb) return;
+    let on = false;
+    try {
+      on = localStorage.getItem("showXp") === "1";
+    } catch (e) {
+    }
+    const apply = () => {
+      $("advanced").classList.toggle("noxp", !cb.checked);
+      try {
+        localStorage.setItem("showXp", cb.checked ? "1" : "0");
+      } catch (e) {
+      }
+    };
+    cb.checked = on;
+    apply();
+    cb.addEventListener("change", apply);
+  })();
+  (function() {
+    const MODES = ["full", "tier", "classic"];
+    let mode = "classic";
+    try {
+      const v = localStorage.getItem("barMode");
+      if (MODES.includes(v)) mode = v;
+      else if (localStorage.getItem("classicBars") === "1") mode = "classic";
+    } catch (e) {
+    }
+    const sel2 = $("barMode"), boxes = [...document.querySelectorAll('input[name="barMode"]')];
+    const apply = (m) => {
+      mode = m;
+      const el = $("paths");
+      MODES.forEach((x) => el.classList.toggle("bars-" + x, x === m));
+      if (sel2) sel2.value = m;
+      boxes.forEach((b) => b.checked = b.value === m);
+      try {
+        localStorage.setItem("barMode", m);
+      } catch (e) {
+      }
+      layoutSbars();
+    };
+    if (sel2) sel2.addEventListener("change", () => apply(sel2.value));
+    boxes.forEach((b) => b.addEventListener("change", () => apply(b.checked ? b.value : mode)));
+    apply(mode);
+  })();
+  document.querySelectorAll("#logMode button").forEach((b) => {
+    b.setAttribute("aria-pressed", b.dataset.m === LOGMODE ? "true" : "false");
+    b.addEventListener("click", () => setLogMode(b.dataset.m));
+  });
+  sel.addEventListener("change", () => {
+    const i = +sel.value, p = app.POINTS[i];
+    if (p.end) {
+      try {
+        history.replaceState(null, "", "#ch-" + (p.last ?? p.ch));
+      } catch (e) {
+      }
+    }
+    render(i);
+  });
+  window.addEventListener("hashchange", () => {
+    if (typeof setView === "function") setView();
+    if (!/^#compare$/.test(location.hash)) render(fromHash());
+  });
+}
+const riftKey = (n) => String(n).toLowerCase().replace(/\s+(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/, "").replace(/\bthe\b/g, " ").replace(/\s+/g, " ").trim();
+function riftList(cut) {
+  const out = [], by = {}, rows = app.LOGROWS.slice(0, cut);
+  rows.forEach((r, i) => {
+    const k = i + 1;
+    splitList(r.paths).forEach((n) => {
+      if (/^path of /i.test(n)) return;
+      const key = riftKey(n);
+      if (by[key]) return;
+      by[key] = { name: n, key, kind: /dungeon/i.test(r.text + " " + r.notes) ? "Dungeon" : "Rift", unlockK: k, doneK: null, tier: null };
+      out.push(by[key]);
+    });
+    const m = String(r.text || "").match(/^(rift|dungeon) path:\s*(.+)$/i);
+    if (m) {
+      const key = riftKey(m[2]);
+      let x = by[key];
+      if (!x) {
+        x = by[key] = { name: m[2].replace(/\s+(I|II|III|IV|V|VI|VII|VIII|IX|X)$/, ""), key, kind: m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), unlockK: null, doneK: null, tier: null };
+        out.push(x);
+      }
+      x.kind = m[1][0].toUpperCase() + m[1].slice(1).toLowerCase();
+      x.doneK = k;
+      x.tier = (m[2].match(/\s(I|II|III|IV|V|VI|VII|VIII|IX|X)$/) || [])[1] || null;
+    }
+  });
+  return out;
+}
+let RIFTTAB = "active";
+function renderRift() {
+  const all = riftList(curCut()), groups = { active: all.filter((x) => !x.doneK), completed: all.filter((x) => x.doneK) };
+  const tabs = $("riftTabs");
+  if (tabs) tabs.hidden = !all.length;
+  document.querySelectorAll("#riftTabs button").forEach((b) => {
+    b.querySelector("i").textContent = groups[b.dataset.t].length;
+    b.setAttribute("aria-pressed", b.dataset.t === RIFTTAB ? "true" : "false");
+  });
+  $("riftCount").textContent = `(${all.length})`;
+  const list = [...groups[RIFTTAB]].sort((a, b) => (a.doneK || a.unlockK || 0) - (b.doneK || b.unlockK || 0));
+  $("riftList").innerHTML = list.length ? list.map((x) => `<li><span data-rk="${esc(x.key)}">${esc(x.name)}</span><span class="sub">${x.kind} · Ch. ${rowCh(x.doneK || x.unlockK)}</span></li>`).join("") : '<li class="empty">None</li>';
+}
+function infoRift(key, cut) {
+  const x = riftList(cut).find((r) => r.key === key);
+  if (!x) return '<p class="muted">Not unlocked yet.</p>';
+  const R = (k) => app.LOGROWS[k - 1] || {}, rew = (k) => {
+    const r = R(k);
+    return [r.paths, r.aa ? "AA: " + r.aa : "", r.attr, r.other].filter(Boolean).join("; ");
+  };
+  const notes = [...new Set([x.unlockK, x.doneK].filter(Boolean).map((k) => R(k).notes).filter(Boolean))];
+  return `<div class="ifhead"><b>${esc(x.name)}</b> <span class="aatag">${x.kind} path</span><span class="num">${x.tier || ""}</span></div>
+    <dl class="ifdl"><dt>Now</dt><dd>${x.doneK ? "Completed" : "Active"}</dd>
+      ${x.unlockK ? `<dt>Unlocked</dt><dd>Ch. ${rowCh(x.unlockK)}: ${esc(srcTxt(x.unlockK))}</dd>` : ""}
+      ${x.doneK ? `<dt>Completed</dt><dd>Ch. ${rowCh(x.doneK)}${x.tier ? ` at tier ${x.tier}` : ""}</dd><dt>Rewards</dt><dd>${esc(rew(x.doneK)) || '<span class="muted">none in the sheet</span>'}</dd>` : ""}
+      ${notes.map((n) => `<dt>Note</dt><dd>${esc(n)}</dd>`).join("")}</dl>`;
+}
+function init$4() {
+  (function() {
+    try {
+      const v = localStorage.getItem("riftTab");
+      if (["active", "completed"].includes(v)) RIFTTAB = v;
+    } catch (e) {
+    }
+  })();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("#riftTabs button");
+    if (!b) return;
+    e.preventDefault();
+    const dd = b.closest("details");
+    if (dd && !dd.open) dd.open = true;
+    RIFTTAB = b.dataset.t;
+    try {
+      localStorage.setItem("riftTab", RIFTTAB);
+    } catch (e2) {
+    }
+    if (LASTS) {
+      renderDrawers(LASTS);
+      markInfo();
+    }
+  });
 }
 const ROWS_CACHE = {}, FETCHING = {}, CMP_HIST = {}, CMP_CUTS = [null, null];
 const rowsFor = (key) => ROWS_CACHE[key] || (ROWS_CACHE[key] = rowsFromTable(CHARS[key].table()));
@@ -1772,7 +2229,7 @@ function renderCmp() {
   }).join("")}</div></div>`;
   alignCmp();
 }
-function init$5() {
+function init$3() {
   (function() {
     try {
       const s = JSON.parse(localStorage.getItem("cmp") || "null");
@@ -1846,383 +2303,345 @@ function init$5() {
     renderCmp();
   });
 }
-const isCmpView = () => location.hash === "#compare";
-function setView() {
-  setTimeout(() => alignBrand(), 0);
-  const cmp = isCmpView();
-  document.querySelectorAll("#tracker .sheet,#tracker .log").forEach((el) => el.hidden = cmp);
-  $("cmp").hidden = !cmp;
-  $("navStatus").classList.toggle("primary", !cmp);
-  $("navCompare").classList.toggle("primary", cmp);
-  $("navStatus").toggleAttribute("aria-current", !cmp);
-  $("navCompare").toggleAttribute("aria-current", cmp);
-  if (cmp) {
-    renderCmp();
-    CMP.keys.forEach((k) => fetchChar(k).then((r) => {
-      if (r && isCmpView()) renderCmp();
+const bonusAt = (k) => {
+  const B = hist()[k - 1], g = B && B.advanced.items.find((a) => /^(gifted|talented)$/i.test(a[0]));
+  return g ? { n: g[0], v: g[1], pct: aaPct(g[0], g[1]) || 0 } : { n: null, v: null, pct: 0 };
+};
+const fmt2 = (x) => +(+x).toFixed(2);
+const splitTxt = (base, b) => {
+  const add = base * b.pct / 100, tot = base + add, fl = Math.floor(tot + 1e-9);
+  return b.pct ? `${base} base + ${fmt2(add)} (${esc(b.n)} ${b.v}, +${b.pct}%) = ${fmt2(tot)}${Math.abs(fl - tot) > 1e-9 ? " → " + fl : ""}` : `${base} base (no Talented/Gifted bonus yet)`;
+};
+const inferBase = (N, pct) => {
+  if (!pct) return null;
+  for (const b of REWARD_BASES) if (b < N && Math.floor(b * (100 + pct) / 100 + 1e-9) === N) return b;
+  return null;
+};
+function rewardSplit(k, path, N) {
+  const b = bonusAt(k);
+  if (/Exceptionalism/i.test(path)) return { full: `reward +${N}`, short: "" };
+  const base = inferBase(N, b.pct);
+  if (base != null) {
+    const add = fmt2(base * b.pct / 100);
+    return { full: `reward +${N} = ${splitTxt(base, b)}`, short: `${base} base + ${add} ${b.n}` };
+  }
+  if (b.pct) {
+    const tot = Math.floor(N * (100 + b.pct) / 100 + 1e-9);
+    return { full: `reward +${tot} = ${splitTxt(N, b)}`, short: `${N} base + ${tot - N} ${b.n} = ${tot}`, tot };
+  }
+  return { full: `reward +${N} (no Talented/Gifted bonus yet)`, short: "" };
+}
+function rewardSteps(k, path, N) {
+  const b = bonusAt(k);
+  if (/Exceptionalism/i.test(path) || !b.pct) return { n: N, bonus: 0, bn: b.n };
+  const base = inferBase(N, b.pct);
+  if (base != null) return { n: N, bonus: N - base, bn: b.n };
+  const tot = Math.floor(N * (100 + b.pct) / 100 + 1e-9);
+  return { n: tot, bonus: tot - N, bn: b.n };
+}
+let PATH_AL = null, PATH_ALROWS = null, PATH_H = {};
+function pathAliases(n) {
+  if (PATH_ALROWS !== app.LOGROWS) {
+    PATH_AL = {};
+    PATH_H = {};
+    PATH_ALROWS = app.LOGROWS;
+    app.LOGROWS.forEach((r, i) => splitList(r.status).forEach((x) => {
+      const m = x.match(RENAME_RE), a = m && pathName(m[1].trim()), b = m && pathName(m[2].trim());
+      if (a && b) PATH_AL[b.name] = { k: i + 1, old: [a.name, ...(PATH_AL[a.name] || {}).old || []] };
     }));
   }
+  return (PATH_AL[n] || {}).old || [];
 }
-let LOADSEQ = 0;
-function loadChar(key) {
-  if (!CHARS[key]) key = "bastian";
-  app.CHAR = CHARS[key];
-  app.START = app.CHAR.start;
-  const seq = ++LOADSEQ;
-  $("charName").value = key;
-  try {
-    localStorage.setItem("char", key);
-  } catch (e) {
-  }
-  const link = $("sheetLink");
-  if (link) link.href = "https://docs.google.com/spreadsheets/d/1gzd7jRoDzpaww3hXswxCaZoNXeBKsRHsLPJjdZnG6I0/edit?usp=sharing" + (app.CHAR.gid ? "#gid=" + app.CHAR.gid : "");
-  const first = rowsFor(key);
-  start(first);
-  fetchChar(key).then((rows) => {
-    if (rows && rows !== first && seq === LOADSEQ) start(rows);
-  });
-}
-function init$4() {
-  $("navCompare").addEventListener("click", (e) => {
-    e.preventDefault();
-    if (!isCmpView()) {
-      try {
-        history.pushState(null, "", "#compare");
-      } catch (x) {
-        location.hash = "compare";
-      }
-    }
-    setView();
-  });
-  $("navStatus").addEventListener("click", (e) => {
-    e.preventDefault();
-    if (isCmpView()) {
-      const P = app.POINTS[+sel.value];
-      try {
-        history.pushState(null, "", P && P.end && +sel.value !== app.POINTS.length - 1 ? "#ch-" + (P.last ?? P.ch) : location.pathname + location.search);
-      } catch (x) {
-        location.hash = "";
-      }
-    }
-    setView();
-  });
-  window.addEventListener("popstate", setView);
-  $("charName").addEventListener("change", (e) => {
-    loadChar(e.target.value);
-    setTimeout(alignBrand, 50);
-  });
-  {
-    let k = "bastian";
-    try {
-      k = localStorage.getItem("char") || k;
-    } catch (e) {
-    }
-    loadChar(k);
-  }
-  setView();
-  if (DETAILS_CSV) fetch(DETAILS_CSV, { cache: "no-store" }).then((r) => {
-    if (!r.ok) throw 0;
-    return r.text();
-  }).then((t) => {
-    const table = parseCSV(t);
-    if (/^category/i.test(String((table[0] || [])[0] || "").trim())) loadDetails(table);
-  }).catch(() => {
-  });
-}
-const CH1_LABELS = ["Ch. 1 (0 mo. gest)", "Ch. 1 (4 mo. gest)", "Ch. 1 (7 mo. gest)", "Ch. 1 (newborn)"];
-function buildPoints() {
-  const P = [], rows = app.LOGROWS;
-  const lastIdx = {};
-  rows.forEach((r, i) => {
-    lastIdx[r.ch] = i;
-  });
-  const span = (ch) => MERGE.find((s) => ch >= s[0] && ch <= s[1]);
-  const isScreen = (r) => {
-    const m = (r.status || "").match(/(?:^|;)\s*status screen(?:\s*\(chapter (\d+)\))?/i);
-    return !!m && (!m[1] || +m[1] === r.ch);
+const pathRenameRow = (n) => {
+  pathAliases(n);
+  return (PATH_AL[n] || {}).k || null;
+};
+const pathRe = (n) => "(?:" + [n, ...pathAliases(n)].map(reEsc2).join("|") + ")";
+function pathHist(name) {
+  const al = pathAliases(name), H = hist();
+  if (!al.length) return H;
+  if (PATH_H[name] && PATH_H[name].src === H) return PATH_H[name].h;
+  const f = (x) => al.includes(x) ? name : x, ren = (o) => {
+    if (!o) return o;
+    const r = {};
+    for (const k in o) r[f(k)] = o[k];
+    return r;
   };
-  const ageTxt = (cut) => {
-    let a = null;
-    rows.slice(0, cut).forEach((r) => {
-      if (isNum(r.age)) a = r.age;
-    });
-    return fmtAge(a).replace(/^Age /, "").replace(/^Newborn$/, "newborn").replace(/^Unborn · (\d+) months? before birth$/, "unborn");
-  };
-  if (lastIdx[1] != null) {
-    const c1 = app.CHAR.gest ? [0] : [];
-    if (app.CHAR.gest) rows.forEach((r, i) => {
-      if (r.ch === 1 && isScreen(r) && i !== lastIdx[1]) c1.push(i + 1);
-    });
-    c1.push(lastIdx[1] + 1);
-    c1.forEach((cut, k) => P.push({ cut, ch: 1, last: 1, end: k === c1.length - 1, label: k === c1.length - 1 ? CH1_LABELS[3] : CH1_LABELS[k] || `Ch. 1 (${ageTxt(cut)})` }));
+  const h = H.map((D) => ({ ...D, psteps: ren(D.psteps), ptiers: ren(D.ptiers), ptypes: ren(D.ptypes), paths: { ...D.paths, items: D.paths.items.map((x) => [f(x[0]), ...x.slice(1)]) }, dormant: D.dormant.map(f), available: D.available.map(f), completed: (D.completed || []).map(f) }));
+  PATH_H[name] = { src: H, h };
+  return h;
+}
+const pathState = (S, n) => S.paths.items.some((x) => x[0] === n) ? "active" : S.completed.includes(n) ? "completed" : S.dormant.includes(n) ? "dormant" : S.available.includes(n) ? "available" : null;
+function stepFrom(k, name, d, from) {
+  const H = pathHist(name), a = pathState(H[k - 1], name), b = pathState(H[k], name);
+  if (a === "active" && (b === "dormant" || b === "available") && !(d > 0)) return b === "dormant" ? "loss when made dormant" : "loss when unslotted";
+  const r = app.LOGROWS[k - 1];
+  const re = new RegExp("Path of " + pathRe(name) + " steps from:\\s*([^;]+)", "i");
+  for (let j = k; j > (from ?? k - 1) && j >= 1 && app.LOGROWS[j - 1].ch === r.ch; j--) {
+    const m = String(app.LOGROWS[j - 1].notes || "").match(re);
+    if (m) return m[1].trim();
   }
-  const chs = Object.keys(lastIdx).map(Number).filter((c) => c !== 1).sort((a, b) => a - b);
-  chs.forEach((ch) => {
-    const s = span(ch);
-    if (s && ch !== Math.max(...chs.filter((c) => c >= s[0] && c <= s[1]))) return;
-    const from = s ? s[0] : ch, inCh = rows.filter((r) => r.ch >= from && r.ch <= ch);
-    const cut = lastIdx[ch] + 1, ag = ageTxt(cut);
-    P.push({ cut, ch: from, last: ch, end: true, label: `Ch. ${from !== ch ? from + "–" + ch : ch}${ag ? ` (${ag})` : ""}${inCh.some(isScreen) ? " status" : ""}` });
-  });
-  return P.sort((a, b) => a.cut - b.cut);
-}
-const sel = $("point");
-function render(i) {
-  const P = app.POINTS[i];
-  if (!P) return;
-  sel.value = i;
-  const S = computeStatus(app.LOGROWS, P.cut);
-  app.CUR_PT = S.ptypes;
-  $("notice").hidden = true;
-  $("since").hidden = true;
-  $("stats").hidden = false;
-  renderStats(S);
-  renderDrawers(S);
-  fitPaths();
-  layoutSbars();
-  markInfo();
-  $("logLead").textContent = `Everything up to this point, newest first. Later entries are hidden to avoid spoilers.`;
-  const upto = app.LOGROWS.slice(0, P.cut);
-  const chs = [...new Set(upto.map((e) => e.ch))].sort((x, y) => y - x);
-  const summary = LOGMODE === "summary";
-  if (LOGMODE === "age") {
-    const AG = ageGroups(upto);
-    AG.forEach((g, i2) => {
-      g.c0 = upto[g.first].ch;
-      g.c1 = i2 < AG.length - 1 ? upto[AG[i2 + 1].first].ch - 1 : upto[g.last - 1].ch;
-    });
-    $("history").innerHTML = AG.reverse().map((g) => {
-      const es = upto.slice(g.first, g.last), chs2 = [...new Set(es.map((e) => e.ch))], c0 = g.c0, c1 = g.c1, chTxt = c0 !== c1 ? `Ch. ${c0}–${c1}` : `Ch. ${c0}`, nCh = c1 - c0 + 1;
-      return `<details class="agegrp"><summary><span class="ch">${esc(g.label)} <span class="chage">(${chTxt})</span></span><span class="age">${nCh} chapter${nCh > 1 ? "s" : ""} (${chs2.length} with entries) · ${es.length} entr${es.length > 1 ? "ies" : "y"}</span></summary>
-      ${chapterSummaryHTML(g.first, g.last, es)}</details>`;
-    }).join("");
-    return;
+  for (const q of app.LOGROWS) if (q.ch === r.ch) {
+    const m = String(q.notes || "").match(re);
+    if (m) return m[1].trim();
   }
-  $("history").innerHTML = chs.map((x, k) => {
-    const es = upto.filter((e) => e.ch === x);
-    const agl = [...new Set(es.filter((e) => isNum(e.age)).map((e) => fmtAge(e.age)))], ages = agl.length > 1 ? agl[0] + " → " + agl[agl.length - 1] : agl[0] || "";
-    let body;
-    if (summary) {
-      const first = upto.findIndex((e) => e.ch === x), last = first + es.length;
-      body = chapterSummaryHTML(first, last, es);
-    } else body = `<ul class="entries">${es.map(entryHTML).join("")}</ul>`;
-    return `<details><summary><span class="ch">Chapter ${x}${ages ? ` <span class="chage">(${esc(ages)})</span>` : ""}</span><span class="age">${es.length} entr${es.length > 1 ? "ies" : "y"}</span></summary>
-      ${body}</details>`;
-  }).join("");
+  return null;
 }
-function fromHash() {
-  const m = location.hash.match(/^#ch-(\d+)$/);
-  if (!m) return app.POINTS.length - 1;
-  const t = +m[1];
-  let best = 0;
-  app.POINTS.forEach((p, i) => {
-    if (p.end && p.ch <= t) best = i;
+function tierRow(k, name, to) {
+  const ch = app.LOGROWS[k - 1].ch, re = new RegExp("^Path of " + pathRe(name) + " (?:[IVX]+ through )?" + ROMANS[to] + "(?=\\s|\\(|$)");
+  let best = null;
+  app.LOGROWS.forEach((q, i) => {
+    if (q.ch === ch && re.test(q.text || "") && (best == null || Math.abs(i + 1 - k) < Math.abs(best - k))) best = i + 1;
   });
-  return best;
+  return best ?? k;
 }
-function start(rows) {
-  app.LOGROWS = rows;
-  SNAPCACHE.clear();
-  app.POINTS = buildPoints();
-  sel.innerHTML = app.POINTS.map((p, i) => `<option value="${i}">${esc(p.label)}</option>`).reverse().join("");
-  render(fromHash());
-}
-const SEG_MIN = 8, SEG_GAP = 3;
-function layoutSbar(el) {
-  const W = el.clientWidth;
-  if (!W) return;
-  const th = el.dataset.th.split(",").map(Number), n = th.length - 1, tot = th[n];
-  const t = [];
-  for (let k = 0; k < n; k++) t.push((th[k + 1] - th[k]) / tot * W);
-  const posT = th.map((v) => v / tot * W);
-  let w = null, B = n;
-  for (let b = 0; b <= n; b++) {
-    if (t.slice(b).some((x) => x < SEG_MIN)) continue;
-    const P = b === n ? W : posT[b];
-    if (P < b * SEG_MIN) continue;
-    if (b === 0) {
-      w = [];
-      B = 0;
+function pathAchievements(name, cut) {
+  const out = [], isDone = (t) => /^Path of (.+?) (?:[IVX]+ through )?(X|V|III)(?=\s|\(|$)/.exec(t || "");
+  for (let k = 1; k <= cut; k++) {
+    const r = app.LOGROWS[k - 1];
+    if (!/^y/i.test(r.ach || "") || !/\bcomplete\b/i.test(r.text || "") || /placeholder|combined line/i.test(r.text || "")) continue;
+    for (let j = k - 1; j >= 1 && app.LOGROWS[j - 1].ch === r.ch; j--) {
+      const m = isDone(app.LOGROWS[j - 1].text);
+      if (!m) continue;
+      const pn = m[1].trim(), ty = (hist()[j].ptypes || {})[pn] || "", need = /basic/i.test(r.text) ? "B" : /advanced/i.test(r.text) ? "A" : /elite/i.test(r.text) ? "E" : null;
+      const full = ty[0] === "B" && m[2] === "X" || ty[0] === "A" && m[2] === "V" || ty[0] === "E" && m[2] === "III";
+      if (!full) continue;
+      if (need && ty[0] !== need) continue;
+      if (pn === name) out.push({ k, text: r.text, rew: [r.paths && "Unlocked: " + r.paths, r.other].filter(Boolean).join("; ") });
       break;
     }
-    const ex = t.slice(0, b).map((x) => x - t[0]), sx = ex.reduce((a, x) => a + x, 0);
-    const s = sx > 0 ? (P - b * SEG_MIN) / sx : 0, ww = ex.map((x) => SEG_MIN + s * x);
-    if (sx === 0) ww.fill(P / b);
-    if (b < n && ww[b - 1] > t[b]) continue;
-    w = ww;
-    B = b;
+  }
+  return out;
+}
+function unlockSrc(k, name) {
+  if (!app.LOGROWS[k - 1]) return "";
+  const re = new RegExp("Path of " + pathRe(name) + "(?![\\w-])", "i"), c = causeRow(k, re);
+  return app.LOGROWS[c - 1] && re.test(ownTxt(app.LOGROWS[c - 1])) ? ": " + esc(srcTxt(c)) : "";
+}
+function infoAvailable(name, cut) {
+  const H = pathHist(name);
+  let k0 = null;
+  for (let k = 1; k <= cut; k++) if (pathState(H[k], name)) {
+    k0 = k;
     break;
   }
-  if (!w) {
-    w = new Array(n).fill(W / n);
-    B = n;
+  const ev = [];
+  for (let k = k0 + 1; k <= cut; k++) {
+    const a = pathState(H[k - 1], name), b = pathState(H[k], name);
+    if (a !== b) ev.push(`<dt>${b === "active" ? "Slotted" : "Unslotted"}</dt><dd>Ch. ${rowCh(k)}${b === "available" ? ": before reaching tier I, so back to Available" : ""}</dd>`);
   }
-  const edges = [0];
-  if (B > 0) {
-    const P = Math.round(B === n ? W : posT[B]), fl = w.map(Math.floor);
-    let r = P - fl.reduce((a, x) => a + x, 0);
-    for (let k = B - 1; k >= 0 && r > 0; k--, r--) fl[k]++;
-    for (let k = 0; k < B; k++) edges.push(edges[k] + fl[k]);
+  return `<div class="ifhead"><b>Path of ${esc(name)}</b> ${tagHTML(name)}</div>
+    <dl class="ifdl"><dt>Unlocked</dt><dd>Ch. ${rowCh(k0)}${unlockSrc(k0, name)}</dd>${ev.join("")}</dl>`;
+}
+function infoPath(name, cut) {
+  const H = pathHist(name), D = H[cut], get = (S) => {
+    const v = (S.psteps || {})[name];
+    return v == null ? null : v;
+  };
+  if (pathState(D, name) === "available") return infoAvailable(name, cut);
+  const tiers = pathTierRows(name, cut, H), firstK = pathFirstRow(name, cut, H), rows = pathStepChanges(name, cut, H), stepInfo = pathStepSources(name, H, firstK);
+  const t = (D.ptiers || {})[name] || 0, cur = [name, ROMANS[t] || null, get(D)], st = pathState(D, name);
+  const evs = pathEvents(name, cut, H);
+  const isClosed = (k) => (H[k].closed || []).includes(name);
+  const evSrc = (e) => {
+    if (e.b !== "completed" || isClosed(e.k)) return "";
+    const kt = tierRow(e.k, name, (H[e.k].ptiers || {})[name]);
+    return `: reached tier ${ROMANS[(H[e.k].ptiers || {})[name]]}` + (kt !== e.k ? ` (final steps from ${srcTxt(e.k)})` : "");
+  };
+  let wasOn = false;
+  const evTxt = (e) => {
+    const t2 = e.b === "completed" ? isClosed(e.k) ? "Closed: class gained before it was completed" : "Completed" : e.b === "active" ? wasOn ? "Made active again" : "Made active" : "Made dormant";
+    if (e.b === "active") wasOn = true;
+    return t2;
+  };
+  return `<div class="ifhead"><b>Path of ${esc(name)}</b> ${tagHTML(name)}<span class="num">${cur[1] ? `<span class="iftier">${cur[1]}</span>` : ""}${(cur[2] ?? 0).toLocaleString()}</span></div>
+    ${/Completionist/.test(name) ? `<p>Earns steps whenever another path is completed: <b>10</b> per basic, <b>20</b> per advanced, <b>40</b> per elite, plus the Talented/Gifted bonus at that moment, rounded down. Choose-a-path rewards spent on it also get the bonus. Rift &amp; dungeon paths give none. The brackets after the steps show how much of that number the bonus added.</p>` : ""}
+    <dl class="ifdl"><dt>Now</dt><dd>${st === "active" ? "Active" : st === "completed" ? isClosed(cut) ? "Closed (class gained before it was completed)" : "Completed" : st === "dormant" ? "Dormant (not slotted)" : "Available, not started"}${t ? ` at tier ${ROMANS[t]}` : ""}</dd>
+      <dt>Unlocked</dt><dd>Ch. ${rowCh(firstK)}${unlockSrc(firstK, name)}${pathAliases(name).length ? ` (as Path of ${esc(pathAliases(name)[pathAliases(name).length - 1])})` : ""}</dd>
+      ${((k) => k && k <= cut ? `<dt>Renamed</dt><dd>Ch. ${rowCh(k)}: from Path of ${esc(pathAliases(name)[0])} (${esc(srcTxt(k))})</dd>` : "")(pathRenameRow(name))}
+      ${evs.map((e) => `<dt>${evTxt(e)}</dt><dd>Ch. ${rowCh(e.k)}${esc(evSrc(e))}${e.b === "dormant" && keptRow(e.k, name) ? ` (steps kept at ${((H[e.k].psteps || {})[name] ?? 0).toLocaleString()})` : ""}</dd>`).join("")}
+</dl>
+    ${tiers.length ? `<table class="iftab"><thead><tr><th>Ch.</th><th>Tier</th><th>Rewards</th></tr></thead><tbody>${tiers.map((t2) => `<tr><td>${rowCh(t2.k)}</td><td class="nw">${t2.from + 1 < t2.to ? ROMANS[t2.from + 1] + "–" : ""}${ROMANS[t2.to]}</td><td>${esc(t2.rew) || '<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Steps from</th><th>Steps</th><th>Total</th><th>Tier</th></tr></thead><tbody>${(() => {
+    var _a, _b;
+    let tPrev = (((_b = H[((_a = rows[0]) == null ? void 0 : _a.from) ?? 0]) == null ? void 0 : _b.ptiers) || {})[name] || 0;
+    return rows.map((x, i) => {
+      const end = i + 1 < rows.length ? rows[i + 1].k - 1 : cut, ta = tPrev, tb = Math.max(ta, (H[end].ptiers || {})[name] || 0), its = stepInfo(x);
+      tPrev = tb;
+      let run = x.total - its.reduce((a, it) => a + (it.n || 0), 0);
+      return its.map((it, j) => {
+        const last = j === its.length - 1;
+        run += it.n || 0;
+        return `<tr${j ? ' class="ifsub"' : ""}><td>${j ? "" : rowCh(x.k)}</td><td>${it.src}</td><td class="num stp"><span class="nw">${it.n == null ? "" : sgn(it.n)}</span>${it.bonus ? ` <span class="muted bon">(${esc(it.bn)} added ${it.bonus.toLocaleString()})</span>` : it.nob ? ` <span class="warn bon">(no ${esc(it.bn)} bonus in the sheet's total)</span>` : ""}</td><td class="num">${it.n == null ? "" : (last ? x.total : run).toLocaleString()}</td><td class="nw">${last && tb > ta ? "→ " + (tb - ta > 1 ? ROMANS[ta + 1] + "–" : "") + ROMANS[tb] : ""}</td></tr>`;
+      }).join("");
+    }).join("");
+  })()}</tbody></table>`)}`;
+}
+function pathTierRows(name, cut, H) {
+  const tiers = [];
+  for (let k = 1; k <= cut; k++) {
+    const a = (H[k - 1].ptiers || {})[name] || 0, b = (H[k].ptiers || {})[name] || 0;
+    if (b > a) {
+      const kt = tierRow(k, name, b), r = app.LOGROWS[kt - 1];
+      const oth = String(r.other || "").split(/,\s*(?![^()]*\))/).filter((x) => {
+        const m = x.match(/^Path of (the Completionist|Exceptionalism) \+\d+/i);
+        return !(m && m[1].toLowerCase() !== name.toLowerCase());
+      }).join(", ").replace(/Path of ([^,;+]+?) \+(\d+)/g, (m0, p, n) => {
+        const sp = rewardSplit(kt, p.trim(), +n).short;
+        return sp ? `${m0} (${sp})` : m0;
+      });
+      tiers.push({ k: kt, from: a, to: b, rew: rewardText(r, oth, cut) });
+    }
   }
-  for (let k = B + 1; k <= n; k++) edges.push(k === n ? W : Math.round(posT[k]));
-  [...el.children].forEach((seg, k) => {
-    seg.style.left = edges[k] + "px";
-    seg.style.width = edges[k + 1] - edges[k] - (k < n - 1 ? SEG_GAP : 0) + "px";
-  });
+  return tiers;
 }
-const sbarRO = typeof ResizeObserver !== "undefined" ? new ResizeObserver((es) => es.forEach((e) => layoutSbar(e.target))) : null;
-function layoutSbars() {
-  document.querySelectorAll(".sbar[data-th]").forEach((el) => {
-    layoutSbar(el);
-    if (sbarRO) sbarRO.observe(el);
-  });
+function pathFirstRow(name, cut, H) {
+  for (let k = 1; k <= cut; k++) if ([...H[k].paths.items.map((x) => x[0]), ...H[k].dormant, ...H[k].available, ...H[k].completed || []].includes(name)) return k;
+  return null;
 }
-function init$3() {
-  window.addEventListener("resize", layoutSbars);
-  document.querySelectorAll("#drawerShow input[data-d]").forEach((cb) => {
-    const d = cb.dataset.d, dr = document.querySelector(`details.drawer[data-d=${d}]`);
-    if (!dr) return;
-    const key = "showD_" + d;
-    let on = true;
-    try {
-      const v = localStorage.getItem(key);
-      on = v !== "0";
-    } catch (e) {
+function pathStepChanges(name, cut, H) {
+  const get = (S) => {
+    const v = (S.psteps || {})[name];
+    return v == null ? null : v;
+  };
+  const rows = [];
+  let prev = null, prevK = 0;
+  for (let k = 1; k <= cut; k++) {
+    const v = get(H[k]);
+    if (v == null) continue;
+    if (prev == null) {
+      if (v > 0) rows.push({ k, d: v, total: v, from: prevK });
+      prev = v;
+      prevK = k;
+      continue;
     }
-    cb.checked = on;
-    const apply = () => {
-      dr.hidden = !cb.checked;
-      try {
-        localStorage.setItem(key, cb.checked ? "1" : "0");
-      } catch (e) {
+    if (v !== prev) {
+      rows.push({ k, d: v - prev, total: v, from: prevK });
+      prevK = k;
+    }
+    prev = v;
+  }
+  const onceRe = new RegExp("Path of " + pathRe(name) + " steps gained all at once", "i"), once = (k) => app.LOGROWS.some((q) => q.ch === app.LOGROWS[k - 1].ch && onceRe.test(String(q.notes || "")));
+  for (let i = rows.length - 1; i > 0; i--) {
+    const x = rows[i - 1], y = rows[i];
+    if (rowCh(x.k) !== rowCh(y.k) || !(x.d > 0 && y.d > 0) || !once(y.k)) continue;
+    const sx = stepFrom(x.k, name, x.d, x.from), sy = stepFrom(y.k, name, y.d, y.from);
+    if (sx && sx === sy) rows.splice(i - 1, 2, { k: y.k, d: x.d + y.d, total: y.total, from: x.from });
+  }
+  return rows;
+}
+function pathStepSources(name, H, firstK) {
+  const calcRow = (k) => {
+    const r = app.LOGROWS[k - 1], B = H[k - 1], out = [];
+    const done = String(r.text || "").match(/^Path of (.+?) (?:[IVX]+ through )?(X|V|III)(?=\s|\(|$)/), pn = done && done[1].trim(), pt = pn && ((B.ptypes || {})[pn] || (H[k].ptypes || {})[pn]);
+    const isDone = done && pn !== name && /Completionist|Exceptionalism/.test(name);
+    const rew = String(r.other || "").match(new RegExp("Path of " + pathRe(name) + " \\+(\\d+)", "i"));
+    if (rew) {
+      let rs = rewardSteps(k, name, +rew[1]);
+      const dRow = ((H[k].psteps || {})[name] ?? 0) - ((H[k - 1].psteps || {})[name] ?? 0);
+      const fullMax = { B: 1e4, A: 1e3, E: 500 }[String((H[k].ptypes || {})[name] || "B")[0]], capped = ((H[k].psteps || {})[name] ?? 0) >= fullMax;
+      if (rs.n > dRow && +rew[1] <= dRow && !capped) rs = { n: +rew[1], bonus: 0, bn: rs.bn, nob: true };
+      out.push({ n: rs.n, bonus: rs.bonus, bn: rs.bn, nob: rs.nob, label: isDone ? `Path of ${pn} ${done[2]} completed` : srcTxt(k), done: isDone });
+      return out;
+    }
+    const base = done && pn !== name ? done[2] === "X" ? 10 : done[2] === "V" && /^A/.test(pt || "") ? 20 : done[2] === "III" && /^E/.test(pt || "") ? 40 : null : null;
+    if (base && /Completionist/.test(name)) {
+      const b = bonusAt(k), n = Math.floor(base * (100 + b.pct) / 100 + 1e-9);
+      out.push({ n, bonus: n - base, bn: b.n, label: `Path of ${pn} ${done[2]} completed`, done: true });
+    }
+    if (base && /Exceptionalism/.test(name)) out.push({ n: base / 2 + (base === 40 ? -5 : 0), bonus: 0, label: `Path of ${pn} ${done[2]} completed`, done: true });
+    return out;
+  };
+  const stepInfo = (x) => {
+    const parts = [];
+    for (let k = Math.max(x.from + 1, firstK || 1); k <= x.k; k++) calcRow(k).forEach((c) => parts.push(c));
+    const sum = parts.reduce((a, c) => a + c.n, 0), left = x.d - sum, items = [], dn = parts.filter((c) => c.done), other = parts.filter((c) => !c.done);
+    if (dn.length) {
+      const b = dn.filter((c) => c.bonus).pop() || {};
+      items.push({ src: esc(dn.length === 1 ? dn[0].label : `${dn.length} paths completed (${dn.map((c) => c.label.replace(/^Path of (the )?/i, "").replace(/ completed$/, "")).join(", ")})`), n: dn.reduce((a, c) => a + c.n, 0), bonus: dn.reduce((a, c) => a + c.bonus, 0), bn: b.bn });
+    }
+    other.forEach((c) => items.push({ src: esc(c.label), n: c.n, bonus: c.bonus, bn: c.bn, nob: c.nob }));
+    if (left < 0 && dn.length && /Completionist|Exceptionalism/.test(name)) {
+      const it = items[0], c = dn[dn.length - 1];
+      const cut2 = Math.min(-left, c.bonus);
+      if (cut2 === -left) {
+        it.n += left;
+        it.bonus = Math.max(0, (it.bonus || 0) + left);
+        return items;
       }
-    };
-    cb.addEventListener("change", apply);
-    apply();
-  });
-  (function() {
-    const cb = $("showBmc");
-    if (!cb) return;
+    }
+    const full = { B: 1e4, A: 1e3, E: 500 }[String((H[x.k].ptypes || {})[name] || "B")[0]];
+    if (left < 0 && x.total === full && parts.length) return items;
+    if (left) {
+      const o = parts.length && left < 0 && /Completionist|Exceptionalism/.test(name) ? null : stepFrom(x.k, name, left, x.from);
+      const its = o && left > 0 ? o.split(/\s+\/\s+/).map((t) => {
+        const m = t.match(/^(.*?)\s*\(\+([\d,]+)\)$/);
+        return m ? { t: m[1], n: +m[2].replace(/,/g, "") } : { t, n: null };
+      }) : null;
+      if (its && its.length > 1) {
+        const fixed = its.reduce((a, i) => a + (i.n || 0), 0), rest = its.filter((i) => i.n == null);
+        its.forEach((i) => {
+          if (i.n == null) i.n = rest.length === 1 ? left - fixed : null;
+        });
+        its.forEach((i) => items.push({ src: esc(i.t), n: i.n }));
+        if (rest.length !== 1 && fixed !== left) items.push({ src: `<span class="warn">the listed amounts don't add up to ${sgn(left)}</span>`, n: null });
+      } else {
+        const before = o && /\s*\(before [^)]*\)$/i.test(o), txt = o && o.replace(/\s*\(before [^)]*\)$/i, "");
+        items[before ? "unshift" : "push"]({ src: o ? /^loss when /.test(txt) ? `<span class="muted">${esc(txt)}</span>` : esc(txt) : left < 0 ? `<span class="warn">the sheet's total drops by ${-left} here</span>` : `<span class="muted">unspecified progression</span>`, n: left });
+      }
+    }
+    return items;
+  };
+  return stepInfo;
+}
+function pathEvents(name, cut, H) {
+  const evs = [];
+  for (let k = 1; k <= cut; k++) {
+    const a = pathState(H[k - 1], name), b = pathState(H[k], name);
+    if (b && a !== b && b !== "available") evs.push({ k, a, b });
+  }
+  {
     let on = false;
-    try {
-      on = localStorage.getItem("showBmc") === "1";
-    } catch (e) {
-    }
-    const apply = () => {
-      $("body").classList.toggle("nobmc", !cb.checked);
-      try {
-        localStorage.setItem("showBmc", cb.checked ? "1" : "0");
-      } catch (e) {
-      }
-    };
-    cb.checked = on;
-    apply();
-    cb.addEventListener("change", apply);
-  })();
-  (function() {
-    const cb = $("showCast");
-    if (!cb) return;
-    let on = false;
-    try {
-      on = localStorage.getItem("showCast") === "1";
-    } catch (e) {
-    }
-    const apply = () => {
-      $("affinity").classList.toggle("castable", cb.checked);
-      try {
-        localStorage.setItem("showCast", cb.checked ? "1" : "0");
-      } catch (e) {
-      }
-      alignCols();
-    };
-    cb.checked = on;
-    apply();
-    cb.addEventListener("change", apply);
-  })();
-  (function() {
-    const cb = $("showBwa");
-    if (!cb) return;
-    let on = false;
-    try {
-      const v = localStorage.getItem("showBwa");
-      on = v != null ? v === "1" : localStorage.getItem("showCast") === "1";
-    } catch (e) {
-    }
-    const apply = () => {
-      $("affinity").classList.toggle("bwa", cb.checked);
-      try {
-        localStorage.setItem("showBwa", cb.checked ? "1" : "0");
-      } catch (e) {
-      }
-      alignCols();
-    };
-    cb.checked = on;
-    apply();
-    cb.addEventListener("change", apply);
-  })();
-  (function() {
-    const cb = $("showXp");
-    if (!cb) return;
-    let on = false;
-    try {
-      on = localStorage.getItem("showXp") === "1";
-    } catch (e) {
-    }
-    const apply = () => {
-      $("advanced").classList.toggle("noxp", !cb.checked);
-      try {
-        localStorage.setItem("showXp", cb.checked ? "1" : "0");
-      } catch (e) {
-      }
-    };
-    cb.checked = on;
-    apply();
-    cb.addEventListener("change", apply);
-  })();
-  (function() {
-    const MODES = ["full", "tier", "classic"];
-    let mode = "classic";
-    try {
-      const v = localStorage.getItem("barMode");
-      if (MODES.includes(v)) mode = v;
-      else if (localStorage.getItem("classicBars") === "1") mode = "classic";
-    } catch (e) {
-    }
-    const sel2 = $("barMode"), boxes = [...document.querySelectorAll('input[name="barMode"]')];
-    const apply = (m) => {
-      mode = m;
-      const el = $("paths");
-      MODES.forEach((x) => el.classList.toggle("bars-" + x, x === m));
-      if (sel2) sel2.value = m;
-      boxes.forEach((b) => b.checked = b.value === m);
-      try {
-        localStorage.setItem("barMode", m);
-      } catch (e) {
-      }
-      layoutSbars();
-    };
-    if (sel2) sel2.addEventListener("change", () => apply(sel2.value));
-    boxes.forEach((b) => b.addEventListener("change", () => apply(b.checked ? b.value : mode)));
-    apply(mode);
-  })();
-  document.querySelectorAll("#logMode button").forEach((b) => {
-    b.setAttribute("aria-pressed", b.dataset.m === LOGMODE ? "true" : "false");
-    b.addEventListener("click", () => setLogMode(b.dataset.m));
-  });
-  sel.addEventListener("change", () => {
-    const i = +sel.value, p = app.POINTS[i];
-    if (p.end) {
-      try {
-        history.replaceState(null, "", "#ch-" + (p.last ?? p.ch));
-      } catch (e) {
-      }
-    }
-    render(i);
-  });
-  window.addEventListener("hashchange", () => {
-    if (typeof setView === "function") setView();
-    if (!/^#compare$/.test(location.hash)) render(fromHash());
-  });
+    const keep = [];
+    evs.forEach((e) => {
+      if (e.b === "active") on = true;
+      if (e.b === "dormant" && !on) return;
+      keep.push(e);
+    });
+    evs.splice(0, evs.length, ...keep);
+  }
+  return evs;
+}
+const ptOf = (n) => app.CUR_PT[n] || "B";
+const pathType = (n) => {
+  const p = ptOf(n);
+  return p.endsWith("-M") ? "M" : p;
+};
+const colorOf = (n) => "t" + ({ B: 1, A: 3, E: 4 }[baseType(ptOf(n))] || 1);
+const tagHTML = (n) => `<span class="ptype ${colorOf(n)}">(${esc(ptOf(n))})</span>`;
+function renderActivePaths(D) {
+  $("pathCount").textContent = `${D.paths.items.length}/${D.paths.slots ?? "?"}`;
+  const PORDER = { E: 0, A: 1, B: 2, M: 4 };
+  const RN = (r) => ROMANS.indexOf(r || "");
+  $("paths").innerHTML = D.paths.items.length ? [...D.paths.items].sort((x, y) => PORDER[pathType(x[0])] - PORDER[pathType(y[0])] || RN(y[1]) - RN(x[1]) || (y[2] || 0) - (x[2] || 0)).map(([n, t, c, m, p]) => {
+    const tc = colorOf(n);
+    const name = `<span>Path of ${esc(n)}${t ? `<span class="tier ${tc}">${esc(t)}</span>` : ""}${tagHTML(n)}</span>`;
+    if (c == null || !m) return `<div class="path"><div class="top">${name}</div></div>`;
+    const pt = ptOf(n), bt = baseType(pt), nT = MAX_TIER[bt] || 10, mut = pathType(n) === "M";
+    const ths = [0];
+    for (let k = 0; k < nT; k++) ths.push(pathMax(pt, k));
+    const segs = ths.slice(1).map((hi2, k) => {
+      const lo2 = ths[k];
+      const f = Math.max(0, Math.min(1, (c - lo2) / (hi2 - lo2)));
+      return `<i><b class="${mut ? "mut" : ""}" style="width:${(f * 100).toFixed(1)}%"></b></i>`;
+    }).join("");
+    const pctAll = Math.min(100, c / m * 100);
+    const ki = ths.indexOf(m), lo = ki > 0 ? ths[ki - 1] : 0, pctTier = m > lo ? Math.max(0, Math.min(100, (c - lo) / (m - lo) * 100)) : 100;
+    return `<div class="path"><div class="top">${name}<span class="num nabs">${fmtN(c, m, p)}</span><span class="num nfull">${fmtN(c, ths[nT], p)}</span><span class="num npct">${Math.floor(pctTier)}%</span></div>
+      <div class="sbar" data-th="${ths.join(",")}" style="--c:var(--${tc})">${segs}</div>
+      <div class="bar classic"><i class="${mut ? "mut" : tc}" style="--c:var(--${tc});width:${pctAll}%"></i></div>
+      <div class="bar tierbar"><i class="${mut ? "mut" : tc}" style="--c:var(--${tc});width:${pctTier.toFixed(1)}%"></i></div></div>`;
+  }).join("") : '<div class="row empty">None yet</div>';
 }
 let INFOMODE = "dropdown", INFOFULL = true;
 const prog = (html) => INFOFULL ? html : "";
@@ -2295,42 +2714,6 @@ const isScreenRow = (k) => {
   return /(^|;)\s*status screen/i.test(((_a = app.LOGROWS[k - 1]) == null ? void 0 : _a.status) || "");
 };
 const sgn = (n) => (n > 0 ? "+" : "") + n.toLocaleString();
-const bonusAt = (k) => {
-  const B = hist()[k - 1], g = B && B.advanced.items.find((a) => /^(gifted|talented)$/i.test(a[0]));
-  return g ? { n: g[0], v: g[1], pct: aaPct(g[0], g[1]) || 0 } : { n: null, v: null, pct: 0 };
-};
-const fmt2 = (x) => +(+x).toFixed(2);
-const splitTxt = (base, b) => {
-  const add = base * b.pct / 100, tot = base + add, fl = Math.floor(tot + 1e-9);
-  return b.pct ? `${base} base + ${fmt2(add)} (${esc(b.n)} ${b.v}, +${b.pct}%) = ${fmt2(tot)}${Math.abs(fl - tot) > 1e-9 ? " → " + fl : ""}` : `${base} base (no Talented/Gifted bonus yet)`;
-};
-const inferBase = (N, pct) => {
-  if (!pct) return null;
-  for (const b of REWARD_BASES) if (b < N && Math.floor(b * (100 + pct) / 100 + 1e-9) === N) return b;
-  return null;
-};
-function rewardSplit(k, path, N) {
-  const b = bonusAt(k);
-  if (/Exceptionalism/i.test(path)) return { full: `reward +${N}`, short: "" };
-  const base = inferBase(N, b.pct);
-  if (base != null) {
-    const add = fmt2(base * b.pct / 100);
-    return { full: `reward +${N} = ${splitTxt(base, b)}`, short: `${base} base + ${add} ${b.n}` };
-  }
-  if (b.pct) {
-    const tot = Math.floor(N * (100 + b.pct) / 100 + 1e-9);
-    return { full: `reward +${tot} = ${splitTxt(N, b)}`, short: `${N} base + ${tot - N} ${b.n} = ${tot}`, tot };
-  }
-  return { full: `reward +${N} (no Talented/Gifted bonus yet)`, short: "" };
-}
-function rewardSteps(k, path, N) {
-  const b = bonusAt(k);
-  if (/Exceptionalism/i.test(path) || !b.pct) return { n: N, bonus: 0, bn: b.n };
-  const base = inferBase(N, b.pct);
-  if (base != null) return { n: N, bonus: N - base, bn: b.n };
-  const tot = Math.floor(N * (100 + b.pct) / 100 + 1e-9);
-  return { n: tot, bonus: tot - N, bn: b.n };
-}
 let DETAILS = /* @__PURE__ */ new Map();
 function loadDetails(table) {
   const head = (table[0] || []).map((h) => String(h).trim().toLowerCase()), m = /* @__PURE__ */ new Map();
@@ -2362,38 +2745,6 @@ const descPH = (cat, name, grade) => {
 };
 const ownTxt = (r) => [r.text, r.attr, r.other, r.notes, r.aa, r.paths].join(" | ");
 const reEsc2 = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-let PATH_AL = null, PATH_ALROWS = null, PATH_H = {};
-function pathAliases(n) {
-  if (PATH_ALROWS !== app.LOGROWS) {
-    PATH_AL = {};
-    PATH_H = {};
-    PATH_ALROWS = app.LOGROWS;
-    app.LOGROWS.forEach((r, i) => splitList(r.status).forEach((x) => {
-      const m = x.match(RENAME_RE), a = m && pathName(m[1].trim()), b = m && pathName(m[2].trim());
-      if (a && b) PATH_AL[b.name] = { k: i + 1, old: [a.name, ...(PATH_AL[a.name] || {}).old || []] };
-    }));
-  }
-  return (PATH_AL[n] || {}).old || [];
-}
-const pathRenameRow = (n) => {
-  pathAliases(n);
-  return (PATH_AL[n] || {}).k || null;
-};
-const pathRe = (n) => "(?:" + [n, ...pathAliases(n)].map(reEsc2).join("|") + ")";
-function pathHist(name) {
-  const al = pathAliases(name), H = hist();
-  if (!al.length) return H;
-  if (PATH_H[name] && PATH_H[name].src === H) return PATH_H[name].h;
-  const f = (x) => al.includes(x) ? name : x, ren = (o) => {
-    if (!o) return o;
-    const r = {};
-    for (const k in o) r[f(k)] = o[k];
-    return r;
-  };
-  const h = H.map((D) => ({ ...D, psteps: ren(D.psteps), ptiers: ren(D.ptiers), ptypes: ren(D.ptypes), paths: { ...D.paths, items: D.paths.items.map((x) => [f(x[0]), ...x.slice(1)]) }, dormant: D.dormant.map(f), available: D.available.map(f), completed: (D.completed || []).map(f) }));
-  PATH_H[name] = { src: H, h };
-  return h;
-}
 function causeRow(k, re) {
   const r = app.LOGROWS[k - 1];
   if (!r || re.test(ownTxt(r))) return k;
@@ -2625,30 +2976,6 @@ function infoBoon(name, cut) {
     ${bb.length ? `<p><b>Bonus stats so far: ${all}</b>. ${Object.entries(tot).map(([s, n]) => `${esc(s)} ${sgn(n)}`).join(", ")}</p>
     ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Boon</th><th>Path tier</th><th>Bonus</th></tr></thead><tbody>${bb.map((b) => `<tr><td>${b.ch}</td><td>${esc(b.boon.replace("Child ", ""))}</td><td>${esc(b.src)}</td><td>${b.items.map(([s, n, t]) => `${sgn(n)} ${esc(s)}${t ? ` (${esc(t)})` : ""}`).join(", ")}</td></tr>`).join("")}</tbody></table>`)}` : inLine ? '<p class="muted">No bonus stats yet.</p>' : ""}`;
 }
-const pathState = (S, n) => S.paths.items.some((x) => x[0] === n) ? "active" : S.completed.includes(n) ? "completed" : S.dormant.includes(n) ? "dormant" : S.available.includes(n) ? "available" : null;
-function stepFrom(k, name, d, from) {
-  const H = pathHist(name), a = pathState(H[k - 1], name), b = pathState(H[k], name);
-  if (a === "active" && (b === "dormant" || b === "available") && !(d > 0)) return b === "dormant" ? "loss when made dormant" : "loss when unslotted";
-  const r = app.LOGROWS[k - 1];
-  const re = new RegExp("Path of " + pathRe(name) + " steps from:\\s*([^;]+)", "i");
-  for (let j = k; j > (from ?? k - 1) && j >= 1 && app.LOGROWS[j - 1].ch === r.ch; j--) {
-    const m = String(app.LOGROWS[j - 1].notes || "").match(re);
-    if (m) return m[1].trim();
-  }
-  for (const q of app.LOGROWS) if (q.ch === r.ch) {
-    const m = String(q.notes || "").match(re);
-    if (m) return m[1].trim();
-  }
-  return null;
-}
-function tierRow(k, name, to) {
-  const ch = app.LOGROWS[k - 1].ch, re = new RegExp("^Path of " + pathRe(name) + " (?:[IVX]+ through )?" + ROMANS[to] + "(?=\\s|\\(|$)");
-  let best = null;
-  app.LOGROWS.forEach((q, i) => {
-    if (q.ch === ch && re.test(q.text || "") && (best == null || Math.abs(i + 1 - k) < Math.abs(best - k))) best = i + 1;
-  });
-  return best ?? k;
-}
 const REWARD_COLS = [
   ["paths", (v) => "Unlocked: " + v],
   ["aa", (v) => "Advanced Attribute unlocked: " + v.replace(/\(evolved version of /i, "(evolved from ")],
@@ -2719,205 +3046,6 @@ function heldFates(cut) {
     });
   }
   return out;
-}
-function pathAchievements(name, cut) {
-  const out = [], isDone = (t) => /^Path of (.+?) (?:[IVX]+ through )?(X|V|III)(?=\s|\(|$)/.exec(t || "");
-  for (let k = 1; k <= cut; k++) {
-    const r = app.LOGROWS[k - 1];
-    if (!/^y/i.test(r.ach || "") || !/\bcomplete\b/i.test(r.text || "") || /placeholder|combined line/i.test(r.text || "")) continue;
-    for (let j = k - 1; j >= 1 && app.LOGROWS[j - 1].ch === r.ch; j--) {
-      const m = isDone(app.LOGROWS[j - 1].text);
-      if (!m) continue;
-      const pn = m[1].trim(), ty = (hist()[j].ptypes || {})[pn] || "", need = /basic/i.test(r.text) ? "B" : /advanced/i.test(r.text) ? "A" : /elite/i.test(r.text) ? "E" : null;
-      const full = ty[0] === "B" && m[2] === "X" || ty[0] === "A" && m[2] === "V" || ty[0] === "E" && m[2] === "III";
-      if (!full) continue;
-      if (need && ty[0] !== need) continue;
-      if (pn === name) out.push({ k, text: r.text, rew: [r.paths && "Unlocked: " + r.paths, r.other].filter(Boolean).join("; ") });
-      break;
-    }
-  }
-  return out;
-}
-function unlockSrc(k, name) {
-  if (!app.LOGROWS[k - 1]) return "";
-  const re = new RegExp("Path of " + pathRe(name) + "(?![\\w-])", "i"), c = causeRow(k, re);
-  return app.LOGROWS[c - 1] && re.test(ownTxt(app.LOGROWS[c - 1])) ? ": " + esc(srcTxt(c)) : "";
-}
-function infoAvailable(name, cut) {
-  const H = pathHist(name);
-  let k0 = null;
-  for (let k = 1; k <= cut; k++) if (pathState(H[k], name)) {
-    k0 = k;
-    break;
-  }
-  const ev = [];
-  for (let k = k0 + 1; k <= cut; k++) {
-    const a = pathState(H[k - 1], name), b = pathState(H[k], name);
-    if (a !== b) ev.push(`<dt>${b === "active" ? "Slotted" : "Unslotted"}</dt><dd>Ch. ${rowCh(k)}${b === "available" ? ": before reaching tier I, so back to Available" : ""}</dd>`);
-  }
-  return `<div class="ifhead"><b>Path of ${esc(name)}</b> ${tagHTML(name)}</div>
-    <dl class="ifdl"><dt>Unlocked</dt><dd>Ch. ${rowCh(k0)}${unlockSrc(k0, name)}</dd>${ev.join("")}</dl>`;
-}
-function infoPath(name, cut) {
-  const H = pathHist(name), D = H[cut], get = (S) => {
-    const v = (S.psteps || {})[name];
-    return v == null ? null : v;
-  };
-  if (pathState(D, name) === "available") return infoAvailable(name, cut);
-  const tiers = [];
-  for (let k = 1; k <= cut; k++) {
-    const a = (H[k - 1].ptiers || {})[name] || 0, b = (H[k].ptiers || {})[name] || 0;
-    if (b > a) {
-      const kt = tierRow(k, name, b), r = app.LOGROWS[kt - 1];
-      const oth = String(r.other || "").split(/,\s*(?![^()]*\))/).filter((x) => {
-        const m = x.match(/^Path of (the Completionist|Exceptionalism) \+\d+/i);
-        return !(m && m[1].toLowerCase() !== name.toLowerCase());
-      }).join(", ").replace(/Path of ([^,;+]+?) \+(\d+)/g, (m0, p, n) => {
-        const sp = rewardSplit(kt, p.trim(), +n).short;
-        return sp ? `${m0} (${sp})` : m0;
-      });
-      tiers.push({ k: kt, from: a, to: b, rew: rewardText(r, oth, cut) });
-    }
-  }
-  const firstK = (() => {
-    for (let k = 1; k <= cut; k++) if ([...H[k].paths.items.map((x) => x[0]), ...H[k].dormant, ...H[k].available, ...H[k].completed || []].includes(name)) return k;
-    return null;
-  })();
-  const rows = [];
-  let prev = null, prevK = 0;
-  for (let k = 1; k <= cut; k++) {
-    const v = get(H[k]);
-    if (v == null) continue;
-    if (prev == null) {
-      if (v > 0) rows.push({ k, d: v, total: v, from: prevK });
-      prev = v;
-      prevK = k;
-      continue;
-    }
-    if (v !== prev) {
-      rows.push({ k, d: v - prev, total: v, from: prevK });
-      prevK = k;
-    }
-    prev = v;
-  }
-  const onceRe = new RegExp("Path of " + pathRe(name) + " steps gained all at once", "i"), once = (k) => app.LOGROWS.some((q) => q.ch === app.LOGROWS[k - 1].ch && onceRe.test(String(q.notes || "")));
-  for (let i = rows.length - 1; i > 0; i--) {
-    const x = rows[i - 1], y = rows[i];
-    if (rowCh(x.k) !== rowCh(y.k) || !(x.d > 0 && y.d > 0) || !once(y.k)) continue;
-    const sx = stepFrom(x.k, name, x.d, x.from), sy = stepFrom(y.k, name, y.d, y.from);
-    if (sx && sx === sy) rows.splice(i - 1, 2, { k: y.k, d: x.d + y.d, total: y.total, from: x.from });
-  }
-  const calcRow = (k) => {
-    const r = app.LOGROWS[k - 1], B = H[k - 1], out = [];
-    const done = String(r.text || "").match(/^Path of (.+?) (?:[IVX]+ through )?(X|V|III)(?=\s|\(|$)/), pn = done && done[1].trim(), pt = pn && ((B.ptypes || {})[pn] || (H[k].ptypes || {})[pn]);
-    const isDone = done && pn !== name && /Completionist|Exceptionalism/.test(name);
-    const rew = String(r.other || "").match(new RegExp("Path of " + pathRe(name) + " \\+(\\d+)", "i"));
-    if (rew) {
-      let rs = rewardSteps(k, name, +rew[1]);
-      const dRow = ((H[k].psteps || {})[name] ?? 0) - ((H[k - 1].psteps || {})[name] ?? 0);
-      const fullMax = { B: 1e4, A: 1e3, E: 500 }[String((H[k].ptypes || {})[name] || "B")[0]], capped = ((H[k].psteps || {})[name] ?? 0) >= fullMax;
-      if (rs.n > dRow && +rew[1] <= dRow && !capped) rs = { n: +rew[1], bonus: 0, bn: rs.bn, nob: true };
-      out.push({ n: rs.n, bonus: rs.bonus, bn: rs.bn, nob: rs.nob, label: isDone ? `Path of ${pn} ${done[2]} completed` : srcTxt(k), done: isDone });
-      return out;
-    }
-    const base = done && pn !== name ? done[2] === "X" ? 10 : done[2] === "V" && /^A/.test(pt || "") ? 20 : done[2] === "III" && /^E/.test(pt || "") ? 40 : null : null;
-    if (base && /Completionist/.test(name)) {
-      const b = bonusAt(k), n = Math.floor(base * (100 + b.pct) / 100 + 1e-9);
-      out.push({ n, bonus: n - base, bn: b.n, label: `Path of ${pn} ${done[2]} completed`, done: true });
-    }
-    if (base && /Exceptionalism/.test(name)) out.push({ n: base / 2 + (base === 40 ? -5 : 0), bonus: 0, label: `Path of ${pn} ${done[2]} completed`, done: true });
-    return out;
-  };
-  const stepInfo = (x) => {
-    const parts = [];
-    for (let k = Math.max(x.from + 1, firstK || 1); k <= x.k; k++) calcRow(k).forEach((c) => parts.push(c));
-    const sum = parts.reduce((a, c) => a + c.n, 0), left = x.d - sum, items = [], dn = parts.filter((c) => c.done), other = parts.filter((c) => !c.done);
-    if (dn.length) {
-      const b = dn.filter((c) => c.bonus).pop() || {};
-      items.push({ src: esc(dn.length === 1 ? dn[0].label : `${dn.length} paths completed (${dn.map((c) => c.label.replace(/^Path of (the )?/i, "").replace(/ completed$/, "")).join(", ")})`), n: dn.reduce((a, c) => a + c.n, 0), bonus: dn.reduce((a, c) => a + c.bonus, 0), bn: b.bn });
-    }
-    other.forEach((c) => items.push({ src: esc(c.label), n: c.n, bonus: c.bonus, bn: c.bn, nob: c.nob }));
-    if (left < 0 && dn.length && /Completionist|Exceptionalism/.test(name)) {
-      const it = items[0], c = dn[dn.length - 1];
-      const cut2 = Math.min(-left, c.bonus);
-      if (cut2 === -left) {
-        it.n += left;
-        it.bonus = Math.max(0, (it.bonus || 0) + left);
-        return items;
-      }
-    }
-    const full = { B: 1e4, A: 1e3, E: 500 }[String((H[x.k].ptypes || {})[name] || "B")[0]];
-    if (left < 0 && x.total === full && parts.length) return items;
-    if (left) {
-      const o = parts.length && left < 0 && /Completionist|Exceptionalism/.test(name) ? null : stepFrom(x.k, name, left, x.from);
-      const its = o && left > 0 ? o.split(/\s+\/\s+/).map((t2) => {
-        const m = t2.match(/^(.*?)\s*\(\+([\d,]+)\)$/);
-        return m ? { t: m[1], n: +m[2].replace(/,/g, "") } : { t: t2, n: null };
-      }) : null;
-      if (its && its.length > 1) {
-        const fixed = its.reduce((a, i) => a + (i.n || 0), 0), rest = its.filter((i) => i.n == null);
-        its.forEach((i) => {
-          if (i.n == null) i.n = rest.length === 1 ? left - fixed : null;
-        });
-        its.forEach((i) => items.push({ src: esc(i.t), n: i.n }));
-        if (rest.length !== 1 && fixed !== left) items.push({ src: `<span class="warn">the listed amounts don't add up to ${sgn(left)}</span>`, n: null });
-      } else {
-        const before = o && /\s*\(before [^)]*\)$/i.test(o), txt = o && o.replace(/\s*\(before [^)]*\)$/i, "");
-        items[before ? "unshift" : "push"]({ src: o ? /^loss when /.test(txt) ? `<span class="muted">${esc(txt)}</span>` : esc(txt) : left < 0 ? `<span class="warn">the sheet's total drops by ${-left} here</span>` : `<span class="muted">unspecified progression</span>`, n: left });
-      }
-    }
-    return items;
-  };
-  const t = (D.ptiers || {})[name] || 0, cur = [name, ROMANS[t] || null, get(D)], st = pathState(D, name);
-  const evs = [];
-  for (let k = 1; k <= cut; k++) {
-    const a = pathState(H[k - 1], name), b = pathState(H[k], name);
-    if (b && a !== b && b !== "available") evs.push({ k, a, b });
-  }
-  {
-    let on = false;
-    const keep = [];
-    evs.forEach((e) => {
-      if (e.b === "active") on = true;
-      if (e.b === "dormant" && !on) return;
-      keep.push(e);
-    });
-    evs.splice(0, evs.length, ...keep);
-  }
-  const isClosed = (k) => (H[k].closed || []).includes(name);
-  const evSrc = (e) => {
-    if (e.b !== "completed" || isClosed(e.k)) return "";
-    const kt = tierRow(e.k, name, (H[e.k].ptiers || {})[name]);
-    return `: reached tier ${ROMANS[(H[e.k].ptiers || {})[name]]}` + (kt !== e.k ? ` (final steps from ${srcTxt(e.k)})` : "");
-  };
-  let wasOn = false;
-  const evTxt = (e) => {
-    const t2 = e.b === "completed" ? isClosed(e.k) ? "Closed: class gained before it was completed" : "Completed" : e.b === "active" ? wasOn ? "Made active again" : "Made active" : "Made dormant";
-    if (e.b === "active") wasOn = true;
-    return t2;
-  };
-  return `<div class="ifhead"><b>Path of ${esc(name)}</b> ${tagHTML(name)}<span class="num">${cur[1] ? `<span class="iftier">${cur[1]}</span>` : ""}${(cur[2] ?? 0).toLocaleString()}</span></div>
-    ${/Completionist/.test(name) ? `<p>Earns steps whenever another path is completed: <b>10</b> per basic, <b>20</b> per advanced, <b>40</b> per elite, plus the Talented/Gifted bonus at that moment, rounded down. Choose-a-path rewards spent on it also get the bonus. Rift &amp; dungeon paths give none. The brackets after the steps show how much of that number the bonus added.</p>` : ""}
-    <dl class="ifdl"><dt>Now</dt><dd>${st === "active" ? "Active" : st === "completed" ? isClosed(cut) ? "Closed (class gained before it was completed)" : "Completed" : st === "dormant" ? "Dormant (not slotted)" : "Available, not started"}${t ? ` at tier ${ROMANS[t]}` : ""}</dd>
-      <dt>Unlocked</dt><dd>Ch. ${rowCh(firstK)}${unlockSrc(firstK, name)}${pathAliases(name).length ? ` (as Path of ${esc(pathAliases(name)[pathAliases(name).length - 1])})` : ""}</dd>
-      ${((k) => k && k <= cut ? `<dt>Renamed</dt><dd>Ch. ${rowCh(k)}: from Path of ${esc(pathAliases(name)[0])} (${esc(srcTxt(k))})</dd>` : "")(pathRenameRow(name))}
-      ${evs.map((e) => `<dt>${evTxt(e)}</dt><dd>Ch. ${rowCh(e.k)}${esc(evSrc(e))}${e.b === "dormant" && keptRow(e.k, name) ? ` (steps kept at ${((H[e.k].psteps || {})[name] ?? 0).toLocaleString()})` : ""}</dd>`).join("")}
-</dl>
-    ${tiers.length ? `<table class="iftab"><thead><tr><th>Ch.</th><th>Tier</th><th>Rewards</th></tr></thead><tbody>${tiers.map((t2) => `<tr><td>${rowCh(t2.k)}</td><td class="nw">${t2.from + 1 < t2.to ? ROMANS[t2.from + 1] + "–" : ""}${ROMANS[t2.to]}</td><td>${esc(t2.rew) || '<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table>` : ""}
-    ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Steps from</th><th>Steps</th><th>Total</th><th>Tier</th></tr></thead><tbody>${(() => {
-    var _a, _b;
-    let tPrev = (((_b = H[((_a = rows[0]) == null ? void 0 : _a.from) ?? 0]) == null ? void 0 : _b.ptiers) || {})[name] || 0;
-    return rows.map((x, i) => {
-      const end = i + 1 < rows.length ? rows[i + 1].k - 1 : cut, ta = tPrev, tb = Math.max(ta, (H[end].ptiers || {})[name] || 0), its = stepInfo(x);
-      tPrev = tb;
-      let run = x.total - its.reduce((a, it) => a + (it.n || 0), 0);
-      return its.map((it, j) => {
-        const last = j === its.length - 1;
-        run += it.n || 0;
-        return `<tr${j ? ' class="ifsub"' : ""}><td>${j ? "" : rowCh(x.k)}</td><td>${it.src}</td><td class="num stp"><span class="nw">${it.n == null ? "" : sgn(it.n)}</span>${it.bonus ? ` <span class="muted bon">(${esc(it.bn)} added ${it.bonus.toLocaleString()})</span>` : it.nob ? ` <span class="warn bon">(no ${esc(it.bn)} bonus in the sheet's total)</span>` : ""}</td><td class="num">${it.n == null ? "" : (last ? x.total : run).toLocaleString()}</td><td class="nw">${last && tb > ta ? "→ " + (tb - ta > 1 ? ROMANS[ta + 1] + "–" : "") + ROMANS[tb] : ""}</td></tr>`;
-      }).join("");
-    }).join("");
-  })()}</tbody></table>`)}`;
 }
 function skillHistory(name, cut) {
   const H = hist();
@@ -3436,13 +3564,6 @@ function init$2() {
     });
   })();
 }
-const ptOf = (n) => app.CUR_PT[n] || "B";
-const pathType = (n) => {
-  const p = ptOf(n);
-  return p.endsWith("-M") ? "M" : p;
-};
-const colorOf = (n) => "t" + ({ B: 1, A: 3, E: 4 }[baseType(ptOf(n))] || 1);
-const tagHTML = (n) => `<span class="ptype ${colorOf(n)}">(${esc(ptOf(n))})</span>`;
 function renderStats(D) {
   {
     const o = $("charName").selectedOptions[0];
@@ -3500,28 +3621,7 @@ function renderStats(D) {
     return b == null ? r : r.replace('<span class="v">', `<span class="v"><span class="bmc">(${fmtBmc(b)} ${unit})</span>`);
   }).join("");
   fill("boons", "boonCount", D.boons, (b) => `<li><span class="boon">${esc(b)}</span></li>`);
-  $("pathCount").textContent = `${D.paths.items.length}/${D.paths.slots ?? "?"}`;
-  const PORDER = { E: 0, A: 1, B: 2, M: 4 };
-  const RN = (r) => ROMANS.indexOf(r || "");
-  $("paths").innerHTML = D.paths.items.length ? [...D.paths.items].sort((x, y) => PORDER[pathType(x[0])] - PORDER[pathType(y[0])] || RN(y[1]) - RN(x[1]) || (y[2] || 0) - (x[2] || 0)).map(([n, t, c, m, p]) => {
-    const tc = colorOf(n);
-    const name = `<span>Path of ${esc(n)}${t ? `<span class="tier ${tc}">${esc(t)}</span>` : ""}${tagHTML(n)}</span>`;
-    if (c == null || !m) return `<div class="path"><div class="top">${name}</div></div>`;
-    const pt = ptOf(n), bt = baseType(pt), nT = MAX_TIER[bt] || 10, mut = pathType(n) === "M";
-    const ths = [0];
-    for (let k = 0; k < nT; k++) ths.push(pathMax(pt, k));
-    const segs = ths.slice(1).map((hi2, k) => {
-      const lo2 = ths[k];
-      const f = Math.max(0, Math.min(1, (c - lo2) / (hi2 - lo2)));
-      return `<i><b class="${mut ? "mut" : ""}" style="width:${(f * 100).toFixed(1)}%"></b></i>`;
-    }).join("");
-    const pctAll = Math.min(100, c / m * 100);
-    const ki = ths.indexOf(m), lo = ki > 0 ? ths[ki - 1] : 0, pctTier = m > lo ? Math.max(0, Math.min(100, (c - lo) / (m - lo) * 100)) : 100;
-    return `<div class="path"><div class="top">${name}<span class="num nabs">${fmtN(c, m, p)}</span><span class="num nfull">${fmtN(c, ths[nT], p)}</span><span class="num npct">${Math.floor(pctTier)}%</span></div>
-      <div class="sbar" data-th="${ths.join(",")}" style="--c:var(--${tc})">${segs}</div>
-      <div class="bar classic"><i class="${mut ? "mut" : tc}" style="--c:var(--${tc});width:${pctAll}%"></i></div>
-      <div class="bar tierbar"><i class="${mut ? "mut" : tc}" style="--c:var(--${tc});width:${pctTier.toFixed(1)}%"></i></div></div>`;
-  }).join("") : '<div class="row empty">None yet</div>';
+  renderActivePaths(D);
   const used = D.skills.items.reduce((s, x) => s + (x[5] || 0), 0);
   $("skillCount").textContent = `${used}/${D.skills.slots ?? "?"} slots`;
   const former = formerSkills(curCut());
@@ -3800,60 +3900,6 @@ function seedList(cut) {
     }
   });
   return out;
-}
-const riftKey = (n) => String(n).toLowerCase().replace(/\s+(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/, "").replace(/\bthe\b/g, " ").replace(/\s+/g, " ").trim();
-function riftList(cut) {
-  const out = [], by = {}, rows = app.LOGROWS.slice(0, cut);
-  rows.forEach((r, i) => {
-    const k = i + 1;
-    splitList(r.paths).forEach((n) => {
-      if (/^path of /i.test(n)) return;
-      const key = riftKey(n);
-      if (by[key]) return;
-      by[key] = { name: n, key, kind: /dungeon/i.test(r.text + " " + r.notes) ? "Dungeon" : "Rift", unlockK: k, doneK: null, tier: null };
-      out.push(by[key]);
-    });
-    const m = String(r.text || "").match(/^(rift|dungeon) path:\s*(.+)$/i);
-    if (m) {
-      const key = riftKey(m[2]);
-      let x = by[key];
-      if (!x) {
-        x = by[key] = { name: m[2].replace(/\s+(I|II|III|IV|V|VI|VII|VIII|IX|X)$/, ""), key, kind: m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), unlockK: null, doneK: null, tier: null };
-        out.push(x);
-      }
-      x.kind = m[1][0].toUpperCase() + m[1].slice(1).toLowerCase();
-      x.doneK = k;
-      x.tier = (m[2].match(/\s(I|II|III|IV|V|VI|VII|VIII|IX|X)$/) || [])[1] || null;
-    }
-  });
-  return out;
-}
-let RIFTTAB = "active";
-function renderRift() {
-  const all = riftList(curCut()), groups = { active: all.filter((x) => !x.doneK), completed: all.filter((x) => x.doneK) };
-  const tabs = $("riftTabs");
-  if (tabs) tabs.hidden = !all.length;
-  document.querySelectorAll("#riftTabs button").forEach((b) => {
-    b.querySelector("i").textContent = groups[b.dataset.t].length;
-    b.setAttribute("aria-pressed", b.dataset.t === RIFTTAB ? "true" : "false");
-  });
-  $("riftCount").textContent = `(${all.length})`;
-  const list = [...groups[RIFTTAB]].sort((a, b) => (a.doneK || a.unlockK || 0) - (b.doneK || b.unlockK || 0));
-  $("riftList").innerHTML = list.length ? list.map((x) => `<li><span data-rk="${esc(x.key)}">${esc(x.name)}</span><span class="sub">${x.kind} · Ch. ${rowCh(x.doneK || x.unlockK)}</span></li>`).join("") : '<li class="empty">None</li>';
-}
-function infoRift(key, cut) {
-  const x = riftList(cut).find((r) => r.key === key);
-  if (!x) return '<p class="muted">Not unlocked yet.</p>';
-  const R = (k) => app.LOGROWS[k - 1] || {}, rew = (k) => {
-    const r = R(k);
-    return [r.paths, r.aa ? "AA: " + r.aa : "", r.attr, r.other].filter(Boolean).join("; ");
-  };
-  const notes = [...new Set([x.unlockK, x.doneK].filter(Boolean).map((k) => R(k).notes).filter(Boolean))];
-  return `<div class="ifhead"><b>${esc(x.name)}</b> <span class="aatag">${x.kind} path</span><span class="num">${x.tier || ""}</span></div>
-    <dl class="ifdl"><dt>Now</dt><dd>${x.doneK ? "Completed" : "Active"}</dd>
-      ${x.unlockK ? `<dt>Unlocked</dt><dd>Ch. ${rowCh(x.unlockK)}: ${esc(srcTxt(x.unlockK))}</dd>` : ""}
-      ${x.doneK ? `<dt>Completed</dt><dd>Ch. ${rowCh(x.doneK)}${x.tier ? ` at tier ${x.tier}` : ""}</dd><dt>Rewards</dt><dd>${esc(rew(x.doneK)) || '<span class="muted">none in the sheet</span>'}</dd>` : ""}
-      ${notes.map((n) => `<dt>Note</dt><dd>${esc(n)}</dd>`).join("")}</dl>`;
 }
 function fill(id, cid, arr, html) {
   $(cid).textContent = `(${arr.length})`;
@@ -4162,29 +4208,6 @@ function init$1() {
   });
   (function() {
     try {
-      const v = localStorage.getItem("riftTab");
-      if (["active", "completed"].includes(v)) RIFTTAB = v;
-    } catch (e) {
-    }
-  })();
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest("#riftTabs button");
-    if (!b) return;
-    e.preventDefault();
-    const dd = b.closest("details");
-    if (dd && !dd.open) dd.open = true;
-    RIFTTAB = b.dataset.t;
-    try {
-      localStorage.setItem("riftTab", RIFTTAB);
-    } catch (e2) {
-    }
-    if (LASTS) {
-      renderDrawers(LASTS);
-      markInfo();
-    }
-  });
-  (function() {
-    try {
       const v = localStorage.getItem("aaTab");
       if (["slotted", "evolved", "available"].includes(v)) AATAB = v;
     } catch (e) {
@@ -4334,13 +4357,14 @@ function init() {
   })();
   window.addEventListener("resize", coreGap);
 }
-init$7();
+init$8();
 init$1();
-init$6();
-init$2();
-init$3();
-init$5();
 init$4();
+init$7();
+init$2();
+init$5();
+init$3();
+init$6();
 init();</script>
 </head>
 <body>

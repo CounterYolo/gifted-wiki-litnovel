@@ -1,10 +1,10 @@
-import { app } from "./state.js";
-import { MERGE } from "./settings.js";
-import { $, esc, fmtAge, isNum } from "./helpers.js";
-import { computeStatus } from "./engine.js";
-import { alignCols, fitPaths, renderDrawers, renderStats } from "./render.js";
-import { LOGMODE, SNAPCACHE, ageGroups, chapterSummaryHTML, entryHTML, setLogMode } from "./log.js";
 import { markInfo } from "./details.js";
+import { computeStatus } from "./engine.js";
+import { $, esc, fmtAge, isNum } from "./helpers.js";
+import { LOGMODE, SNAPCACHE, ageGroups, chapterSummaryHTML, entryHTML, setLogMode } from "./log.js";
+import { alignCols, fitPaths, renderDrawers, renderStats } from "./render.js";
+import { MERGE } from "./settings.js";
+import { app } from "./state.js";
 import { setView } from "./views.js";
 // ---------------- picker points ----------------
 // Picker: chapter 1 has its in-chapter status screens; every later chapter is one entry, "Ch. N (age)",

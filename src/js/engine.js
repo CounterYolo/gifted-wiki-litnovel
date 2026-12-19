@@ -1,8 +1,8 @@
-import { app } from "./state.js";
 import { EMBEDDED_TABLE } from "../data/bastian.js";
 import { EMBEDDED_KALIN } from "../data/kalin.js";
 import { EMBEDDED_VANA } from "../data/vana.js";
 import { tierOf } from "./helpers.js";
+import { app } from "./state.js";
 // ===== Bastian tab → Bastian's status. Reads the sheet exactly as written. =====
 // Starting status (before the first row): every basic attribute 100, 10 path slots, 3 skill slots,
 // 2 advanced attribute slots, 1 affinity slot, Shadow (Strong) 100, Minor Aether Core, Weak Aether Channels.

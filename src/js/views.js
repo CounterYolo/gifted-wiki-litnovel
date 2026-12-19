@@ -1,10 +1,10 @@
-import { app } from "./state.js";
-import { DETAILS_CSV } from "./settings-details.js";
-import { $, parseCSV } from "./helpers.js";
-import { CHARS } from "./engine.js";
-import { loadDetails } from "./details.js";
-import { sel, start } from "./picker.js";
 import { CMP, alignBrand, fetchChar, renderCmp, rowsFor } from "./compare.js";
+import { loadDetails } from "./details.js";
+import { CHARS } from "./engine.js";
+import { $, parseCSV } from "./helpers.js";
+import { sel, start } from "./picker.js";
+import { DETAILS_CSV } from "./settings-details.js";
+import { app } from "./state.js";
 // ----- switching between the Status and Comparison views (the two buttons at the top) -----
 export const isCmpView=()=>location.hash==="#compare";
 export function setView(){ setTimeout(()=>alignBrand(),0); const cmp=isCmpView();

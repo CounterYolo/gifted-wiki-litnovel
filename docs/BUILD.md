@@ -17,6 +17,8 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 | `src/js/helpers.js` | Grade scales, capacity maths, small helpers |
 | `src/js/engine.js` | Reads the sheet rows into the status at each row: one reader per column (`applyRow`) and per kind of status line (`applyStatus`); also the shared rule tables (AA tiers, XP bonus, reward sizes, seed grade order) |
 | `src/js/render.js` | Draws the status card and drawers |
+| `src/js/paths.js` | Paths: type tags and colours, Active Paths list, the step-reward split, renamed paths, the path popup (in named pieces: tiers, first row, step changes, step sources, state changes) |
+| `src/js/rift.js` | Rift and dungeon paths: list, drawer, popup |
 | `src/js/log.js` | The log and chapter summaries |
 | `src/js/details.js` | Popups, Realm Paragon, step sources |
 | `src/js/picker.js` | Chapter picker, loading the sheet, settings switches |
@@ -25,6 +27,8 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 | `src/js/how-panel.js` | "How the numbers work" panel |
 | `vite.config.js` | The build: puts the stylesheets in place unchanged, bundles the modules and puts the script inline (not minified) |
 | `scripts/publish.js` | Copies the build to the repo root; `--check` compares instead |
+| `scripts/move.js` | Developer tool: moves named declarations (with their comments) from one part to another |
+| `scripts/fix-imports.js` | Developer tool: rewrites every part's import lines from what it actually uses |
 
 Each part is a module: it imports what it uses from the others and exports its own names. Start-up code (event listeners, saved settings, first draw) sits in each part's `init()`, run by `main.js` in order, so nothing runs before the parts it needs are loaded.
 

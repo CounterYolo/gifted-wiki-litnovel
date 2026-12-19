@@ -16,6 +16,7 @@ import "./js/views.js";
 import "./js/how-panel.js";
 import { init as init0 } from "./js/engine.js";
 import { init as init1 } from "./js/render.js";
+import { init as initRift } from "./js/rift.js";
 import { init as init2 } from "./js/log.js";
 import { init as init3 } from "./js/details.js";
 import { init as init4 } from "./js/picker.js";
@@ -26,6 +27,7 @@ import { exposeForTests } from "./js/test-hook.js";
 // start-up code of each part, in the original order
 init0();
 init1();
+initRift();   // was part of render.js start-up
 init2();
 init3();
 init4();

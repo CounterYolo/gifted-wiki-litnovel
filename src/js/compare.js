@@ -1,10 +1,11 @@
-import { app } from "./state.js";
-import { COMBO_AFF, SHEET_CSV } from "./settings.js";
-import { $, bmcOf, bwcOf, esc, fmtBmc, parseCSV, row, tierOf } from "./helpers.js";
-import { AA_TIERS, CHARS, aaOrder, baseType, cap, rowsFromTable } from "./engine.js";
-import { AFF_ORDER, aaTierInfo, bmaOf, castableAff, formerSkills, li, miscStats, riftList } from "./render.js";
 import { STATMODE, aaTierFromDetails, excBoon, hist, xbFor, xbFull, xbFullPlain, xbHTML, xbOff, xbPad } from "./details.js";
+import { AA_TIERS, CHARS, aaOrder, baseType, cap, rowsFromTable } from "./engine.js";
+import { $, bmcOf, bwcOf, esc, fmtBmc, parseCSV, row, tierOf } from "./helpers.js";
 import { buildPoints, sel } from "./picker.js";
+import { AFF_ORDER, aaTierInfo, bmaOf, castableAff, formerSkills, li, miscStats } from "./render.js";
+import { riftList } from "./rift.js";
+import { COMBO_AFF, SHEET_CSV } from "./settings.js";
+import { app } from "./state.js";
 // ================= COMPARISON VIEW =================
 // Two characters side by side, each worked out with the same engine as the status view (their own rows, their own start).
 // Only what every status sheet has: attributes, AA's, boons, affinities, body features, paths (tiers only), skills (grade only),
