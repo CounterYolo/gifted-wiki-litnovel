@@ -2,7 +2,7 @@
 
 What the tracker does today, written down so changes can be checked against it. Each section describes current behaviour; a change to the tracker starts by changing this file.
 
-Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features. Later: 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules.
+Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons. Later: 8 Popups and summaries, 9 Layout and display, 10 House rules.
 
 ---
 
@@ -530,3 +530,59 @@ The grade word is always shown in a chip, so colour is never the only clue.
 
 - **Affinities:** "X (new, Grade rating)", "X Moderate → Strong rating", "X increased (amount not stated)". A rating change within the same grade is listed under "Stats" instead ("Shadow affinity +5").
 - **Body features:** "X (new, Grade rating)", "X Lesser → Greater rating", "X +N" (with "(at least: amount not stated)" when an unstated increase came in that range), "X increased (amount not stated)".
+
+---
+
+## 7. AAs, evolutions and boons
+
+(Values, tiers and the XP bonus are in 2.2.)
+
+### 7.1 Earning, slotting, evolving
+
+- **Unlocked:** F lists the AA. "(evolved version of X)" / "(evolved from X)" (several parents may be listed, split by ",", "/" or "and") makes it an evolution.
+- **Slotted:** notes "immediately taken", "taken immediately" or "<AA> slotted on the"; or K `Slotted: <AA>`. Unslotted by K `Unslotted: <AA>`.
+- **Evolution:** the new AA takes over the old one's value and slot; the old one is gone.
+- **Order on the status list:** Bastian: Gifted / Talented first, then in the order slotted (as on his sheet). Kalin and Vana: AAs Bastian also has come first in his order, then born AAs, then higher tier, then higher rating.
+
+### 7.2 Counting (author's rules)
+
+- **AA's earned:** every AA in F counts once, except an evolved version of an AA that hadn't evolved before (it replaces it). A second evolution from an AA that already evolved (Stealth → Third Hand after Stealth → Invisible Presence) counts as a new AA earned.
+- **AA's evolved:** only the first evolution from each AA counts. Third Hand is not an evolution.
+- The AA popup treats a second evolution (Third Hand) as its own AA, with no lineage.
+
+### 7.3 AA Info drawer
+
+- **Header count:** "(N)" = AA's earned (7.2).
+- **Tabs:** Slotted, Evolved, Available (earned but not slotted), each with a count. Hidden before the first AA. Choice remembered.
+- **Header row in every tab**, two fixed-width columns (same layout as Skill Seeds): "Earned" and then "Slotted" / "Evolved" (empty in Available).
+- **Row:** AA name, tier tag (T1 / T2 / T3, when known), earned chapter, and the slotted or evolved chapter.
+  - Slotted tab: the chapter it was last slotted, not when earned.
+  - Evolved tab: lists the AA that evolved, its earned chapter and the chapter it evolved.
+- **Tier shown** (when the AA isn't in the 2.2 table): Details tab first; otherwise from what earned it: a basic path's X = T1, an advanced path's V = T2, an elite path's III = T3; otherwise none.
+
+### 7.4 AA popup
+
+- Header: name, "T3 AA" (or "tier unknown"), value with the Realm Paragon sum when slotted.
+- Description and notes from Details.
+- **Unlocked:** Ch. N as <first name in its lineage> (tier): <row>.
+- **Slotted:** Ch. N (and "as <old name>" if slotted before evolving). Placed before or after the evolution lines by date.
+- **Evolved:** one line per evolution: "Ch. N: Old (T1) → New (T2): <row>".
+- **Realm Paragon** line when slotted and boosted.
+- **Cap:** Gifted: "250 until the Basic Class Path is completed". Others: the value and chapter when notes say "<AA> has reached maximum capacity".
+- **History table** (2.7), covering the whole lineage. An AA only has a rating once it has been slotted.
+
+### 7.5 Boons
+
+- **Gained:** H `Boon: X` (or K). **Upgraded:** H `Boon Upgrade: X` replaces the most recent boon. **Removed:** K `Removed boon: X`.
+- **Boons drawer:** in the 3rd column, collapsible, open by default, with a count; alphabetical. Same row and text size as the other 3rd-column drawers. No checkbox.
+- **Boon popup:**
+  - Name; description and notes from Details.
+  - "Gained" and each "Upgraded": Ch. N: name (row). Child Warrior and Child Aether Knight are one line of boons and share a popup.
+  - **Favoured Completionist:** "Path: Path of X" (the path made dormant with steps kept).
+  - **Realm Paragon:** "Current bonus: +N: P% of Gifted V (rounded down)".
+  - **Child Warrior / Child Aether Knight:** "Bonus stats so far: N" with a total per attribute (Unallocated bonus points counted toward where they went), and a table Ch. | Boon | Path tier | Bonus, from notes "includes Child Warrior bonus (…)".
+- Chapter summary: "Boons": new ones, and "X (removed)".
+
+### 7.6 Chapter summary (AAs)
+
+"AA's unlocked", "AA's evolved" (counted ones only, "Old → New"), "AA's slotted" ("X (value)"), "AA's unslotted". An AA that evolved while slotted is listed as evolved, not as one unslotted and another slotted. AA value gains are in "Stats", row by row.

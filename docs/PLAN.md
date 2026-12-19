@@ -9,8 +9,8 @@ Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and
 - "Stop" or "pause" from the user: finish or report the current chunk, push, and note any half-done work under "Where things stand".
 
 ## Where things stand
-- Last finished: 1f (SPEC.md section 6, affinities and body features).
-- Next: 1g (AAs, evolutions, boons).
+- Last finished: 1g (SPEC.md section 7, AAs and boons).
+- Next: 1h (popups and chapter summaries).
 - Half-done: none.
 
 ## Usage log
@@ -24,7 +24,8 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | 1c Paths | 35 → 38 | 14 → 14 | estimate 6–9; includes the closed-path popup fix and the Exceptionalism list |
 | 1d Skills and seeds | 38 → 39 | 14 → 14 | estimate 4–6 session points |
 | 1e Spells | 39 → 41 | 14 → 14 | estimate 3–5 session points |
-| 1f Affinities and body | 41 → ? | 14 → ? | estimate 5–7 session points |
+| 1f Affinities and body | 41 → 43 | 14 → 15 | estimate 5–7 session points |
+| 1g AAs and boons | 43 → ? | 15 → ? | estimate 4–6 session points |
 
 ## Checklist
 
@@ -39,7 +40,7 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 - [x] 1d Skills and skill seeds
 - [x] 1e Spells and versions
 - [x] 1f Affinities, combined affinities, BWA, body features, "+" increases
-- [ ] 1g AAs, evolutions, boons
+- [x] 1g AAs, evolutions, boons
 - [ ] 1h Popups and chapter summaries
 - [ ] 1i Layout and display rules (sheet, dropdowns, comparison tab, alignment, phone width)
 - [ ] 1j House rules (writing, colour, paste-file format, branch rules)
