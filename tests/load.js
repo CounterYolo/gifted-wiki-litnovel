@@ -1,7 +1,8 @@
-// Opens the built tracker with the sheet and the font blocked (built-in copies only) and returns the page.
+// Opens the test build of the tracker (dist-test/page.html: the same page, plus a hook that lets tests read its workings)
+// with the sheet and the font blocked (built-in copies only).
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
-export const PAGE = pathToFileURL(resolve("tracker-claude.html")).href;
+export const PAGE = pathToFileURL(resolve("dist-test/page.html")).href;
 export async function openTracker(page){
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));

@@ -1,18 +1,24 @@
+import { app } from "./state.js";
+import { esc, isNum } from "./helpers.js";
+import { RENAME_RE, ROMANS, computeStatus, keptRow, pathName, splitList } from "./engine.js";
+import { SEED_UNMATCHED, aaEvolved, aaEvolvedCounted, affFor, castableAff, seedList } from "./render.js";
+import { hist, spellCircle } from "./details.js";
+import { render, sel } from "./picker.js";
 // ---------------- log list ----------------
-function entryHTML(r){
+export function entryHTML(r){
   const rw=[], add=(l,v)=>{ if(v) rw.push(`<span><b>${l}</b>${esc(v)}</span>`); };
   add("Unlocks",r.paths); add("Adv. attribute",r.aa); add("Stats",r.attr); add("Reward",r.other); add("Progress",r.prog); add("Status",r.status);
   return `<li class="entry${/^y/i.test(r.ach||"")?" ach":""}"><div class="t">${esc(r.text||"")}</div>${rw.length?`<div class="rw">${rw.join("")}</div>`:""}${r.notes?`<div class="n">${esc(r.notes)}</div>`:""}</li>`;
 }
 // ---------------- chapter summary (log "Summary" mode) ----------------
 // Compares the status before the chapter's first row with the status after its last shown row.
-let LOGMODE="age"; const SNAPCACHE=new Map();
-function snapAt(cut){ if(!SNAPCACHE.has(cut)) SNAPCACHE.set(cut,computeStatus(LOGROWS,cut)); return SNAPCACHE.get(cut); }
-function chapterSummaryHTML(first,last,es){
+export let LOGMODE="age"; export const SNAPCACHE=new Map();
+export function snapAt(cut){ if(!SNAPCACHE.has(cut)) SNAPCACHE.set(cut,computeStatus(app.LOGROWS,cut)); return SNAPCACHE.get(cut); }
+export function chapterSummaryHTML(first,last,es){
   let A=snapAt(first); const B=snapAt(last), out=[], add=(l,items)=>{ if(items&&items.length) out.push(`<li><b>${l}</b><span>${items.map(esc).join(", ")}</span></li>`); };
   const sg=n=>(n>0?"+":"")+n;
   // a path renamed this chapter is the same path: compare it under its new name (so it isn't listed as unlocked, tiered and made active)
-  const renamed=[]; LOGROWS.forEach((r,i)=>{ if(i+1>first&&i+1<=last) splitList(r.status).forEach(x=>{ const m=x.match(RENAME_RE), o=m&&pathName(m[1].trim()), n=m&&pathName(m[2].trim()); if(o&&n) renamed.push([o.name,n.name]); }); });
+  const renamed=[]; app.LOGROWS.forEach((r,i)=>{ if(i+1>first&&i+1<=last) splitList(r.status).forEach(x=>{ const m=x.match(RENAME_RE), o=m&&pathName(m[1].trim()), n=m&&pathName(m[2].trim()); if(o&&n) renamed.push([o.name,n.name]); }); });
   renamed.forEach(([o,n])=>{ const f=x=>x===o?n:x, ren=v=>{ if(!v) return v; const r={}; for(const k in v) r[f(k)]=v[k]; return r; };
     A={...A,ptiers:ren(A.ptiers),psteps:ren(A.psteps),ptypes:ren(A.ptypes),paths:{...A.paths,items:A.paths.items.map(x=>[f(x[0]),...x.slice(1)])},dormant:A.dormant.map(f),available:A.available.map(f),completed:(A.completed||[]).map(f)}; });
   // achievements
@@ -31,7 +37,7 @@ function chapterSummaryHTML(first,last,es){
   add("Made active",[...actB].filter(n=>!actA.has(n)).map(n=>"Path of "+n));
   // an unslotted path with no tier yet resets to 0 and goes back to the available list instead of going dormant
   const dB=new Set(B.dormant), avB=new Set(B.available), left=[...actA].filter(n=>!actB.has(n)&&!cB.has(n));
-  add("Made dormant",left.filter(n=>dB.has(n)).map(n=>`Path of ${n} ${ROMANS[(B.ptiers||{})[n]]||""}`.trim()+(LOGROWS.some((r,i)=>i+1>first&&i+1<=last&&keptRow(i+1,n))?` (steps kept at ${((B.psteps||{})[n]??0).toLocaleString()})`:"")));
+  add("Made dormant",left.filter(n=>dB.has(n)).map(n=>`Path of ${n} ${ROMANS[(B.ptiers||{})[n]]||""}`.trim()+(app.LOGROWS.some((r,i)=>i+1>first&&i+1<=last&&keptRow(i+1,n))?` (steps kept at ${((B.psteps||{})[n]??0).toLocaleString()})`:"")));
   add("Back to available",left.filter(n=>avB.has(n)).map(n=>`Path of ${n} (no tier yet, progress reset)`));
   // attributes
   // Stats: basic attributes, slotted AA's and affinity ratings that went up or down (a new grade or a new affinity is listed under Affinities)
@@ -78,14 +84,19 @@ function chapterSummaryHTML(first,last,es){
   return `<ul class="sumlist">${out.join("")||'<li><span class="muted">No changes to the status sheet.</span></li>'}</ul>`;
 }
 // Age summary: chapter 1 (up to birth) on its own, then one group per year of Bastian's age; ages 2 and 3 share a group (2-year time skip)
-function ageGroups(rows){ const G=[]; let age=null;
+export function ageGroups(rows){ const G=[]; let age=null;
   rows.forEach((r,i)=>{ if(isNum(r.age)) age=+r.age;
     let key,label; if(r.ch===1){ key="birth"; label="Before Birth"; }
     else { let y=Math.floor((age??0)+1e-9); if(y<0) y=0; if(y===2||y===3){ key="y2"; label="Ages 2–3"; } else { key="y"+y; label="Age "+y; } }
     const g=G[G.length-1]; if(g&&g.key===key) g.last=i+1; else G.push({key,label,first:i,last:i+1}); });
   return G; }
 // Log view switch in the "Achievements & Path Progress" header: by row / chapter summary (remembered per browser)
-(function(){ try{ const v=localStorage.getItem("logMode"); if(v==="summary"||v==="rows"||v==="age") LOGMODE=v; }catch(e){} })();
-function setLogMode(m){ LOGMODE=m; try{ localStorage.setItem("logMode",m); }catch(e){}
+
+export function setLogMode(m){ LOGMODE=m; try{ localStorage.setItem("logMode",m); }catch(e){}
   document.querySelectorAll("#logMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m?"true":"false"));
   render(+sel.value); }
+
+// start-up: run by main.js once every part is loaded, in the original order
+export function init(){
+  (function(){ try{ const v=localStorage.getItem("logMode"); if(v==="summary"||v==="rows"||v==="age") LOGMODE=v; }catch(e){} })();
+}

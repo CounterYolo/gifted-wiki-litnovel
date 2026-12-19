@@ -1,10 +1,17 @@
+import { app } from "./state.js";
+import { COMBO_AFF, SHEET_CSV } from "./settings.js";
+import { $, bmcOf, bwcOf, esc, fmtBmc, parseCSV, row, tierOf } from "./helpers.js";
+import { CHARS, aaOrder, baseType, cap, rowsFromTable } from "./engine.js";
+import { AFF_ORDER, aaTierInfo, bmaOf, castableAff, formerSkills, li, miscStats, riftList } from "./render.js";
+import { AA_TIERS, STATMODE, aaTierFromDetails, excBoon, hist, xbFor, xbFull, xbFullPlain, xbHTML, xbOff, xbPad } from "./details.js";
+import { buildPoints, sel } from "./picker.js";
 // ================= COMPARISON VIEW =================
 // Two characters side by side, each worked out with the same engine as the status view (their own rows, their own start).
 // Only what every status sheet has: attributes, AA's, boons, affinities, body features, paths (tiers only), skills (grade only),
 // and the statistics that don't need steps, spells or skill seeds.
-const ROWS_CACHE={}, FETCHING={}, CMP_HIST={}, CMP_CUTS=[null,null];
-const rowsFor=key=>ROWS_CACHE[key]||(ROWS_CACHE[key]=rowsFromTable(CHARS[key].table()));
-function fetchChar(key){
+export const ROWS_CACHE={}, FETCHING={}, CMP_HIST={}, CMP_CUTS=[null,null];
+export const rowsFor=key=>ROWS_CACHE[key]||(ROWS_CACHE[key]=rowsFromTable(CHARS[key].table()));
+export function fetchChar(key){
   if(FETCHING[key]) return FETCHING[key];
   if(!SHEET_CSV) return FETCHING[key]=Promise.resolve(null);
   const builtIn=rowsFromTable(CHARS[key].table());
@@ -18,33 +25,31 @@ function fetchChar(key){
       return ROWS_CACHE[key]=rows.concat(ahead); }).catch(()=>null);
 }
 // run fn as if the status view were showing this character (same engine, same helpers), then put everything back
-function inCtx(key,fn){
-  const sv={L:LOGROWS,H:HIST,HR:HISTROWS,C:CHAR,S:START,P:POINTS,PT:CUR_PT};
-  LOGROWS=rowsFor(key); CHAR=CHARS[key]; START=CHAR.start;
-  const c=CMP_HIST[key]; if(c&&c.rows===LOGROWS){ HIST=c.H; HISTROWS=LOGROWS; } else { HIST=null; HISTROWS=null; }
-  POINTS=buildPoints();
-  try{ const out=fn(); CMP_HIST[key]={rows:LOGROWS,H:HIST}; return out; }
-  finally{ LOGROWS=sv.L; HIST=sv.H; HISTROWS=sv.HR; CHAR=sv.C; START=sv.S; POINTS=sv.P; CUR_PT=sv.PT; }
+export function inCtx(key,fn){
+  const sv={L:app.LOGROWS,H:app.HIST,HR:app.HISTROWS,C:app.CHAR,S:app.START,P:app.POINTS,PT:app.CUR_PT};
+  app.LOGROWS=rowsFor(key); app.CHAR=CHARS[key]; app.START=app.CHAR.start;
+  const c=CMP_HIST[key]; if(c&&c.rows===app.LOGROWS){ app.HIST=c.H; app.HISTROWS=app.LOGROWS; } else { app.HIST=null; app.HISTROWS=null; }
+  app.POINTS=buildPoints();
+  try{ const out=fn(); CMP_HIST[key]={rows:app.LOGROWS,H:app.HIST}; return out; }
+  finally{ app.LOGROWS=sv.L; app.HIST=sv.H; app.HISTROWS=sv.HR; app.CHAR=sv.C; app.START=sv.S; app.POINTS=sv.P; app.CUR_PT=sv.PT; }
 }
 // "Compared at" points, by name. ch: the chapter each character is shown at ("birth" = their newborn point;
 // default = everyone not listed). To add Age 6 later: {v:"age6", label:"Age 6", ch:{bastian:39, default:42}}
-const CMP_SHARED=[{v:"birth",label:"Birth",ch:{default:"birth"}},{v:"songleaf1",label:"Songleaf Year 1",ch:{default:147}}];
-const CMP={keys:["bastian","kalin"], pts:[null,null], lock:true, shared:"songleaf1", ptab:"active", stab:"available"};
-(function(){ try{ const s=JSON.parse(localStorage.getItem("cmp")||"null"); if(s){ if(Array.isArray(s.keys)&&s.keys.every(k=>CHARS[k])) CMP.keys=s.keys;
-  if(typeof s.lock==="boolean") CMP.lock=s.lock; if(CMP_SHARED.some(o=>o.v===s.shared)) CMP.shared=s.shared;
-  if(["active","dormant","completed","rift"].includes(s.ptab)) CMP.ptab=s.ptab; if(["available","unavailable"].includes(s.stab)) CMP.stab=s.stab; } }catch(e){} })();
-const saveCmp=()=>{ try{ localStorage.setItem("cmp",JSON.stringify({keys:CMP.keys,lock:CMP.lock,shared:CMP.shared,ptab:CMP.ptab,stab:CMP.stab})); }catch(e){} };
+export const CMP_SHARED=[{v:"birth",label:"Birth",ch:{default:"birth"}},{v:"songleaf1",label:"Songleaf Year 1",ch:{default:147}}];
+export const CMP={keys:["bastian","kalin"], pts:[null,null], lock:true, shared:"songleaf1", ptab:"active", stab:"available"};
+
+export const saveCmp=()=>{ try{ localStorage.setItem("cmp",JSON.stringify({keys:CMP.keys,lock:CMP.lock,shared:CMP.shared,ptab:CMP.ptab,stab:CMP.stab})); }catch(e){} };
 // which picker point a character shows for the shared choice: "birth" = their newborn point, a chapter = their last point up to it
-function sharedPoint(P,v,key){ const o=CMP_SHARED.find(x=>x.v===v)||CMP_SHARED[CMP_SHARED.length-1]; v=o.ch[key]??o.ch.default;
+export function sharedPoint(P,v,key){ const o=CMP_SHARED.find(x=>x.v===v)||CMP_SHARED[CMP_SHARED.length-1]; v=o.ch[key]??o.ch.default;
   if(v==="birth"){ const i=P.findIndex(p=>/newborn/.test(p.label)); return i>=0?i:0; }
   let best=0; P.forEach((p,i)=>{ if(p.end&&(p.last??p.ch)<=+v) best=i; }); return best; }
-const isGiftedType=n=>/talented|gifted/i.test(n);
-function colData(side){
+export const isGiftedType=n=>/talented|gifted/i.test(n);
+export function colData(side){
   const key=CMP.keys[side];
   return inCtx(key,()=>{
-    const P=POINTS; let idx=CMP.lock?sharedPoint(P,CMP.shared,key):CMP.pts[side];
+    const P=app.POINTS; let idx=CMP.lock?sharedPoint(P,CMP.shared,key):CMP.pts[side];
     if(idx==null||!P[idx]) idx=P.length-1;
-    const cut=P[idx].cut, H=hist(), D=H[cut]; CUR_PT=D.ptypes;
+    const cut=P[idx].cut, H=hist(), D=H[cut]; app.CUR_PT=D.ptypes;
     const tierOfAA=n=>AA_TIERS[String(n).toLowerCase()]||aaTierFromDetails(n)||aaTierInfo(n,cut)||0;
     const aa=aaOrder(D.advanced.items,tierOfAA);
     const done=(D.paths.items||[]).map(x=>x[0]);
@@ -64,20 +69,20 @@ function colData(side){
       pslots:D.paths.slots, nActive:done.length,
       skills:[...D.skills.items].sort((x,y)=>(tierOf(y[1])-tierOf(x[1]))||((y[5]||0)-(x[5]||0))||String(x[0]).localeCompare(String(y[0]))).map(x=>({n:x[0],g:x[1],sl:x[5]})),   /* highest grade first, then most slots, then A-Z */ skSlots:D.skills.slots,
       former:formerSkills(cut).map(f=>({n:f.name,g:f.g,sl:f.sl})),
-      m, ach:LOGROWS.slice(0,cut).filter(r=>/^y/i.test(r.ach||"")).length };
+      m, ach:app.LOGROWS.slice(0,cut).filter(r=>/^y/i.test(r.ach||"")).length };
   });
 }
 // clickable item: opens the same details as on the status view (built for that column's character and chapter)
-const hi=(kind,name)=>` class="hasinfo" data-info="${esc(kind+"|"+name)}" tabindex="0" role="button" aria-expanded="false"`;
-const cr=(n,v,o={})=>`<div class="cr${o.empty?" empty":""}${o.info?" hasinfo":""}${o.eq?" eq":""}"${o.info?` data-info="${esc(o.info)}" tabindex="0" role="button" aria-expanded="false"`:""}><span class="n">${n}</span>${o.chip?`<span class="chip t${tierOf(o.chip)}">${esc(o.chipText||o.chip)}</span>`:""}${o.src?`<span class="csrc">${esc(o.src)}</span>`:""}${o.pre?`<span class="cpre">${esc(o.pre)}</span>`:""}${v!=null&&v!==""?`<span class="v">${o.xp||""}${esc(v)}${o.xh||""}</span>`:""}${o.s?`<span class="s">${esc(o.s)}</span>`:""}</div>`;
-const blankRow='<div class="cr blank"><span class="n">&nbsp;</span></div>';
-const padTo=(arr,n)=>arr.concat(Array(Math.max(0,n-arr.length)).fill(blankRow));
+export const hi=(kind,name)=>` class="hasinfo" data-info="${esc(kind+"|"+name)}" tabindex="0" role="button" aria-expanded="false"`;
+export const cr=(n,v,o={})=>`<div class="cr${o.empty?" empty":""}${o.info?" hasinfo":""}${o.eq?" eq":""}"${o.info?` data-info="${esc(o.info)}" tabindex="0" role="button" aria-expanded="false"`:""}><span class="n">${n}</span>${o.chip?`<span class="chip t${tierOf(o.chip)}">${esc(o.chipText||o.chip)}</span>`:""}${o.src?`<span class="csrc">${esc(o.src)}</span>`:""}${o.pre?`<span class="cpre">${esc(o.pre)}</span>`:""}${v!=null&&v!==""?`<span class="v">${o.xp||""}${esc(v)}${o.xh||""}</span>`:""}${o.s?`<span class="s">${esc(o.s)}</span>`:""}</div>`;
+export const blankRow='<div class="cr blank"><span class="n">&nbsp;</span></div>';
+export const padTo=(arr,n)=>arr.concat(Array(Math.max(0,n-arr.length)).fill(blankRow));
 // AA lines: when Bastian is on one side, the other side's AA's sit on Bastian's lines (Gifted-type on line 1, "-" where they have none),
 // with their extras underneath. Otherwise each side keeps its own order (Gifted-type first).
 // comparison value with the Exceptionalism boon: [value, options] -- added in, or shown apart
-const cxv=(c,n,v,o)=>{ const b=xbFor(n,c.xb); if((!b||v==null||!isFinite(+v))&&STATMODE==="full"&&c.xb&&c.xb.amt&&v!=null&&v!=="") return cr(esc(n),"\u200b",{...o,xh:xbFullPlain(v)});
+export const cxv=(c,n,v,o)=>{ const b=xbFor(n,c.xb); if((!b||v==null||!isFinite(+v))&&STATMODE==="full"&&c.xb&&c.xb.amt&&v!=null&&v!=="") return cr(esc(n),"\u200b",{...o,xh:xbFullPlain(v)});
   if(!b||v==null||!isFinite(+v)) return cr(esc(n),v,c.xb&&c.xb.amt&&STATMODE!=="consolidated"&&v!=null?{...o,xh:xbPad()}:o); return STATMODE==="separated"?cr(esc(n),v,{...o,xh:xbHTML(b)}):STATMODE==="official"?cr(esc(n),v,{...o,xh:xbOff(v,b)}):STATMODE==="full"?cr(esc(n),+v+b.amt,{...o,xh:xbFull(v,b)}):cr(esc(n),+v+b.amt,o); };
-function aaLines(cols){
+export function aaLines(cols){
   const bi=cols.findIndex(c=>c.key==="bastian"), oi=bi<0?-1:1-bi;
   const out=cols.map(c=>c.aa.map(([n,v])=>cxv(c,n,v,{info:"aa|"+n})));
   if(bi>=0&&cols[oi].key!=="bastian"){
@@ -92,44 +97,44 @@ function aaLines(cols){
   return out.map(x=>x.filter(r=>!/class="cr empty/.test(r)));
 }
 // body features: Aether Core and Aether Channels always on lines 1 and 2, anything else after
-function bodyLines(cols){
+export function bodyLines(cols){
   const out=cols.map(c=>{ const core=c.body.find(b=>/aether core/i.test(b[0])), chan=c.body.find(b=>/aether channels/i.test(b[0])), rest=c.body.filter(b=>b!==core&&b!==chan);
     const showB=true,   /* and always the BMC/BWC */ cap=(b,isCore)=>{ const x=isCore?bmcOf(b[1],b[2]):bwcOf(b[1],b[2]); return x==null?"":`(${fmtBmc(x)} ${isCore?"BMC":"BWC"})`; };
     return [core,chan,...rest].map(b=>b?cr(esc(b[0]),b[2],{chip:b[1],info:"body|"+b[0],pre:showB&&(b===core||b===chan)?cap(b,b===core):""}):cr("-",null,{empty:true})); });
   const len=Math.max(...out.map(x=>x.length)); return out.map(x=>padTo(x,len));
 }
-const evenOut=lists=>{ const len=Math.max(...lists.map(x=>x.length)); return lists.map(x=>padTo(x,len)); };
+export const evenOut=lists=>{ const len=Math.max(...lists.map(x=>x.length)); return lists.map(x=>padTo(x,len)); };
 // The comparison box starts at the same left edge as the Status sheet, so the first name box is in the same spot on both tabs.
 // If the box is too wide for that, it moves left only as far as it has to.
 // Each comparison column is as wide as its own content (the same width in every section), so a wider character
 // doesn't leave empty space in the other column. If both don't fit side by side, each gets a share in proportion to its width.
-function fitCols(bx,st){ const gs=[...bx.querySelectorAll(".cgrid")]; gs.forEach(g=>g.style.gridTemplateColumns="");
+export function fitCols(bx,st){ const gs=[...bx.querySelectorAll(".cgrid")]; gs.forEach(g=>g.style.gridTemplateColumns="");
   if(innerWidth<1000) return;
   gs.forEach(g=>g.style.gridTemplateColumns="max-content max-content");
   const w=[0,0]; gs.forEach(g=>[...g.children].slice(0,2).forEach((c,i)=>{ w[i]=Math.max(w[i],Math.ceil(c.getBoundingClientRect().width)); }));
   const room=Math.min(st.getBoundingClientRect().width,1560)-2;   // the box is at most 1560px wide
   // fits: each column at its own width; too wide: each column shrinks in proportion to its width
   gs.forEach(g=>g.style.gridTemplateColumns=w[0]+w[1]<=room?`${w[0]}px minmax(${w[1]}px,1fr)`:`minmax(0,${w[0]}fr) minmax(0,${w[1]}fr)`); }
-function alignCmp(){ setTimeout(alignBrand,0); const st=$("cmp"), bx=st&&st.querySelector(".cbox"), wr=st&&st.closest(".wrap"); if(!bx||st.hidden) return;
+export function alignCmp(){ setTimeout(alignBrand,0); const st=$("cmp"), bx=st&&st.querySelector(".cbox"), wr=st&&st.closest(".wrap"); if(!bx||st.hidden) return;
   bx.style.marginLeft=""; fitCols(bx,st); if(innerWidth<1000) return;
   const sr=st.getBoundingClientRect(), off=wr.getBoundingClientRect().left-sr.left, room=sr.width-bx.getBoundingClientRect().width;
   bx.style.marginLeft=Math.round(Math.min(off,room))+"px"; }
-window.addEventListener("resize",()=>alignCmp());
+
 // The "Gifted" title: its first letter's ink lines up with the left edge of the name box (Status or Comparison tab),
 // measured in the browser's own font.
-function inkLeft(text,el){ const c=document.createElement("canvas").getContext("2d"), st=getComputedStyle(el);
+export function inkLeft(text,el){ const c=document.createElement("canvas").getContext("2d"), st=getComputedStyle(el);
   c.font=`${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`; return c.measureText(text).actualBoundingBoxLeft||0; }
-function alignBrand(){ const b=document.querySelector(".wiki-brand b"); if(!b) return;
+export function alignBrand(){ const b=document.querySelector(".wiki-brand b"); if(!b) return;
   try{ const sel=[document.querySelector("#cmp:not([hidden]) .namesel"),$("charName")].find(x=>x&&x.offsetParent);
     b.style.marginLeft="0px"; if(!sel) return;
     const nameInk=sel.getBoundingClientRect().left;   // the name box's left edge
     const brandInk=b.getBoundingClientRect().left-inkLeft((b.textContent||"").charAt(0),b);
     b.style.marginLeft=(nameInk-brandInk)+"px"; }catch(e){} }
-alignBrand(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ alignCmp(); alignBrand(); });
-window.addEventListener("resize",()=>alignBrand());
+ 
+
 // top row lines up with the row below: "Rift Paths" above "Achievements", "Non-Active Paths" above "Misc. Statistics"
 // (only when both rows are on one line each, and only if the top row still fits on one line)
-function alignRift(){ const L=d=>document.querySelector(`#drawerShow input[data-d="${d}"]`)?.closest("label");
+export function alignRift(){ const L=d=>document.querySelector(`#drawerShow input[data-d="${d}"]`)?.closest("label");
   const pairs=[[L("rift"),L("achievements")],[L("nonactive"),L("stats")]]; if(pairs.some(p=>!p[0]||!p[1])) return;
   pairs.forEach(([t])=>t.style.marginLeft=""); document.querySelector("#drawerShow .dsrow").style.flexWrap=""; const sg=document.getElementById("infoMode"); if(sg) sg.style.marginLeft="";
   const mid=x=>{ const b=x.getBoundingClientRect(); return b.top+b.height/2; }, oneLine=row=>[...row.children].every(x=>Math.abs(mid(x)-mid(row.firstElementChild))<6);
@@ -144,8 +149,8 @@ function alignRift(){ const L=d=>document.querySelector(`#drawerShow input[data-
   const seg=document.getElementById("infoMode"), fb=seg&&seg.previousElementSibling, rp=pairs[0][0];
   if(seg&&fb){ seg.style.marginLeft=""; const gl=seg.getBoundingClientRect().left-fb.getBoundingClientRect().right, gr=rp.getBoundingClientRect().left-seg.getBoundingClientRect().right, x=(gr-gl)/2;
     if(x>0){ seg.style.marginLeft=x+"px"; rp.style.marginLeft=Math.max(0,(parseFloat(rp.style.marginLeft)||0)-x)+"px"; } } }
-alignRift(); window.addEventListener("resize",alignRift); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(alignRift);
-function renderCmp(){
+  
+export function renderCmp(){
   const box=$("cmp"); if(!box||box.hidden) return;
   const cols=[0,1].map(colData);
   const aa=aaLines(cols), body=bodyLines(cols);
@@ -190,12 +195,26 @@ function renderCmp(){
       </div></div>`; }).join("")}</div></div>`;
   alignCmp();
 }
-document.addEventListener("change",e=>{ const t=e.target; if(!t.closest||!t.closest("#cmp")) return;
-  if(t.dataset&&t.dataset.ctog){ const o=$(t.dataset.ctog); if(o){ o.checked=t.checked; o.dispatchEvent(new Event("change")); } renderCmp(); return; }
-  if(t.id==="cmpLock"){ if(!t.checked) CMP.pts=[0,1].map(s=>inCtx(CMP.keys[s],()=>sharedPoint(POINTS,CMP.shared,CMP.keys[s])));   // unlocking keeps each column where it was
-    CMP.lock=t.checked; saveCmp(); renderCmp(); return; }
-  if(t.id==="cmpShared"){ CMP.shared=t.value; saveCmp(); renderCmp(); return; }
-  if(t.dataset.side!=null){ const s=+t.dataset.side; CMP.keys[s]=t.value; CMP.pts[s]=null; saveCmp(); renderCmp(); fetchChar(t.value).then(r=>{ if(r) renderCmp(); }); return; }
-  if(t.dataset.pside!=null){ CMP.pts[+t.dataset.pside]=+t.value; renderCmp(); } });
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#cmp button[data-ptab],#cmp button[data-stab]"); if(!b) return;
-  if(b.dataset.ptab) CMP.ptab=b.dataset.ptab; else CMP.stab=b.dataset.stab; saveCmp(); renderCmp(); });
+
+// start-up: run by main.js once every part is loaded, in the original order
+export function init(){
+  (function(){ try{ const s=JSON.parse(localStorage.getItem("cmp")||"null"); if(s){ if(Array.isArray(s.keys)&&s.keys.every(k=>CHARS[k])) CMP.keys=s.keys;
+    if(typeof s.lock==="boolean") CMP.lock=s.lock; if(CMP_SHARED.some(o=>o.v===s.shared)) CMP.shared=s.shared;
+    if(["active","dormant","completed","rift"].includes(s.ptab)) CMP.ptab=s.ptab; if(["available","unavailable"].includes(s.stab)) CMP.stab=s.stab; } }catch(e){} })();
+  window.addEventListener("resize",()=>alignCmp());
+  alignBrand();
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ alignCmp(); alignBrand(); });
+  window.addEventListener("resize",()=>alignBrand());
+  alignRift();
+  window.addEventListener("resize",alignRift);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(alignRift);
+  document.addEventListener("change",e=>{ const t=e.target; if(!t.closest||!t.closest("#cmp")) return;
+    if(t.dataset&&t.dataset.ctog){ const o=$(t.dataset.ctog); if(o){ o.checked=t.checked; o.dispatchEvent(new Event("change")); } renderCmp(); return; }
+    if(t.id==="cmpLock"){ if(!t.checked) CMP.pts=[0,1].map(s=>inCtx(CMP.keys[s],()=>sharedPoint(app.POINTS,CMP.shared,CMP.keys[s])));   // unlocking keeps each column where it was
+      CMP.lock=t.checked; saveCmp(); renderCmp(); return; }
+    if(t.id==="cmpShared"){ CMP.shared=t.value; saveCmp(); renderCmp(); return; }
+    if(t.dataset.side!=null){ const s=+t.dataset.side; CMP.keys[s]=t.value; CMP.pts[s]=null; saveCmp(); renderCmp(); fetchChar(t.value).then(r=>{ if(r) renderCmp(); }); return; }
+    if(t.dataset.pside!=null){ CMP.pts[+t.dataset.pside]=+t.value; renderCmp(); } });
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#cmp button[data-ptab],#cmp button[data-stab]"); if(!b) return;
+    if(b.dataset.ptab) CMP.ptab=b.dataset.ptab; else CMP.stab=b.dataset.stab; saveCmp(); renderCmp(); });
+}

@@ -6,7 +6,10 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 
 | Path | What it is |
 |---|---|
-| `src/page.html` | The frame of the page: head, markup, and `<!--#include … -->` lines where the styles and scripts go (not a working tracker on its own) |
+| `src/page.html` | The frame of the page: head, markup, `<!--#include … -->` lines for the two stylesheets, and the script entry (not a working tracker on its own) |
+| `src/main.js` | The script entry: loads every part, then runs each part's `init()` (its start-up code) in the original order |
+| `src/js/state.js` | The values several parts change: character shown, its rows, picker entries, path types, status history |
+| `src/js/test-hook.js` | Test build only: lets the tests read the tracker's workings. Left out of the real tracker |
 | `src/styles/page.css` | Shared wiki theme (top bar, colours, fonts) |
 | `src/styles/tracker.css` | The tracker's styles (all scoped to `#tracker`) |
 | `src/js/settings.js`, `settings-details.js` | Sheet addresses, merged chapters, combined affinities |
@@ -20,10 +23,10 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 | `src/js/compare.js` | Comparison view |
 | `src/js/views.js` | Switching views, start-up |
 | `src/js/how-panel.js` | "How the numbers work" panel |
-| `vite.config.js` | The build: puts each included file in place, unchanged |
+| `vite.config.js` | The build: puts the stylesheets in place unchanged, bundles the modules and puts the script inline (not minified) |
 | `scripts/publish.js` | Copies the build to the repo root; `--check` compares instead |
 
-The scripts share one scope (they are joined into a single `<script>` in this order), so they are not separate modules yet. That changes during the rewrite (plan step 5).
+Each part is a module: it imports what it uses from the others and exports its own names. Start-up code (event listeners, saved settings, first draw) sits in each part's `init()`, run by `main.js` in order, so nothing runs before the parts it needs are loaded.
 
 ## Commands
 
@@ -34,14 +37,14 @@ Needs Node.js 20 or newer. Once: `npm install`.
 | `npm run dev` | Opens a local copy that reloads on every save (http://localhost:5173/page.html) |
 | `npm run build` | Builds and writes `tracker-claude.html` at the repo root |
 | `npm run check` | Builds and fails if `tracker-claude.html` is not what the sources build to |
-| `npm test` | `check`, then the tests (below) |
+| `npm test` | `check`, then builds the test copy and runs the tests (below) |
 | `npm run test:update` | Builds and saves new snapshots (only after the spec says the change is intended) |
 
 After every change: `npm run build`, then commit the sources and the built file together.
 
 ## Tests
 
-In `tests/`, run in Chromium against the built `tracker-claude.html`, with the Google Sheet and the font blocked, so they always use the built-in sheet copies. They are never part of the tracker itself.
+In `tests/`, run in Chromium against the test build (`dist-test/page.html`: the same page plus the test hook), with the Google Sheet and the font blocked, so they always use the built-in sheet copies. They are never part of the tracker itself.
 
 | File | Checks |
 |---|---|

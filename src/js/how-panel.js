@@ -1,9 +1,6 @@
-(function(){ var b=document.getElementById("howBtn"), p=document.getElementById("howPanel"); if(!b||!p) return;
-  b.hidden=false;
-  b.addEventListener("click",function(){ var open=p.hidden; p.hidden=!open; b.setAttribute("aria-expanded",open?"true":"false");
-    if(open){ coreGap(); try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } } }); })();
+
 // Core/Channels table: make the gap from the Channels column to the numbers match the gap from the Core column.
-function coreGap(){ var t=document.querySelector("#tracker table.core"); if(!t||!t.offsetWidth) return;
+export function coreGap(){ var t=document.querySelector("#tracker table.core"); if(!t||!t.offsetWidth) return;
   var rows=[].slice.call(t.tBodies[0].rows), chn=[].slice.call(t.querySelectorAll(".chn"));
   function txt(c){ var r=document.createRange(); r.selectNodeContents(c); return r.getBoundingClientRect(); }
   chn.forEach(function(c){ c.style.paddingLeft=""; });
@@ -14,4 +11,12 @@ function coreGap(){ var t=document.querySelector("#tracker table.core"); if(!t||
     var pl=parseFloat(getComputedStyle(chn[0]).paddingLeft)+diff; if(pl<0) pl=0;
     chn.forEach(function(e){ e.style.paddingLeft=pl+"px"; });
   } }
-window.addEventListener("resize",coreGap);
+
+// start-up: run by main.js once every part is loaded, in the original order
+export function init(){
+  (function(){ var b=document.getElementById("howBtn"), p=document.getElementById("howPanel"); if(!b||!p) return;
+    b.hidden=false;
+    b.addEventListener("click",function(){ var open=p.hidden; p.hidden=!open; b.setAttribute("aria-expanded",open?"true":"false");
+      if(open){ coreGap(); try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } } }); })();
+  window.addEventListener("resize",coreGap);
+}

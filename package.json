@@ -6,11 +6,12 @@
     "dev": "vite",
     "build": "vite build && node scripts/publish.js",
     "check": "vite build && node scripts/publish.js --check",
-    "test": "npm run check && playwright test",
-    "test:update": "npm run build && UPDATE=1 playwright test"
+    "test": "npm run check && vite build --mode test && playwright test",
+    "test:update": "npm run build && vite build --mode test && UPDATE=1 playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
-    "vite": "^6.0.0"
+    "vite": "^6.0.0",
+    "vite-plugin-singlefile": "^2.3.4"
   }
 }

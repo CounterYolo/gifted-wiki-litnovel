@@ -1,10 +1,17 @@
+import { app } from "./state.js";
+import { COMBO_AFF } from "./settings.js";
+import { $, CORE_PTS, CORE_TYPES, VPLUS, bmcOf, bwcOf, chip, esc, fmtBmc, fmtN, row, tierOf } from "./helpers.js";
+import { MAX_TIER, ROMANS, aaOrder, baseType, pathMax, splitList } from "./engine.js";
+import { SLOT_RE, STATMODE, aaLineage, aaTierFromDetails, circ, curCut, detail, excBoon, hist, markInfo, pathHist, rewardText, rowCh, skillHistory, skillParents, spellCircle, spellHist, srcTxt, xbFor, xbFull, xbFullPlain, xbHTML, xbOff, xbPad } from "./details.js";
+import { render, sel, start } from "./picker.js";
+import { hi } from "./compare.js";
 // ---------------- rendering ----------------
-let LOGROWS=[], POINTS=[], CUR_PT={};
-const ptOf=n=>CUR_PT[n]||"B";
-const pathType=n=>{const p=ptOf(n); return p.endsWith("-M")?"M":p;};   // B, A, E or M
-const colorOf=n=>"t"+({B:1,A:3,E:4}[baseType(ptOf(n))]||1);
-const tagHTML=n=>`<span class="ptype ${colorOf(n)}">(${esc(ptOf(n))})</span>`;
-function renderStats(D){
+
+export const ptOf=n=>app.CUR_PT[n]||"B";
+export const pathType=n=>{const p=ptOf(n); return p.endsWith("-M")?"M":p;};   // B, A, E or M
+export const colorOf=n=>"t"+({B:1,A:3,E:4}[baseType(ptOf(n))]||1);
+export const tagHTML=n=>`<span class="ptype ${colorOf(n)}">(${esc(ptOf(n))})</span>`;
+export function renderStats(D){
   { const o=$("charName").selectedOptions[0]; if(o) o.textContent=D.name; } $("charClass").textContent=D.class;
   // with the boon shown apart, rows without it (Gifted) keep the same space so all the values line up
   const XB=excBoon(curCut()), pad=XB&&XB.amt&&STATMODE!=="consolidated"?xbPad():"",
@@ -89,14 +96,14 @@ function renderStats(D){
       ${pct!=null?`<div class="bar"><i class="skill" style="--c:var(--t${tierOf(g)});width:${pct}%"></i></div>`:""}</div>`}).join(""):'<div class="row empty">None yet</div>';
 }
 // Misc. Statistics: everything is worked out from the sheet rows up to the chosen chapter
-const isExternal=t=>/\b(bought|given|gift(?:ed)?)\b/i.test(String(t||""));
-function stepLosses(cut){ const H=hist(), out=[];
+export const isExternal=t=>/\b(bought|given|gift(?:ed)?)\b/i.test(String(t||""));
+export function stepLosses(cut){ const H=hist(), out=[];
   for(let k=1;k<=cut;k++){ const A=H[k-1], B=H[k];
     for(const [lst,to] of [["dormant","made dormant"],["available","unslotted back to Available"]]) for(const n of B[lst]){
       if(A[lst].includes(n)) continue; const a=(A.psteps||{})[n], b=(B.psteps||{})[n];
       if(a!=null&&b!=null&&b<a) out.push({k,n,lost:a-b,to}); } }
   return out; }
-function miscStats(cut){ const H=hist(), D=H[cut], S0=H[0];
+export function miscStats(cut){ const H=hist(), D=H[cut], S0=H[0];
   const ty=n=>String((D.ptypes||{})[n]||"").replace(/-M$/,"");
   const allP=new Set([...(D.paths?.items||[]).map(x=>x[0]),...D.dormant,...D.available,...D.completed]);
   const byT=list=>{ const o={B:0,A:0,E:0}; list.forEach(n=>{ const t=ty(n); if(t in o) o[t]++; }); return o; };
@@ -124,7 +131,7 @@ function miscStats(cut){ const H=hist(), D=H[cut], S0=H[0];
     aaSl:(D.advanced.slots||0)-(S0.advanced.slots||0), afSl:(D.affinity.slots||0)-(S0.affinity.slots||0), skSl:(D.skills.slots||0)-(S0.skills.slots||0),
     body:len(D.body)-len(S0.body), boons:len(D.boons)-len(S0.boons),
     spells:learned.length, spAff:affs.size, lost:stepLosses(cut).reduce((t,x)=>t+x.lost,0)}; }
-function renderMiscStats(){ const box=$("statsBox"); if(!box) return; const m=miscStats(curCut());
+export function renderMiscStats(){ const box=$("statsBox"); if(!box) return; const m=miscStats(curCut());
   const grp=(name,heads,rows)=>`<div class="gn gt">${name}</div>${heads.map(x=>`<div class="hd gt">${x}</div>`).join("")}`+rows.map(r=>`<div class="sl">${r[0]}</div>${r[1].map(v=>`<div class="n${v==="-"?" na":""}">${v==null?"":v}</div>`).join("")}`).join("");
   const t=o=>Object.values(o).reduce((a,b)=>a+b,0);
   const pair=(a,b)=>[a,b].map(x=>`<div${x[2]?` data-st="${x[2]}"`:""}><i>${x[0]}</i><b>${x[1]}</b></div>`).join("");
@@ -132,24 +139,24 @@ function renderMiscStats(){ const box=$("statsBox"); if(!box) return; const m=mi
     `${grp("Skill Seeds",["Earned","Acquired","Relinquished","Total"],[["obtained",[m.sd.oE,m.sd.oA,"-",m.sd.oE+m.sd.oA]],["used",[m.sd.uE,m.sd.uA,m.sd.rel,m.sd.uE+m.sd.uA+m.sd.rel]]])}`+
     `${grp("Skills",["Earned","Acquired","","Total"],[["obtained",[m.sk.oE,m.sk.oA,null,m.sk.oE+m.sk.oA]],["evolved",[m.sk.eE,m.sk.eA,null,m.sk.eE+m.sk.eA]]])}</div>`+
     `<div class="stp2">${pair(["AA&#39;s earned",m.aaE,"stat:aaearned"],["AA&#39;s evolved",m.aaEv,"stat:aaevolved"])}${pair(["AA slots added",m.aaSl,"added:aa"],["Affinity slots added",m.afSl,"added:affinity"])}${pair(["Skill slots added",m.skSl,"added:skill"],["Body features added",m.body])}${pair(["Distinct spells",m.spells,"stat:spells"],["Distinct spell affinities",m.spAff,"stat:spaff"])}${pair(["Steps lost",m.lost,"lost:all"],["Boons earned",m.boons])}</div>`; }
-function infoAdded(key,cut){ const H=hist(), get=D=>key==="aa"?D.advanced.slots:key==="affinity"?D.affinity.slots:D.skills.slots;
+export function infoAdded(key,cut){ const H=hist(), get=D=>key==="aa"?D.advanced.slots:key==="affinity"?D.affinity.slots:D.skills.slots;
   const start=get(H[0])||0, rows=[]; let prev=start;
-  for(let k=1;k<=cut;k++){ const v=get(H[k]); if(v!=null&&v!==prev){ const r=LOGROWS[k-1];
+  for(let k=1;k<=cut;k++){ const v=get(H[k]); if(v!=null&&v!==prev){ const r=app.LOGROWS[k-1];
     const why=/^status screen/i.test(r.text||"")?"status screen":[srcTxt(k),String(r.other||"").split(/,\s*(?![^()]*\))/).find(x=>SLOT_RE[key].test(x))].filter(Boolean).join(": ");
     rows.push({k,d:v-prev,why}); prev=v; } }
   const added=(get(H[cut])||0)-start, name={aa:"AA slots added",affinity:"Affinity slots added",skill:"Skill slots added"}[key];
   return `<div class="ifhead"><b>${name}</b><span class="num">${added}</span></div>
     ${rows.length?`<table class="iftab"><thead><tr><th>Ch.</th><th>Added</th><th>From</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${rowCh(x.k)}</td><td class="num">${x.d>0?"+":""}${x.d}</td><td>${esc(x.why)}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">None added yet.</p>'}`; }
-function distinctSpells(cut){ const sh=spellHist(cut);
+export function distinctSpells(cut){ const sh=spellHist(cut);
   return Object.entries(sh).map(([n,o])=>{ const e=o.ev.find(e=>e.st==="learned"||e.st==="relearned"); return e?{n,k:e.k,circle:spellCircle(n,o.circle),aff:o.aff}:null; }).filter(Boolean).sort((a,b)=>a.k-b.k); }
-function infoStatList(key,cut){ const tbl=(head,rows)=>`<table class="iftab"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+export function infoStatList(key,cut){ const tbl=(head,rows)=>`<table class="iftab"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
   const tier=n=>{ const t=aaTierInfo(n,cut); return t?` <span class="aatier">T${t}</span>`:""; };
   if(key==="unheld"){ const D=hist()[cut], L=D.unHeldSrc||[], spent=D.unSpent||[];
     return `<div class="ifhead ifcompact"><b>Unallocated, not placed yet</b><span class="num">${D.unHeld}</span></div><p class="ifdesc"><i>Where these go hasn't been revealed yet. They'll be added once a chapter says.</i></p>`
       // same layout as a stat's table: Ch. | Change | Total | From, oldest first, placed points as minus lines
       +(()=>{ let t=0; return `<table class="iftab"><thead><tr><th style="width:1%">Ch.</th><th style="width:1%">Change</th><th style="width:1%">Total</th><th>From</th></tr></thead><tbody>`+L.map(x=>({k:x.k,d:x.n,src:srcTxt(x.k)})).concat(spent.map(x=>({k:x.k,d:-x.n,src:srcTxt(x.k)+" (placed)"}))).sort((a,b)=>a.k-b.k)
         .map(x=>{ t+=x.d; return `<tr><td>${rowCh(x.k)}</td><td class="num">${x.d>0?"+":""}${x.d}</td><td class="num">${t}</td><td>${esc(x.src)}</td></tr>`; }).join("")+`</tbody></table>`; })(); }
-  if(key==="achievements"){ const L=[]; for(let k=1;k<=cut;k++){ const r=LOGROWS[k-1]; if(/^y/i.test(r.ach||"")) L.push({k,r}); }
+  if(key==="achievements"){ const L=[]; for(let k=1;k<=cut;k++){ const r=app.LOGROWS[k-1]; if(/^y/i.test(r.ach||"")) L.push({k,r}); }
     return `<div class="ifhead"><b>Achievements</b><span class="num">${L.length}</span></div>`+(L.length?tbl(["Ch.","Achievement","Rewards"],L.map(({k,r})=>`<tr><td>${rowCh(k)}</td><td>${esc(r.text||"")}</td><td>${esc(rewardText(r,r.other||"",cut)||"-")}</td></tr>`)):'<p class="muted">None yet.</p>'); }
   if(key==="aaearned"){ const L=aaEarnedList(cut);
     return `<div class="ifhead"><b>AA&#39;s earned</b><span class="num">${L.length}</span></div>`+(L.length?tbl(["Ch.","AA","From"],L.map(x=>`<tr><td>${rowCh(x.k)}</td><td class="nw">${esc(x.n)}${tier(x.n)}</td><td>${esc(srcTxt(x.k))}${x.second?" (2nd evolution of the same AA: counts as a new AA, not as an evolution)":""}</td></tr>`)):'<p class="muted">None yet.</p>'); }
@@ -168,21 +175,19 @@ function infoStatList(key,cut){ const tbl=(head,rows)=>`<table class="iftab"><th
     const title=key==="body"?"Body features added":"Boons earned";
     return `<div class="ifhead"><b>${title}</b><span class="num">${rows.length}</span></div>`+(rows.length?tbl(["Ch.",key==="body"?"Body feature":"Boon","From"],rows.map(x=>`<tr><td>${rowCh(x.k)}</td><td>${esc(x.n)}${(x.up||[]).map(u=>`<div class="muted">upgraded from ${esc(u.from)} at Ch. ${rowCh(u.k)}</div>`).join("")}</td><td>${esc(srcTxt(x.k))}${(x.up||[]).map(u=>`<div class="muted">${esc(srcTxt(u.k))}</div>`).join("")}</td></tr>`)):'<p class="muted">None yet.</p>'); }
   return ""; }
-function infoLost(key,cut){ const L=stepLosses(cut), tot=L.reduce((t,x)=>t+x.lost,0);
+export function infoLost(key,cut){ const L=stepLosses(cut), tot=L.reduce((t,x)=>t+x.lost,0);
   return `<div class="ifhead"><b>Steps lost</b><span class="num">${tot}</span></div>
     ${L.length?`<table class="iftab"><thead><tr><th>Ch.</th><th>Path</th><th>Lost</th><th>How</th></tr></thead><tbody>${L.map(x=>`<tr><td>${rowCh(x.k)}</td><td>Path of ${esc(x.n.replace(/^Path of /,""))}</td><td class="num">${x.lost}</td><td>${x.to}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">No steps lost yet.</p>'}`; }
-function formerSkills(cut){ const H=hist(), D=H[cut], cur=new Set(D.skills.items.map(x=>x[0])), seen=new Map();
+export function formerSkills(cut){ const H=hist(), D=H[cut], cur=new Set(D.skills.items.map(x=>x[0])), seen=new Map();
   for(let k=1;k<=cut;k++){ const now=new Set(H[k].skills.items.map(x=>x[0]));
     H[k-1].skills.items.forEach(x=>{ if(!now.has(x[0])&&!cur.has(x[0])) seen.set(x[0],{name:x[0],g:x[1],sl:x[5],k,from:skillHistory(x[0],k).first}); }); }
   return [...seen.values()].sort((a,b)=>a.k-b.k); }
-let SKILLTAB="available";
-(function(){ try{ const v=localStorage.getItem("skillTab"); if(["available","unavailable"].includes(v)) SKILLTAB=v; }catch(e){} })();
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#skillTabs button"); if(!b) return;
-  e.preventDefault(); SKILLTAB=b.dataset.t; try{ localStorage.setItem("skillTab",SKILLTAB); }catch(e){} render(+sel.value); });
-function li(n,t){ return `<li><span>Path of ${esc(n)}${t?`<span class="tier ${colorOf(n)}">${ROMANS[t]}</span>`:""}${tagHTML(n)}</span></li>`; }
+export let SKILLTAB="available";
+
+export function li(n,t){ return `<li><span>Path of ${esc(n)}${t?`<span class="tier ${colorOf(n)}">${ROMANS[t]}</span>`:""}${tagHTML(n)}</span></li>`; }
 // every skill seed earned or bought up to row `cut`, and what became of it
-let SEED_UNMATCHED=[];   // "given" rows that matched no seed the character still had (filled by seedList)
-function seedList(cut){ const out=[], rows=LOGROWS.slice(0,cut); SEED_UNMATCHED=[];
+export let SEED_UNMATCHED=[];   // "given" rows that matched no seed the character still had (filled by seedList)
+export function seedList(cut){ const out=[], rows=app.LOGROWS.slice(0,cut); SEED_UNMATCHED=[];
   rows.forEach((r,i)=>{ const k=i+1, txt=String(r.text||"");
     if(/^skill seed .* used/i.test(txt)) return;
     (String(r.other||"").match(/Skill Seed \([^)]+\) \([^)]+\)(, kept as a physical object)?/gi)||[]).forEach(m=>{ const t=m.match(/Skill Seed \(([^)]+)\) \(([^)]+)\)/i);
@@ -209,8 +214,8 @@ function seedList(cut){ const out=[], rows=LOGROWS.slice(0,cut); SEED_UNMATCHED=
 // Rift and dungeon paths, read the plain way from the sheet:
 //  unlocked = an item in Unlocked Paths that doesn't start with "Path of";
 //  completed = an event "Rift Path: <name>" or "Dungeon Path: <name>" (a tier numeral at the end is allowed)
-const riftKey=n=>String(n).toLowerCase().replace(/\s+(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/,"").replace(/\bthe\b/g," ").replace(/\s+/g," ").trim();
-function riftList(cut){ const out=[], by={}, rows=LOGROWS.slice(0,cut);
+export const riftKey=n=>String(n).toLowerCase().replace(/\s+(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/,"").replace(/\bthe\b/g," ").replace(/\s+/g," ").trim();
+export function riftList(cut){ const out=[], by={}, rows=app.LOGROWS.slice(0,cut);
   rows.forEach((r,i)=>{ const k=i+1;
     splitList(r.paths).forEach(n=>{ if(/^path of /i.test(n)) return; const key=riftKey(n); if(by[key]) return;
       by[key]={name:n,key,kind:/dungeon/i.test(r.text+" "+r.notes)?"Dungeon":"Rift",unlockK:k,doneK:null,tier:null}; out.push(by[key]); });
@@ -218,42 +223,40 @@ function riftList(cut){ const out=[], by={}, rows=LOGROWS.slice(0,cut);
       let x=by[key]; if(!x){ x=by[key]={name:m[2].replace(/\s+(I|II|III|IV|V|VI|VII|VIII|IX|X)$/,""),key,kind:m[1][0].toUpperCase()+m[1].slice(1).toLowerCase(),unlockK:null,doneK:null,tier:null}; out.push(x); }
       x.kind=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase(); x.doneK=k; x.tier=(m[2].match(/\s(I|II|III|IV|V|VI|VII|VIII|IX|X)$/)||[])[1]||null; } });
   return out; }
-let RIFTTAB="active";
-(function(){ try{ const v=localStorage.getItem("riftTab"); if(["active","completed"].includes(v)) RIFTTAB=v; }catch(e){} })();
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#riftTabs button"); if(!b) return;
-  e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; RIFTTAB=b.dataset.t; try{ localStorage.setItem("riftTab",RIFTTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
-function renderRift(){ const all=riftList(curCut()), groups={active:all.filter(x=>!x.doneK),completed:all.filter(x=>x.doneK)};
+export let RIFTTAB="active";
+
+export function renderRift(){ const all=riftList(curCut()), groups={active:all.filter(x=>!x.doneK),completed:all.filter(x=>x.doneK)};
   const tabs=$("riftTabs"); if(tabs) tabs.hidden=!all.length;
   document.querySelectorAll("#riftTabs button").forEach(b=>{ b.querySelector("i").textContent=groups[b.dataset.t].length; b.setAttribute("aria-pressed",b.dataset.t===RIFTTAB?"true":"false"); });
   $("riftCount").textContent=`(${all.length})`;
   const list=[...groups[RIFTTAB]].sort((a,b)=>((a.doneK||a.unlockK||0)-(b.doneK||b.unlockK||0)));   // oldest first: by completion, else by unlock
   $("riftList").innerHTML=list.length?list.map(x=>`<li><span data-rk="${esc(x.key)}">${esc(x.name)}</span><span class="sub">${x.kind} · Ch. ${rowCh(x.doneK||x.unlockK)}</span></li>`).join(""):'<li class="empty">None</li>'; }
-function infoRift(key,cut){ const x=riftList(cut).find(r=>r.key===key); if(!x) return '<p class="muted">Not unlocked yet.</p>';
-  const R=k=>LOGROWS[k-1]||{}, rew=k=>{ const r=R(k); return [r.paths,r.aa?("AA: "+r.aa):"",r.attr,r.other].filter(Boolean).join("; "); };
+export function infoRift(key,cut){ const x=riftList(cut).find(r=>r.key===key); if(!x) return '<p class="muted">Not unlocked yet.</p>';
+  const R=k=>app.LOGROWS[k-1]||{}, rew=k=>{ const r=R(k); return [r.paths,r.aa?("AA: "+r.aa):"",r.attr,r.other].filter(Boolean).join("; "); };
   const notes=[...new Set([x.unlockK,x.doneK].filter(Boolean).map(k=>R(k).notes).filter(Boolean))];
   return `<div class="ifhead"><b>${esc(x.name)}</b> <span class="aatag">${x.kind} path</span><span class="num">${x.tier||""}</span></div>
     <dl class="ifdl"><dt>Now</dt><dd>${x.doneK?"Completed":"Active"}</dd>
       ${x.unlockK?`<dt>Unlocked</dt><dd>Ch. ${rowCh(x.unlockK)}: ${esc(srcTxt(x.unlockK))}</dd>`:""}
       ${x.doneK?`<dt>Completed</dt><dd>Ch. ${rowCh(x.doneK)}${x.tier?` at tier ${x.tier}`:""}</dd><dt>Rewards</dt><dd>${esc(rew(x.doneK))||'<span class="muted">none in the sheet</span>'}</dd>`:""}
       ${notes.map(n=>`<dt>Note</dt><dd>${esc(n)}</dd>`).join("")}</dl>`; }
-function fill(id,cid,arr,html){ $(cid).textContent=`(${arr.length})`; $(id).innerHTML=arr.length?arr.map(html).join(""):'<li class="empty">None</li>'; }
+export function fill(id,cid,arr,html){ $(cid).textContent=`(${arr.length})`; $(id).innerHTML=arr.length?arr.map(html).join(""):'<li class="empty">None</li>'; }
 // Affinities Bastian can cast with: his own (T1), plus combined ones reachable through two of his affinities (T2).
 // Combined affinities (author's rule): 25% of the total of the affinities it combines.
 // Affinities scale the same way as Aether Channels (the BWC scale): Weak 100 = 1, each grade is 5x the one below
 // (Moderate 100 = 5, Strong 100 = 25, Potent 100 = 125, Perfect 100 = 625), and within a grade 100/140/170/190/200 = 1x/2x/3x/4x/5x.
 // The other way round, each part of a combined affinity someone has is 25% of that combined affinity.
 // These can fall below Weak 100 (the usual floor). Ratings are rounded down to whole numbers.
-const bmaOf=a=>bmcOf(CORE_TYPES[a.tier-1],a.v)??0;   // the grade and rating as shown
-const affAmt=a=>a.amt!=null?a.amt:(bmcOf(CORE_TYPES[a.tier-1],a.v)??0);
-const affFromAmt=x=>{ let tr=1; while(tr<5&&x>=Math.pow(5,tr)-1e-9) tr++;
+export const bmaOf=a=>bmcOf(CORE_TYPES[a.tier-1],a.v)??0;   // the grade and rating as shown
+export const affAmt=a=>a.amt!=null?a.amt:(bmcOf(CORE_TYPES[a.tier-1],a.v)??0);
+export const affFromAmt=x=>{ let tr=1; while(tr<5&&x>=Math.pow(5,tr)-1e-9) tr++;
   const f=x/Math.pow(5,tr-1); let v;
   if(f<=1) v=f*100; else { v=200; for(let k=1;k<CORE_PTS.length;k++){ const [a,fa]=CORE_PTS[k-1],[b,fb]=CORE_PTS[k]; if(f>=fa-1e-9&&f<=fb+1e-9){ v=a+(f-fa)/(fb-fa)*(b-a); break; } } }
   return {tier:tr,v:Math.floor(v+1e-9),amt:x}; };
 // an unaspected spell needs no affinity: it casts as if through a Weak 100 affinity (the least efficient there is)
-const UNASP={rank:1100,tc:"t1",tier:1,grade:"Weak",v:100,unasp:true};
-const affFor=(aff,n)=>/^unaspected$/i.test(String(n||""))?UNASP:aff[n];
-const AFF_ORDER=(a,b)=>(b[1].rank-a[1].rank)||((b[1].total??0)-(a[1].total??0))||(!!a[1].via-!!b[1].via);
-function castableAff(S){
+export const UNASP={rank:1100,tc:"t1",tier:1,grade:"Weak",v:100,unasp:true};
+export const affFor=(aff,n)=>/^unaspected$/i.test(String(n||""))?UNASP:aff[n];
+export const AFF_ORDER=(a,b)=>(b[1].rank-a[1].rank)||((b[1].total??0)-(a[1].total??0))||(!!a[1].via-!!b[1].via);
+export function castableAff(S){
   const aff={}; S.affinity.items.forEach(([n,g,v,pl])=>aff[n]={rank:tierOf(g)*1000+(v||0),tc:"t"+tierOf(g),tier:tierOf(g),grade:g,v,plus:!!pl});
   Object.entries(COMBO_AFF).forEach(([n,parts])=>{
     if(!parts.every(p=>aff[p])||aff[n]) return;
@@ -268,8 +271,8 @@ function castableAff(S){
     parts.forEach(p=>{ if(!aff[p]) aff[p]={rank:tr*1000+(v||0),tc:"t"+tr,tier:tr,grade:GRADE_AFF[tr-1],v,via:[n],total,plus:own.plus}; }); });
   return aff;
 }
-const GRADE_AFF=["Weak","Moderate","Strong","Potent","Perfect"];
-function renderDrawers(S){
+export const GRADE_AFF=["Weak","Moderate","Strong","Potent","Perfect"];
+export function renderDrawers(S){
   const tier=S.ptiers, PO={E:0,A:1,B:2,M:4};
   const byType=(a,b)=>(PO[pathType(a)]-PO[pathType(b)])||((tier[b]||0)-(tier[a]||0))||a.localeCompare(b);
   // the chapter each path went into its current state (dormant or completed; available paths show none)
@@ -288,7 +291,7 @@ function renderDrawers(S){
   // Slotted: in an AA slot now; Evolved: AA's that turned into another one; Available: earned but not slotted
   const evo=aaEvolvedCounted(curCut());
   const cutA=curCut(), when=n=>aaWhen(n,cutA), tg=n=>{ const t=aaTierInfo(n,cutA); return t?`<span class="aatier">T${t}</span>`:""; }, tt=n=>{ const t=aaTierInfo(n,cutA); return t?`: <i class="aat">T${t}</i>`:""; };
-  const ag={slotted:S.advanced.items.map(i=>({n:i[0],key:i[0],line:when(i[0])})),evolved:evo.map(e=>({n:e.from,key:e.to,firstK:(()=>{ for(let k=1;k<=cutA;k++) if(String(LOGROWS[k-1].aa||"").split(/;\s*/).some(a=>a.replace(/\s*\(.*$/,"").trim()===e.from)) return k; return null; })(),sub:`Ch. ${rowCh(e.k)}${srcTxt(e.k)?": "+srcTxt(e.k):""}`,to:e.to})),available:S.aaEarned.filter(n=>!slotted.has(n)).map(n=>({n,key:n,line:when(n)}))};
+  const ag={slotted:S.advanced.items.map(i=>({n:i[0],key:i[0],line:when(i[0])})),evolved:evo.map(e=>({n:e.from,key:e.to,firstK:(()=>{ for(let k=1;k<=cutA;k++) if(String(app.LOGROWS[k-1].aa||"").split(/;\s*/).some(a=>a.replace(/\s*\(.*$/,"").trim()===e.from)) return k; return null; })(),sub:`Ch. ${rowCh(e.k)}${srcTxt(e.k)?": "+srcTxt(e.k):""}`,to:e.to})),available:S.aaEarned.filter(n=>!slotted.has(n)).map(n=>({n,key:n,line:when(n)}))};
   const atabs=$("aaTabs"); if(atabs) atabs.hidden=!S.aaEarned.length;
   // unique AA's obtained: every AA in the Unlocked AA's column counts once, except one marked as an evolved version
   // of others (it replaces them, so it adds nothing new; several merging into one still count as their originals)
@@ -347,18 +350,16 @@ function renderDrawers(S){
   $("spells").innerHTML=list.length?[...list].sort(order).map(x=>spellLi(x,tab)).join(""):'<li class="empty">None</li>';
   LASTS=S;
 }
-let SPELLTAB="learned", LASTS=null, SEEDTAB="available", PATHTAB="dormant", AATAB="available";
-(function(){ try{ const v=localStorage.getItem("aaTab"); if(["slotted","evolved","available"].includes(v)) AATAB=v; }catch(e){} })();
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#aaTabs button"); if(!b) return;
-  e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; AATAB=b.dataset.t; try{ localStorage.setItem("aaTab",AATAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
+export let SPELLTAB="learned", LASTS=null, SEEDTAB="available", PATHTAB="dormant", AATAB="available";
+
 // when an AA was earned (and how) and, if slotted, when it was last slotted
 // an AA that is a 2nd+ evolution of an already-evolved AA counts as newly earned on its own row
-function aaIsSecondEvo(name,cut){ const used=new Set(); let res=false;
-  LOGROWS.slice(0,cut).forEach(r=>String(r.aa||"").split(/;\s*/).forEach(a=>{ const m=a.match(/^(.+?)\s*\((?:evolved version of|evolved from)\s+(.+?)\)/i); if(!m) return;
+export function aaIsSecondEvo(name,cut){ const used=new Set(); let res=false;
+  app.LOGROWS.slice(0,cut).forEach(r=>String(r.aa||"").split(/;\s*/).forEach(a=>{ const m=a.match(/^(.+?)\s*\((?:evolved version of|evolved from)\s+(.+?)\)/i); if(!m) return;
     const from=m[2].split(/\s*(?:,|\/|\band\b)\s*/i).map(x=>x.trim().toLowerCase()).filter(Boolean);
     if(m[1].trim()===name&&from.every(f=>used.has(f))) res=true; from.forEach(f=>used.add(f)); })); return res; }
-function aaWhen(name,cut){ const chain=aaIsSecondEvo(name,cut)?[name]:aaLineage(name), H=hist(); let ek=null, as=null;
-  for(let k=1;k<=cut&&!ek;k++) String(LOGROWS[k-1].aa||"").split(/;\s*/).forEach(a=>{ const n=a.replace(/\s*\(.*$/,"").trim(); if(!ek&&chain.includes(n)){ ek=k; as=n; } });
+export function aaWhen(name,cut){ const chain=aaIsSecondEvo(name,cut)?[name]:aaLineage(name), H=hist(); let ek=null, as=null;
+  for(let k=1;k<=cut&&!ek;k++) String(app.LOGROWS[k-1].aa||"").split(/;\s*/).forEach(a=>{ const n=a.replace(/\s*\(.*$/,"").trim(); if(!ek&&chain.includes(n)){ ek=k; as=n; } });
   let sk=null; for(let k=1;k<=cut;k++){ const on=H[k].advanced.items.some(i=>chain.includes(i[0])), was=H[k-1].advanced.items.some(i=>chain.includes(i[0])); if(on&&!was) sk=k; }
   const slotNow=H[cut].advanced.items.some(i=>i[0]===name);
   const how=ek?srcTxt(ek):""; const parts=[];
@@ -367,8 +368,8 @@ function aaWhen(name,cut){ const chain=aaIsSecondEvo(name,cut)?[name]:aaLineage(
   return parts; }
 // tier shown in AA Info: the Details tab first; otherwise from what earned it —
 // a basic path at X = T1, an advanced path at V = T2, an elite path at III = T3; otherwise none shown
-function aaTierInfo(name,cut){ const d=aaTierFromDetails(name); if(d) return d;
-  let src=null; for(let k=1;k<=cut&&!src;k++) if(String(LOGROWS[k-1].aa||"").split(/;\s*/).some(a=>a.replace(/\s*\(.*$/,"").trim()===name)) src=srcTxt(k);
+export function aaTierInfo(name,cut){ const d=aaTierFromDetails(name); if(d) return d;
+  let src=null; for(let k=1;k<=cut&&!src;k++) if(String(app.LOGROWS[k-1].aa||"").split(/;\s*/).some(a=>a.replace(/\s*\(.*$/,"").trim()===name)) src=srcTxt(k);
   const m=String(src||"").match(/^(Path of .+?)\s+(?:[IVX]+\s+through\s+)?([IVX]+)$/); if(!m) return null;
   const t=(hist()[cut].ptypes||{})[m[1]]||(hist()[cut].ptypes||{})[m[1].replace(/^Path of /,"")];
   return t==="B"&&m[2]==="X"?1:t==="A"&&m[2]==="V"?2:t==="E"&&m[2]==="III"?3:null; }
@@ -376,30 +377,22 @@ function aaTierInfo(name,cut){ const d=aaTierFromDetails(name); if(d) return d;
 // an AA that hadn't evolved before (it replaces that AA, so it adds nothing new). A 2nd+ AA evolved from an AA that
 // already evolved earlier (e.g. Sleight of Hand from Stealth after Invisible Presence) counts as a new AA too.
 // the Unlocked AA's column can list several, split by ";" or "," (a comma inside brackets stays: "(evolved from A, B)")
-const splitAAs=v=>String(v||"").split(/\s*[;,]\s*(?![^()]*\))/);
-function aaEarnedList(cut){ const used=new Set(), out=[];
-  LOGROWS.slice(0,cut).forEach((r,i)=>splitAAs(r.aa).forEach(a=>{ if(!a.trim()) return; const nm=a.replace(/\s*\(.*$/,"").trim();
+export const splitAAs=v=>String(v||"").split(/\s*[;,]\s*(?![^()]*\))/);
+export function aaEarnedList(cut){ const used=new Set(), out=[];
+  app.LOGROWS.slice(0,cut).forEach((r,i)=>splitAAs(r.aa).forEach(a=>{ if(!a.trim()) return; const nm=a.replace(/\s*\(.*$/,"").trim();
     const m=a.match(/\((?:evolved version of|evolved from)\s+(.+?)\)/i); if(!m){ out.push({k:i+1,n:nm}); return; }
     const from=m[1].split(/\s*(?:,|\/|\band\b)\s*/i).map(x=>x.trim().toLowerCase()).filter(Boolean);
     if(from.every(f=>used.has(f))) out.push({k:i+1,n:nm,second:true}); from.forEach(f=>used.add(f)); }));
   return out; }
-function aaEarnedCount(cut){ return aaEarnedList(cut).length; }
+export function aaEarnedCount(cut){ return aaEarnedList(cut).length; }
 // AA evolutions up to this point, from "X (evolved version of Y)" in the Unlocked AA's column; oldest first
-function aaEvolved(cut){ const out=[]; LOGROWS.slice(0,cut).forEach((r,i)=>splitAAs(r.aa).forEach(a=>{ const m=a.match(/^(.+?)\s*\((?:evolved version of|evolved from)\s+(.+?)\)/i); if(m) out.push({from:m[2].trim(),to:m[1].trim(),k:i+1}); })); return out; }
+export function aaEvolved(cut){ const out=[]; app.LOGROWS.slice(0,cut).forEach((r,i)=>splitAAs(r.aa).forEach(a=>{ const m=a.match(/^(.+?)\s*\((?:evolved version of|evolved from)\s+(.+?)\)/i); if(m) out.push({from:m[2].trim(),to:m[1].trim(),k:i+1}); })); return out; }
 // the evolutions that count: only the first from each AA (the author's rule: a second evolution of the same AA, e.g. Stealth → Third Hand
 // after Stealth → Invisible Presence, is not counted as an evolution; it still counts as a new AA earned)
-function aaEvolvedCounted(cut){ const seen=new Set(); return aaEvolved(cut).filter(e=>{ const f=e.from.toLowerCase(); if(seen.has(f)) return false; seen.add(f); return true; }); }
-(function(){ try{ const v=localStorage.getItem("pathTab"); if(["dormant","completed","available"].includes(v)) PATHTAB=v; }catch(e){} })();
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#pathTabs button"); if(!b) return;
-  e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; PATHTAB=b.dataset.t; try{ localStorage.setItem("pathTab",PATHTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
-(function(){ try{ let v=localStorage.getItem("seedTab"); if(v==="unavailable") v="used"; if(["available","used","relinquished"].includes(v)) SEEDTAB=v; }catch(e){} })();
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#seedTabs button"); if(!b) return;
-  e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; SEEDTAB=b.dataset.t; try{ localStorage.setItem("seedTab",SEEDTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
-(function(){ try{ const v=localStorage.getItem("spellTab"); if(["learned","progress","lost"].includes(v)) SPELLTAB=v; }catch(e){} })();
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#spellTabs button"); if(!b) return;
-  e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; SPELLTAB=b.dataset.t; try{ localStorage.setItem("spellTab",SPELLTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
+export function aaEvolvedCounted(cut){ const seen=new Set(); return aaEvolved(cut).filter(e=>{ const f=e.from.toLowerCase(); if(seen.has(f)) return false; seen.add(f); return true; }); }
+
 // Shrink a path name just enough that name, tier, tag and progress stay on one line; line up columns
-function alignCols(){
+export function alignCols(){
   const same=(sel)=>{ const els=[...document.querySelectorAll(sel)]; els.forEach(e=>e.style.minWidth="");
     const w=Math.max(0,...els.map(e=>e.getBoundingClientRect().width)); els.forEach(e=>e.style.minWidth=Math.ceil(w)+"px"); };
   same("#affinity .nm"); same("#advanced .nm"); same("#body .nm"); same("#skills .chipcell"); same("#skills .slots"); same("#skills .num");
@@ -410,8 +403,8 @@ function alignCols(){
   const right=Math.max(0,...same1.map(x=>x.chip.getBoundingClientRect().right));
   same1.forEach(x=>{ const gap=right-x.chip.getBoundingClientRect().right; if(gap>0) x.e.style.marginLeft=(2+gap)+"px"; });
 }
-window.addEventListener("resize",()=>alignCols());
-function fitPaths(){
+
+export function fitPaths(){
   alignCols();
   document.querySelectorAll("#paths .top, #skills .top, #stats .row").forEach(top=>{
     const nm=top.firstElementChild; if(!nm) return;
@@ -420,6 +413,29 @@ function fitPaths(){
     while(nm.scrollWidth>nm.clientWidth+1&&size>66){ size-=3; nm.style.fontSize=size+"%"; }
   });
 }
-let fitTimer; window.addEventListener("resize",()=>{clearTimeout(fitTimer);fitTimer=setTimeout(fitPaths,100)});
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitPaths());
+export let fitTimer;
 
+// start-up: run by main.js once every part is loaded, in the original order
+export function init(){
+  (function(){ try{ const v=localStorage.getItem("skillTab"); if(["available","unavailable"].includes(v)) SKILLTAB=v; }catch(e){} })();
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#skillTabs button"); if(!b) return;
+    e.preventDefault(); SKILLTAB=b.dataset.t; try{ localStorage.setItem("skillTab",SKILLTAB); }catch(e){} render(+sel.value); });
+  (function(){ try{ const v=localStorage.getItem("riftTab"); if(["active","completed"].includes(v)) RIFTTAB=v; }catch(e){} })();
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#riftTabs button"); if(!b) return;
+    e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; RIFTTAB=b.dataset.t; try{ localStorage.setItem("riftTab",RIFTTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
+  (function(){ try{ const v=localStorage.getItem("aaTab"); if(["slotted","evolved","available"].includes(v)) AATAB=v; }catch(e){} })();
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#aaTabs button"); if(!b) return;
+    e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; AATAB=b.dataset.t; try{ localStorage.setItem("aaTab",AATAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
+  (function(){ try{ const v=localStorage.getItem("pathTab"); if(["dormant","completed","available"].includes(v)) PATHTAB=v; }catch(e){} })();
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#pathTabs button"); if(!b) return;
+    e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; PATHTAB=b.dataset.t; try{ localStorage.setItem("pathTab",PATHTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
+  (function(){ try{ let v=localStorage.getItem("seedTab"); if(v==="unavailable") v="used"; if(["available","used","relinquished"].includes(v)) SEEDTAB=v; }catch(e){} })();
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#seedTabs button"); if(!b) return;
+    e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; SEEDTAB=b.dataset.t; try{ localStorage.setItem("seedTab",SEEDTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
+  (function(){ try{ const v=localStorage.getItem("spellTab"); if(["learned","progress","lost"].includes(v)) SPELLTAB=v; }catch(e){} })();
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#spellTabs button"); if(!b) return;
+    e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; SPELLTAB=b.dataset.t; try{ localStorage.setItem("spellTab",SPELLTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
+  window.addEventListener("resize",()=>alignCols());
+  window.addEventListener("resize",()=>{clearTimeout(fitTimer);fitTimer=setTimeout(fitPaths,100)});
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitPaths());
+}

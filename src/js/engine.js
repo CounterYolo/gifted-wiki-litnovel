@@ -1,47 +1,52 @@
+import { app } from "./state.js";
+import { EMBEDDED_TABLE } from "../data/bastian.js";
+import { EMBEDDED_KALIN } from "../data/kalin.js";
+import { EMBEDDED_VANA } from "../data/vana.js";
+import { tierOf } from "./helpers.js";
 // ===== Bastian tab → Bastian's status. Reads the sheet exactly as written. =====
 // Starting status (before the first row): every basic attribute 100, 10 path slots, 3 skill slots,
 // 2 advanced attribute slots, 1 affinity slot, Shadow (Strong) 100, Minor Aether Core, Weak Aether Channels.
-const START_BASTIAN = {name:"Unnamed", class:"Locked", stats:100, slots:{path:10,skill:3,aa:2,affinity:1},
+export const START_BASTIAN = {name:"Unnamed", class:"Locked", stats:100, slots:{path:10,skill:3,aa:2,affinity:1},
   affinity:[["Shadow","Strong",100]], body:[["Aether Core","Minor",100],["Aether Channels","Weak",100]]};
 // Each character: the tab it reads (gid), its built-in copy, and what it had before its first row.
 // Kalin and Vana start at birth (their born row sets core, channels, affinity and born AA's); their born slot counts
 // are worked out from their Ch. 147 totals (see the notes on their Born rows).
-const CHARS = {
+export const CHARS = {
   bastian:{gid:0,          table:()=>EMBEDDED_TABLE, gest:true,  start:START_BASTIAN},
   kalin:  {gid:1138860894, table:()=>EMBEDDED_KALIN, gest:false, start:{name:"Kalin", class:"Locked", stats:100, slots:{path:10,skill:3,aa:2,affinity:1}, affinity:[], body:[["Aether Core","Minor",100],["Aether Channels","Weak",100]]}},
   vana:   {gid:1465028385, table:()=>EMBEDDED_VANA,  gest:false, start:{name:"Vana",  class:"Locked", stats:100, slots:{path:10,skill:3,aa:3,affinity:2}, affinity:[], body:[["Aether Core","Minor",100],["Aether Channels","Weak",100]]}}};
-let CHAR = CHARS.bastian, START = START_BASTIAN;
+ 
 // AA order on the status sheet. Bastian: the order on his sheet (Gifted first, then as slotted).
 // Anyone else: AA's that are on Bastian's list come first, in his order (so the lines match his); the rest go
 // (1) AA's they were born with, (2) higher tier first, (3) higher rating first.
-let BASTIAN_AA_ORDER=null;
-function bastianAAOrder(){ if(BASTIAN_AA_ORDER) return BASTIAN_AA_ORDER;
-  const keep=START; START=START_BASTIAN; const S=newState(); rowsFromTable(EMBEDDED_TABLE).forEach(r=>applyRow(S,r)); START=keep;
+export let BASTIAN_AA_ORDER=null;
+export function bastianAAOrder(){ if(BASTIAN_AA_ORDER) return BASTIAN_AA_ORDER;
+  const keep=app.START; app.START=START_BASTIAN; const S=newState(); rowsFromTable(EMBEDDED_TABLE).forEach(r=>applyRow(S,r)); app.START=keep;
   return BASTIAN_AA_ORDER=[...S.aas.entries()].filter(([,e])=>e.slotted).sort((a,b)=>(/^(gifted|talented)$/i.test(b[0])-/^(gifted|talented)$/i.test(a[0]))||a[1].slotted-b[1].slotted).map(([n])=>n.toLowerCase()); }
-function aaOrder(items,tierOf){ if(CHAR===CHARS.bastian) return items;
+export function aaOrder(items,tierOf){ if(app.CHAR===CHARS.bastian) return items;
   const bo=bastianAAOrder(), born=new Set();
-  LOGROWS.filter(r=>/^born/i.test(r.text||"")).forEach(r=>splitList(r.aa).forEach(a=>born.add(a.replace(/\s*\(.*$/,"").trim().toLowerCase())));
+  app.LOGROWS.filter(r=>/^born/i.test(r.text||"")).forEach(r=>splitList(r.aa).forEach(a=>born.add(a.replace(/\s*\(.*$/,"").trim().toLowerCase())));
   const bi=n=>{ const i=bo.indexOf(String(n).toLowerCase()); return i<0?1e9:i; };
   return [...items].sort((a,b)=>(bi(a[0])-bi(b[0]))||(born.has(b[0].toLowerCase())-born.has(a[0].toLowerCase()))||((tierOf(b[0])||0)-(tierOf(a[0])||0))||((+b[1]||0)-(+a[1]||0))); }
 // Used only when neither the progress numbers nor the Notes say what kind of path it is
-const KNOWN_TYPES = {E:["Exceptionalism","Aether Exceptionalism","Physical Exceptionalism","Social Exceptionalism","Academic Exceptionalism","Infiltration","Shadowing","Thievery"],
+export const KNOWN_TYPES = {E:["Exceptionalism","Aether Exceptionalism","Physical Exceptionalism","Social Exceptionalism","Academic Exceptionalism","Infiltration","Shadowing","Thievery"],
   A:["the Completionist","Stealth","Aethersensitivity","Obscuring Shadow","Aether Control","Bargaining","Lockpicking","Spying",
      "Ambushing","Swords","the Bloody Axe","Weapon Mastery"], "B-M":["Soulstealing"]};
-const STEP_MAX = {B:[10,25,50,100,250,500,1000,2500,5000,10000,10000], A:[10,50,200,500,1000,1000], E:[10,100,500,500]};
-const MAX_TIER = {B:10, A:5, E:3};
-const ROMANS = ["","I","II","III","IV","V","VI","VII","VIII","IX","X"];
-const ROM = "(X|IX|VIII|VII|VI|V|IV|III|II|I)";
-const BASIC = ["Strength","Stamina","Coordination","Mental","Aether"];
-const GRADES = ["Minor","Lesser","Greater","Superior","Exalted","Basic","Adept","Advanced","Elite","Master","Weak","Moderate","Strong","Potent","Perfect"];
-const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s;
-const baseType = t => (t || "B").split("-")[0];
-const pathMax = (t, tier) => { const tab = STEP_MAX[baseType(t)] || STEP_MAX.B; return tab[Math.min(tier, tab.length - 1)]; };
+export const STEP_MAX = {B:[10,25,50,100,250,500,1000,2500,5000,10000,10000], A:[10,50,200,500,1000,1000], E:[10,100,500,500]};
+export const MAX_TIER = {B:10, A:5, E:3};
+export const ROMANS = ["","I","II","III","IV","V","VI","VII","VIII","IX","X"];
+export const ROM = "(X|IX|VIII|VII|VI|V|IV|III|II|I)";
+export const BASIC = ["Strength","Stamina","Coordination","Mental","Aether"];
+export const GRADES = ["Minor","Lesser","Greater","Superior","Exalted","Basic","Adept","Advanced","Elite","Master","Weak","Moderate","Strong","Potent","Perfect"];
+export const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s;
+export const baseType = t => (t || "B").split("-")[0];
+export const pathMax = (t, tier) => { const tab = STEP_MAX[baseType(t)] || STEP_MAX.B; return tab[Math.min(tier, tab.length - 1)]; };
 
 // Column finder: matches the tab's headers, case-insensitive
-const COLS = {ch:/^chapter/i, age:/^age/i, text:/^achievements?\b.*progress/i, paths:/unlocked paths/i, aa:/unlocked (advanced|aa)/i,
+export const COLS = {ch:/^chapter/i, age:/^age/i, text:/^achievements?\b.*progress/i, paths:/unlocked paths/i, aa:/unlocked (advanced|aa)/i,
   attr:/attribute increases/i, other:/other rewards/i, notes:/^notes?$/i, prog:/^path progress/i, status:/^status/i,
   ach:/^(system )?achievement\??$/i};
-function rowsFromTable(table){
+export function rowsFromTable(table){
   const head = table[0].map(h => String(h || "").trim()), idx = {};
   for (const k in COLS) idx[k] = head.findIndex(h => COLS[k].test(h));
   return table.slice(1).map(r => { const o = {}; for (const k in idx) o[k] = idx[k] >= 0 ? String(r[idx[k]] ?? "").trim() : "";
@@ -55,66 +60,66 @@ function rowsFromTable(table){
     return o; })
     .filter(o => o.ch !== null && !isNaN(o.ch) && (o.text || o.paths || o.aa || o.attr || o.other || o.prog || o.status));
 }
-const splitList = s => (s || "").split(/[,;](?![^()]*\))/).map(x => x.trim()).filter(Boolean);
+export const splitList = s => (s || "").split(/[,;](?![^()]*\))/).map(x => x.trim()).filter(Boolean);
 // where an Unallocated reward went: "Aethersensing" (all of it) or "Aethersensing +2, Aether Manipulation +1"
-function unParts(tgt, v){ const ps = String(tgt || "").split(/\s*,\s*/).map(x => x.match(/^(.+?)\s*\+\s*(\d+)$/)).filter(Boolean);
+export function unParts(tgt, v){ const ps = String(tgt || "").split(/\s*,\s*/).map(x => x.match(/^(.+?)\s*\+\s*(\d+)$/)).filter(Boolean);
   return ps.length ? ps.map(m => [m[1].trim(), +m[2]]) : [[String(tgt || "").trim(), v]]; }
-const num = s => +String(s).replace(/,/g, "");
+export const num = s => +String(s).replace(/,/g, "");
 
-const GRADE_SLOTS = {Minor:1, Lesser:2, Greater:4, Superior:8};
-function newState(){
-  const S = {name:START.name, cls:START.class, stats:Object.fromEntries(BASIC.map(b => [b, START.stats])), slots:{...START.slots},
+export const GRADE_SLOTS = {Minor:1, Lesser:2, Greater:4, Superior:8};
+export function newState(){
+  const S = {name:app.START.name, cls:app.START.class, stats:Object.fromEntries(BASIC.map(b => [b, app.START.stats])), slots:{...app.START.slots},
     paths:new Map(), aas:new Map(), aff:new Map(), body:new Map(), boons:[], skills:new Map(), spells:new Map(), ach:[], seq:0};
-  START.affinity.forEach(([n,g,v]) => S.aff.set(n, {grade:g, value:v}));
-  START.body.forEach(([n,g,v]) => S.body.set(n, {grade:g, value:v}));
+  app.START.affinity.forEach(([n,g,v]) => S.aff.set(n, {grade:g, value:v}));
+  app.START.body.forEach(([n,g,v]) => S.body.set(n, {grade:g, value:v}));
   return S;
 }
-function typeFromNotes(name, notes, single){
+export function typeFromNotes(name, notes, single){
   const segs = (notes || "").toLowerCase().split(/[,;]/);
   const first = name.replace(/^the /i, "").split(/[\s-]/)[0].toLowerCase();
   for (const sg of segs){ const m = sg.match(/\b(basic|advanced|elite|mutated)\b[^,;]*\bpaths?\b/); if (!m) continue;
     if (single || sg.includes(first)) return {basic:"B", advanced:"A", elite:"E", mutated:"B-M"}[m[1]]; }
   return null;
 }
-function knownType(n){ for (const t in KNOWN_TYPES) if (KNOWN_TYPES[t].includes(n)) return t; return null; }
-const stem = n => n.toLowerCase().replace(/(ing|e)$/, "");
-function getPath(S, n){
+export function knownType(n){ for (const t in KNOWN_TYPES) if (KNOWN_TYPES[t].includes(n)) return t; return null; }
+export const stem = n => n.toLowerCase().replace(/(ing|e)$/, "");
+export function getPath(S, n){
   let p = S.paths.get(n);
   if (!p){ for (const [k, v] of S.paths) if (stem(k) === stem(n)){ if (n.length < k.length){ S.paths.delete(k); v.name = n; S.paths.set(n, v); } return v; } }
   if (!p){ p = {name:n, tier:0, steps:0, approx:false, type:null, typeSrc:0, slotted:0, maxo:null, first:++S.seq, seenCh:S.curCh}; S.paths.set(n, p); }
   return p;
 }
-function setType(p, t, strength){ if (t && strength >= p.typeSrc){ p.type = t; p.typeSrc = strength; } }
-function pathName(s){ const m = s.match(/^Path of (.+?)(?:\s*\((B|A|E|B-M|A-M|E-M)\))?$/i); return m ? {name:m[1].trim(), tag:m[2] ? m[2].toUpperCase() : null} : null; }
-function findKey(map, n){ for (const k of map.keys()) if (k.toLowerCase() === n.toLowerCase()) return k; return null; }
+export function setType(p, t, strength){ if (t && strength >= p.typeSrc){ p.type = t; p.typeSrc = strength; } }
+export function pathName(s){ const m = s.match(/^Path of (.+?)(?:\s*\((B|A|E|B-M|A-M|E-M)\))?$/i); return m ? {name:m[1].trim(), tag:m[2] ? m[2].toUpperCase() : null} : null; }
+export function findKey(map, n){ for (const k of map.keys()) if (k.toLowerCase() === n.toLowerCase()) return k; return null; }
 // unslotting a path loses the progress past its last earned tier (VIII earned at 2500 with 2504 -> 2500);
 // a path with no tier yet goes back to 0 (and so to Available, not Dormant)
 // a "+N" steps reward: Talented/Gifted adds its bonus on top, unless N already includes it
 // (N splits into a usual reward amount plus the bonus, e.g. +12 = 10 + 20%). Exceptionalism gets no bonus.
-const REWARD_BASES = [5,10,20,25,40,50,100,150,200,250,300,400,500,750,1000,2000,2500,4000,5000];   // usual reward sizes before the Talented/Gifted bonus
-function stepBonusPct(S){ for (const [n, t] of [["Gifted",3],["Talented",2]]){ const k = findKey(S.aas, n); const e = k && S.aas.get(k); if (e && e.slotted) return Math.floor(10 * 2 ** (t - 1) * e.value / 100 + 1e-9); } return 0; }
-function rewardStepsE(S, path, N){ if (/Exceptionalism/i.test(path)) return N; const pct = stepBonusPct(S); if (!pct) return N;
+export const REWARD_BASES = [5,10,20,25,40,50,100,150,200,250,300,400,500,750,1000,2000,2500,4000,5000];   // usual reward sizes before the Talented/Gifted bonus
+export function stepBonusPct(S){ for (const [n, t] of [["Gifted",3],["Talented",2]]){ const k = findKey(S.aas, n); const e = k && S.aas.get(k); if (e && e.slotted) return Math.floor(10 * 2 ** (t - 1) * e.value / 100 + 1e-9); } return 0; }
+export function rewardStepsE(S, path, N){ if (/Exceptionalism/i.test(path)) return N; const pct = stepBonusPct(S); if (!pct) return N;
   if (REWARD_BASES.some(b => b < N && Math.floor(b * (100 + pct) / 100 + 1e-9) === N)) return N;
   return Math.floor(N * (100 + pct) / 100 + 1e-9); }
 // row k made path n dormant with its steps kept ("Unslotted (steps kept): Path of n")
-const keptRow=(k,n)=>{ const r=(typeof LOGROWS!=="undefined"&&LOGROWS[k-1])||{}; return splitList(r.status).some(x=>{ const m=String(x).match(/^unslotted\s*\(steps kept\):?\s*(.+)$/i), pn=m&&pathName(m[1].trim()); return pn&&pn.name===n; }); };
+export const keptRow=(k,n)=>{ const r=(typeof app.LOGROWS!=="undefined"&&app.LOGROWS[k-1])||{}; return splitList(r.status).some(x=>{ const m=String(x).match(/^unslotted\s*\(steps kept\):?\s*(.+)$/i), pn=m&&pathName(m[1].trim()); return pn&&pn.name===n; }); };
 // keep: made dormant with its steps kept (Favoured Completionist boon), so nothing past the last tier is lost
-function slotPath(S, p, on, keep){
+export function slotPath(S, p, on, keep){
   if (!on && p.slotted && !keep){ const tab = STEP_MAX[baseType(p.type || "B")] || STEP_MAX.B; p.steps = p.tier > 0 ? tab[Math.min(p.tier - 1, tab.length - 1)] : 0; p.approx = false; }
   p.slotted = on ? ++S.seq : 0; }
 
 // "+" on a path's or skill's number when the chapter shown has no progress callout for it (the real number is at least that).
 // Completionist, Exceptionalism and Soulstealing (renamed Fate Manipulation in Ch. 190) never get it.
-const staleSteps = (S, p) => !/^(the )?Completionist$|^Exceptionalism$|^Soulstealing$|^Fate Manipulation$/i.test(p.name) && p.seenCh !== S.curCh;
+export const staleSteps = (S, p) => !/^(the )?Completionist$|^Exceptionalism$|^Soulstealing$|^Fate Manipulation$/i.test(p.name) && p.seenCh !== S.curCh;
 // spell versions: "Shadow Copy v2" -> ["Shadow Copy", 2]; "Shadow Copy" -> ["Shadow Copy", null]
-const splitVer = n => { const m = String(n).trim().match(/^(.+?)\s+v(\d+)$/i); return m ? [m[1].trim(), +m[2]] : [String(n).trim(), null]; };
+export const splitVer = n => { const m = String(n).trim().match(/^(.+?)\s+v(\d+)$/i); return m ? [m[1].trim(), +m[2]] : [String(n).trim(), null]; };
 // "Started learning X v2" when v1 is known = learning an improved version; "Learned X v2" then = the improved version learned
-const verStatus = (word, vv, prev) => { let st = String(word).toLowerCase();
+export const verStatus = (word, vv, prev) => { let st = String(word).toLowerCase();
   if (vv && vv > 1){ if (st === "learning" && (prev === "learned" || prev === "relearning")) st = "relearning";
     else if (st === "learned" && (prev === "relearning" || prev === "learned")) st = "relearned"; }
   else if (st === "learned" && prev === "relearning") st = "relearned";   // "Learned X" while an improved version was being learned
   return st; };
-function applyRow(S, r){
+export function applyRow(S, r){
   const notes = r.notes || "";
   S.curCh = String(r.ch ?? "");   // the chapter of this row: steps stated in it are exact for that chapter
   S.rowK = (S.rowK || 0) + 1;     // this row's number (1 = first row)
@@ -203,8 +208,8 @@ function applyRow(S, r){
   splitList(r.status).forEach(x => applyStatus(S, x));
   if (/^y/i.test(r.ach || "")) S.ach.push({text:t, ch:r.ch});
 }
-const RENAME_RE = /^renamed:?\s*(.+?)\s+(?:to|→)\s+(.+)$/i;
-function applyStatus(S, x){
+export const RENAME_RE = /^renamed:?\s*(.+?)\s+(?:to|→)\s+(.+)$/i;
+export function applyStatus(S, x){
   let m;
   if (/^status screen/i.test(x)) return;
   // "Unslotted (steps kept): Path of X" = made dormant without losing steps (Favoured Completionist boon)
@@ -255,7 +260,7 @@ function applyStatus(S, x){
     if (g) s.grade = g; if (v != null){ s.value = v; s.approx = ap; s.seenCh = S.curCh; } if (sl) s.slots = sl; S.skills.set(k, s); }
   else { k = findKey(S.aas, n) || n; const e = S.aas.get(k) || {value:100, slotted:0, first:++S.seq}; if (v != null) e.value = v; S.aas.set(k, e); }
 }
-function snapshot(S){
+export function snapshot(S){
   const D = {name:S.name, class:S.cls, basic:BASIC.map(b => [b, S.stats[b]])};
   const aas = [...S.aas.entries()];
   D.advanced = {slots:S.slots.aa, items:aas.filter(([, e]) => e.slotted).sort((a, b) => (/^(gifted|talented)$/i.test(b[0]) - /^(gifted|talented)$/i.test(a[0])) || a[1].slotted - b[1].slotted).map(([n, e]) => [n, e.value])};
@@ -280,6 +285,10 @@ function snapshot(S){
   D.achievements = [...S.ach];
   return D;
 }
-function computeStatus(rows, cut){ const S = newState(); rows.slice(0, cut).forEach(r => applyRow(S, r)); return snapshot(S); }
-if (typeof module !== "undefined") module.exports = {rowsFromTable, computeStatus, newState, applyRow, snapshot, pathMax, ROMANS};
+export function computeStatus(rows, cut){ const S = newState(); rows.slice(0, cut).forEach(r => applyRow(S, r)); return snapshot(S); }
 
+// start-up: run by main.js once every part is loaded, in the original order
+export function init(){
+  app.CHAR = CHARS.bastian;
+  app.START = START_BASTIAN;
+}
