@@ -2,7 +2,7 @@ import { app } from "./state.js";
 import { COMBO_AFF } from "./settings.js";
 import { EMBEDDED_DETAILS } from "../data/details.js";
 import { $, CORE_TYPES, bmcOf, bwcOf, chip, esc, fmtAge, fmtBmc, row, tierOf } from "./helpers.js";
-import { CHARS, RENAME_RE, REWARD_BASES, ROMANS, applyRow, cap, keptRow, newState, pathName, snapshot, splitList, splitVer, unParts, verStatus } from "./engine.js";
+import { AA_TIERS, CHARS, RENAME_RE, REWARD_BASES, ROMANS, applyRow, cap, keptRow, newState, pathName, snapshot, splitList, splitVer, unParts, verStatus, xpBonusPct } from "./engine.js";
 import { aaIsSecondEvo, affFor, bmaOf, castableAff, infoAdded, infoLost, infoRift, infoStatList, seedList, tagHTML } from "./render.js";
 import { render, sel, start } from "./picker.js";
 import { CMP, CMP_CUTS, inCtx, isGiftedType, renderCmp } from "./compare.js";
@@ -65,8 +65,7 @@ export const bonusAt=k=>{ const B=hist()[k-1], g=B&&B.advanced.items.find(a=>/^(
 export const fmt2=x=>+(+x).toFixed(2);
 export const splitTxt=(base,b)=>{ const add=base*b.pct/100, tot=base+add, fl=Math.floor(tot+1e-9);
   return b.pct?`${base} base + ${fmt2(add)} (${esc(b.n)} ${b.v}, +${b.pct}%) = ${fmt2(tot)}${Math.abs(fl-tot)>1e-9?" → "+fl:""}`:`${base} base (no Talented/Gifted bonus yet)`; };
-export const BASES=REWARD_BASES;   // one list of usual reward sizes for both the engine and the popups
-export const inferBase=(N,pct)=>{ if(!pct) return null; for(const b of BASES) if(b<N&&Math.floor(b*(100+pct)/100+1e-9)===N) return b; return null; };
+export const inferBase=(N,pct)=>{ if(!pct) return null; for(const b of REWARD_BASES) if(b<N&&Math.floor(b*(100+pct)/100+1e-9)===N) return b; return null; };
 // an explicit "+N" reward split into the usual base and the Talented/Gifted part
 export function rewardSplit(k,path,N){ const b=bonusAt(k);
   if(/Exceptionalism/i.test(path)) return {full:`reward +${N}`,short:""};
@@ -156,9 +155,8 @@ export function boonAt(k){ const r=app.LOGROWS[k-1]; if(!r) return []; const out
 export const boonPart=(k,names)=>boonAt(k).filter(b=>names.includes(b.stat)||(b.target&&names.includes(b.target))).map(b=>[b.boon,b.n]);
 export const splitNote=(d,parts)=>parts.length?"includes "+parts.map(([b,n])=>`${b} ${sgn(n)}`).join(", "):"";
 // AA tiers (see How the numbers work)
-export const AA_TIERS={talented:2,gifted:3,aethersensing:1,"aether manipulation":1,"aether talented":1,"physically talented":1,"socially talented":1,"aether gifted":2,"physically gifted":2,"socially gifted":2};
 export function aaTierFromDetails(n){ const d=typeof detail==="function"&&detail("Advanced Attribute",n), m=d&&String(d.grade).match(/^T(\d+)/i); return m?+m[1]:null; }
-export const aaPct=(n,v)=>{ if(!/^(talented|gifted)$/i.test(String(n).trim())) return null; const t=AA_TIERS[String(n).toLowerCase()]||aaTierFromDetails(n); return t&&isFinite(+v)?Math.floor(10*2**(t-1)*(+v)/100+1e-9):null; };
+export const aaPct=(n,v)=>{ if(!/^(talented|gifted)$/i.test(String(n).trim())) return null; const t=AA_TIERS[String(n).toLowerCase()]||aaTierFromDetails(n); return t&&isFinite(+v)?xpBonusPct(t,+v):null; };
 export function aaLineage(name){ const back={}; app.LOGROWS.forEach(r=>String(r.aa||"").split(/;\s*/).forEach(a=>{ const m=a.match(/^(.+?)\s*\((?:evolved version of|evolved from)\s+(.+?)\)/i); if(m) back[m[1].trim()]=m[2].trim(); }));
   const chain=[name]; while(back[chain[0]]) chain.unshift(back[chain[0]]); return chain; }
 

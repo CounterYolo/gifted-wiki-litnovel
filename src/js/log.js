@@ -1,6 +1,6 @@
 import { app } from "./state.js";
 import { esc, isNum } from "./helpers.js";
-import { RENAME_RE, ROMANS, computeStatus, keptRow, pathName, splitList } from "./engine.js";
+import { RENAME_RE, ROMANS, SEED_GRADE_RANK, computeStatus, keptRow, pathName, splitList } from "./engine.js";
 import { SEED_UNMATCHED, aaEvolved, aaEvolvedCounted, affFor, castableAff, seedList } from "./render.js";
 import { hist, spellCircle } from "./details.js";
 import { render, sel } from "./picker.js";
@@ -26,7 +26,7 @@ export function chapterSummaryHTML(first,last,es){
   add("Paths renamed",renamed.map(([o,n])=>`Path of ${o} → Path of ${n}`));
   // skill seeds given away or sold in these rows, each on its own
   { seedList(last); add("Skill seed rows with no matching seed",SEED_UNMATCHED.filter(u=>u.k>first&&u.k<=last).map(u=>`${u.text}: no seed of that type and grade was left to give`)); }
-  add("Skill seeds relinquished",seedList(last).filter(x=>(x.state==="given"||x.state==="sold")&&x.relK>first&&x.relK<=last).sort((a,b)=>{ const R={minor:0,lesser:1,greater:2,superior:3,perfect:4}; return String(a.type).localeCompare(String(b.type))||((R[String(a.grade).toLowerCase()]??9)-(R[String(b.grade).toLowerCase()]??9)); }).map(x=>`${x.label}: ${x.res.replace(/^Kept as a physical object, /,"").replace(/ Ch\. \d+:?/,"")}`));
+  add("Skill seeds relinquished",seedList(last).filter(x=>(x.state==="given"||x.state==="sold")&&x.relK>first&&x.relK<=last).sort((a,b)=>{ const R=SEED_GRADE_RANK; return String(a.type).localeCompare(String(b.type))||((R[String(a.grade).toLowerCase()]??9)-(R[String(b.grade).toLowerCase()]??9)); }).map(x=>`${x.label}: ${x.res.replace(/^Kept as a physical object, /,"").replace(/ Ch\. \d+:?/,"")}`));
   // paths
   const known=S=>new Set([...S.paths.items.map(p=>p[0]),...S.dormant,...S.available,...S.completed]);
   const kA=known(A); add("Paths unlocked",[...known(B)].filter(n=>!kA.has(n)).map(n=>"Path of "+n));

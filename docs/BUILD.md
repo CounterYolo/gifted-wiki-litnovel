@@ -15,7 +15,7 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 | `src/js/settings.js`, `settings-details.js` | Sheet addresses, merged chapters, combined affinities |
 | `src/data/bastian.js`, `details.js`, `kalin.js`, `vana.js` | Built-in copies of the four sheet tabs (used when the sheet can't be reached) |
 | `src/js/helpers.js` | Grade scales, capacity maths, small helpers |
-| `src/js/engine.js` | Reads the sheet rows into the status at each row |
+| `src/js/engine.js` | Reads the sheet rows into the status at each row: one reader per column (`applyRow`) and per kind of status line (`applyStatus`); also the shared rule tables (AA tiers, XP bonus, reward sizes, seed grade order) |
 | `src/js/render.js` | Draws the status card and drawers |
 | `src/js/log.js` | The log and chapter summaries |
 | `src/js/details.js` | Popups, Realm Paragon, step sources |

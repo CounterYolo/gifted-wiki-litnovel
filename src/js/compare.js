@@ -1,9 +1,9 @@
 import { app } from "./state.js";
 import { COMBO_AFF, SHEET_CSV } from "./settings.js";
 import { $, bmcOf, bwcOf, esc, fmtBmc, parseCSV, row, tierOf } from "./helpers.js";
-import { CHARS, aaOrder, baseType, cap, rowsFromTable } from "./engine.js";
+import { AA_TIERS, CHARS, aaOrder, baseType, cap, rowsFromTable } from "./engine.js";
 import { AFF_ORDER, aaTierInfo, bmaOf, castableAff, formerSkills, li, miscStats, riftList } from "./render.js";
-import { AA_TIERS, STATMODE, aaTierFromDetails, excBoon, hist, xbFor, xbFull, xbFullPlain, xbHTML, xbOff, xbPad } from "./details.js";
+import { STATMODE, aaTierFromDetails, excBoon, hist, xbFor, xbFull, xbFullPlain, xbHTML, xbOff, xbPad } from "./details.js";
 import { buildPoints, sel } from "./picker.js";
 // ================= COMPARISON VIEW =================
 // Two characters side by side, each worked out with the same engine as the status view (their own rows, their own start).

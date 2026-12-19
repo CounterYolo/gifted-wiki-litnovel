@@ -96,8 +96,15 @@ export function findKey(map, n){ for (const k of map.keys()) if (k.toLowerCase()
 // a path with no tier yet goes back to 0 (and so to Available, not Dormant)
 // a "+N" steps reward: Talented/Gifted adds its bonus on top, unless N already includes it
 // (N splits into a usual reward amount plus the bonus, e.g. +12 = 10 + 20%). Exceptionalism gets no bonus.
+// AA tiers known from the story (SPEC 2.2): the narrow Talented AAs are T1, their Gifted upgrades T2; other AAs take theirs from the Details tab
+export const AA_TIERS = {talented:2, gifted:3, aethersensing:1, "aether manipulation":1,
+  "aether talented":1, "physically talented":1, "socially talented":1, "aether gifted":2, "physically gifted":2, "socially gifted":2};
+// Talented / Gifted XP bonus in whole percent (SPEC 2.2): T1 is 10%, each tier doubles, scaled by rating / 100, rounded down
+export const xpBonusPct = (tier, rating) => Math.floor(10 * 2 ** (tier - 1) * rating / 100 + 1e-9);
+// seed grades, lowest first (sorting skill seeds)
+export const SEED_GRADE_RANK = {minor:0, lesser:1, greater:2, superior:3, perfect:4};
 export const REWARD_BASES = [5,10,20,25,40,50,100,150,200,250,300,400,500,750,1000,2000,2500,4000,5000];   // usual reward sizes before the Talented/Gifted bonus
-export function stepBonusPct(S){ for (const [n, t] of [["Gifted",3],["Talented",2]]){ const k = findKey(S.aas, n); const e = k && S.aas.get(k); if (e && e.slotted) return Math.floor(10 * 2 ** (t - 1) * e.value / 100 + 1e-9); } return 0; }
+export function stepBonusPct(S){ for (const n of ["Gifted","Talented"]){ const k = findKey(S.aas, n); const e = k && S.aas.get(k); if (e && e.slotted) return xpBonusPct(AA_TIERS[n.toLowerCase()], e.value); } return 0; }
 export function rewardStepsE(S, path, N){ if (/Exceptionalism/i.test(path)) return N; const pct = stepBonusPct(S); if (!pct) return N;
   if (REWARD_BASES.some(b => b < N && Math.floor(b * (100 + pct) / 100 + 1e-9) === N)) return N;
   return Math.floor(N * (100 + pct) / 100 + 1e-9); }
@@ -119,18 +126,33 @@ export const verStatus = (word, vv, prev) => { let st = String(word).toLowerCase
     else if (st === "learned" && (prev === "relearning" || prev === "learned")) st = "relearned"; }
   else if (st === "learned" && prev === "relearning") st = "relearned";   // "Learned X" while an improved version was being learned
   return st; };
+// ===== Reading one sheet row (SPEC 1.4 to 1.10). applyRow runs one reader per column, in this order. =====
 export function applyRow(S, r){
   const notes = r.notes || "";
   S.curCh = String(r.ch ?? "");   // the chapter of this row: steps stated in it are exact for that chapter
   S.rowK = (S.rowK || 0) + 1;     // this row's number (1 = first row)
-  // 1. unlocked paths
+  readUnlockedPaths(S, r, notes);                               // E
+  readUnlockedAAs(S, r, notes);                                 // F
+  const rowPath = readEvent(S, r);                              // D
+  splitList(r.attr).forEach(x => readAttribute(S, x));          // G
+  splitList(r.other).forEach(x => readReward(S, x, notes));     // H
+  readSwitchOut(S, r, notes, rowPath);                          // H or I
+  splitList(r.prog).forEach(x => readProgress(S, x));           // J
+  splitList(r.status).forEach(x => applyStatus(S, x));          // K
+  if (/^y/i.test(r.ach || "")) S.ach.push({text:r.text || "", ch:r.ch});   // C
+}
+
+// E: unlocked paths. Paths unlocked by completing a basic path (its X) are advanced; by completing an advanced path (its V), elite.
+function readUnlockedPaths(S, r, notes){
   const unl = splitList(r.paths).map(pathName).filter(Boolean);
-  // paths unlocked by completing a basic path (its X) are advanced; by completing an advanced path (its V), elite
   const done = (r.text || "").match(/^Path of (.+?) (?:[IVX]+ through )?(X|V)(?=\s|\(|$)/);
   let unlType = null;
   if (done){ if (done[2] === "X") unlType = "A"; else { const cp = findKey(S.paths, done[1].trim()); const ct = cp && (S.paths.get(cp).type || knownType(cp)); if (ct === "A") unlType = "E"; } }
   unl.forEach(u => { const p = getPath(S, u.name); if (u.tag) setType(p, u.tag, 3); setType(p, typeFromNotes(u.name, notes, unl.length === 1), 2); if (unlType) setType(p, unlType, 1); });
-  // 2. advanced attributes
+}
+
+// F: unlocked AAs; "X (evolved version of Y)" takes over Y's value and slot
+function readUnlockedAAs(S, r, notes){
   splitList(r.aa).forEach(a => {
     const m = a.match(/^(.+?)(?:\s*\((?:evolved version of|evolved from)\s+(.+?)\))?$/i), n = m[1].trim();
     let e = {value:100, slotted:0, first:++S.seq};
@@ -138,7 +160,10 @@ export function applyRow(S, r){
     if (/immediately taken|taken immediately/i.test(notes) || new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + " slotted on the", "i").test(notes)) e.slotted = e.slotted || ++S.seq;
     S.aas.set(n, e);
   });
-  // 3. the event text: path tiers and evolved skills
+}
+
+// D: the event: a path tier reached, or a skill that evolved at the end of a path. Returns the row's path, if any.
+function readEvent(S, r){
   const t = r.text || "";
   let rowPath = null;
   const pm = t.match(new RegExp("^Path of (.+?) " + ROM + "(?: through " + ROM + ")?(?=\\s|\\(|$)"));
@@ -151,103 +176,109 @@ export function applyRow(S, r){
   const ev = t.match(/^(.+?)\s*\((\w+)\)\s*at end of path,?\s*evolved/i);
   if (ev){ const nm = ev[1].trim(), last = nm.split(" ").pop().toLowerCase();
     const k = findKey(S.skills, nm) || [...S.skills.keys()].find(x => x.split(" ").pop().toLowerCase() === last); if (k) S.skills.delete(k); }
-  // 4. attribute increases
-  splitList(r.attr).forEach(x => {
-    const m = x.match(/^(.+?)\s*\+\s*(\d+)\s*(?:\((.+?)\))?$/); if (!m) return;
-    const n = m[1].trim(), v = +m[2], tgt = (m[3] || "").trim();
-    if (BASIC.includes(cap(n)) && n.split(" ").length === 1) S.stats[cap(n)] += v;
-    else if (/^unallocated$/i.test(n) && /not yet allocated|unallocated for now|held/i.test(tgt)){ S.unHeld = (S.unHeld || 0) + v; (S.unHeldSrc = S.unHeldSrc || []).push({k:S.rowK, n:v}); }
-    else if (/^allocated$/i.test(n)){   // "Allocated +5 (Aethersensing +3, Strength +2)": puts held Unallocated stats in place
-      S.unHeld = Math.max(0, (S.unHeld || 0) - v); (S.unSpent = S.unSpent || []).push({k:S.rowK, n:v});
-      unParts(tgt, v).forEach(([t, q]) => { if (BASIC.includes(cap(t))) S.stats[cap(t)] += q; else { const k = findKey(S.aas, t); if (k) S.aas.get(k).value += q; } }); }
-    else if (/^unallocated$/i.test(n)){ const parts = unParts(tgt, v);
-      parts.forEach(([t, q]) => { const k = findKey(S.aas, t) || findKey(S.aas, "Gifted") || findKey(S.aas, "Talented"); if (k) S.aas.get(k).value += q; }); }
-    else if (/ affinity$/i.test(n)){ const a = S.aff.get(n.replace(/ affinity$/i, "")) || {grade:null, value:100}; a.value += v; S.aff.set(n.replace(/ affinity$/i, ""), a); }
-    else { const k = findKey(S.aas, n) || n; const e = S.aas.get(k) || {value:100, slotted:0, first:++S.seq}; e.value += v; S.aas.set(k, e); }
-  });
-  // 5. other rewards
-  splitList(r.other).forEach(x => {
-    let m;
-    if ((m = x.match(/^Name:\s*(.+)$/i))) S.name = m[1];
-    else if ((m = x.match(/^Class:\s*(.+)$/i))) S.cls = m[1];
-    else if ((m = x.match(/^Skill:\s*(.+?)(?:\s*\((\w+)\))?$/i))){
-      const sl = notes.match(/(\d+)\s*(?:skill\s*)?slots?/i);
-      const old = S.skills.get(m[1]);
-      // skill slots follow the grade (Minor 1, Lesser 2, Greater 4, Superior 8) unless the notes say otherwise
-      if (old){ if (m[2]){ old.grade = cap(m[2]); if (!sl) old.slots = GRADE_SLOTS[old.grade] || old.slots; } if (sl) old.slots = +sl[1]; }
-      else { const g = m[2] ? cap(m[2]) : "Minor"; S.skills.set(m[1], {grade:g, value:null, approx:true, slots:sl ? +sl[1] : (GRADE_SLOTS[g] || 1), first:++S.seq}); }
-    }
-    else if ((m = x.match(/^extra\s*\+?(\d*)\s*(skill|advanced attribute|affinity|path)\s*slots?/i))){
-      const k = {skill:"skill", "advanced attribute":"aa", affinity:"affinity", path:"path"}[m[2].toLowerCase()]; S.slots[k] += +(m[1] || 1);
-    }
-    else if ((m = x.match(/^Boon Upgrade:\s*(.+)$/i))){ if (S.boons.length) S.boons.pop(); S.boons.push(m[1]); }
-    else if ((m = x.match(/^Boon:\s*(.+)$/i))) S.boons.push(m[1]);
-    else if ((m = x.match(/^Body Feature:\s*(.+?)(?:\s*\((\w+)\))?$/i))) S.body.set(m[1], {grade:m[2] ? cap(m[2]) : null, value:100});
-    else if ((m = x.match(/^(\w+)\s*\((\w+)\)\s*Affinity$/i))){ const a = S.aff.get(m[1]) || {value:100}; a.grade = cap(m[2]); S.aff.set(m[1], a); }
-    else if ((m = x.match(/^Path of (.+?)\s*\+\s*([\d,]+)/i))){ const p = getPath(S, m[1].trim()); const tab = STEP_MAX[baseType(p.type || "B")] || STEP_MAX.B;
-      p.steps = Math.min(p.steps + rewardStepsE(S, m[1].trim(), num(m[2])), tab[tab.length - 1]); }   // a reward past the path's last tier just completes it
-  });
-  // "*switched out for Path of X" (in Other Rewards or Notes): this row's path comes out, X goes in
-  { const m = ((r.other || "") + " " + notes).match(/switched out for Path of ([^;,.*]+)/i);
-    if (m && rowPath){ slotPath(S, rowPath, false); slotPath(S, getPath(S, m[1].trim()), true); } }
-  // 6. path progress: "Path of X VII (1777/2500)"
-  splitList(r.prog).forEach(x => {
-    const m = x.match(new RegExp("^Path of (.+?)(?:\\s+" + ROM + ")?\\s*\\(\\s*([\\d,]+)(\\+?)\\s*\\/\\s*([\\d,]+)\\s*\\)"));
-    if (!m) return;
-    const p = getPath(S, m[1].trim()), tier = m[2] ? ROMANS.indexOf(m[2]) : p.tier, mx = num(m[5]);
-    p.tier = tier; p.steps = num(m[3]); p.approx = !!m[4]; p.seenCh = S.curCh;
-    // the book sometimes shows the threshold of the tier just reached ("Grasping Shadow I (40/10)"): then the bar is towards the next tier
-    const ty0 = p.type || knownType(p.name) || "";
-    if (tier > 0 && ty0 && p.steps >= mx && pathMax(ty0, tier - 1) === mx && pathMax(ty0, tier) > mx){ p.maxo = null; return; }
-    if (tier > 0){ const fits = ["E","A","B"].filter(k => (STEP_MAX[k][Math.min(tier, STEP_MAX[k].length - 1)]) === mx);
-      const mut = (p.type || "").endsWith("-M");
-      if (p.typeSrc < 4 && fits.length){ if (!fits.includes(baseType(p.type))) setType(p, fits[fits.length - 1] + (mut ? "-M" : ""), 4); else p.typeSrc = 4; }
-      p.maxo = pathMax(p.type || knownType(p.name) || "B", tier) === mx ? null : mx; }
-  });
-  // 7. status changes / status screen values
-  splitList(r.status).forEach(x => applyStatus(S, x));
-  if (/^y/i.test(r.ach || "")) S.ach.push({text:t, ch:r.ch});
+  return rowPath;
 }
+
+// G: one attribute increase: "Strength +1", "Unallocated +6 (not yet allocated)", "Allocated +5 (X +3, Y +2)", "Shadow Affinity +5", an AA
+function readAttribute(S, x){
+  const m = x.match(/^(.+?)\s*\+\s*(\d+)\s*(?:\((.+?)\))?$/); if (!m) return;
+  const n = m[1].trim(), v = +m[2], tgt = (m[3] || "").trim();
+  if (BASIC.includes(cap(n)) && n.split(" ").length === 1) S.stats[cap(n)] += v;
+  else if (/^unallocated$/i.test(n) && /not yet allocated|unallocated for now|held/i.test(tgt)){ S.unHeld = (S.unHeld || 0) + v; (S.unHeldSrc = S.unHeldSrc || []).push({k:S.rowK, n:v}); }
+  else if (/^allocated$/i.test(n)){   // puts held Unallocated stats in place
+    S.unHeld = Math.max(0, (S.unHeld || 0) - v); (S.unSpent = S.unSpent || []).push({k:S.rowK, n:v});
+    unParts(tgt, v).forEach(([t, q]) => { if (BASIC.includes(cap(t))) S.stats[cap(t)] += q; else { const k = findKey(S.aas, t); if (k) S.aas.get(k).value += q; } }); }
+  else if (/^unallocated$/i.test(n)){ unParts(tgt, v).forEach(([t, q]) => { const k = findKey(S.aas, t) || findKey(S.aas, "Gifted") || findKey(S.aas, "Talented"); if (k) S.aas.get(k).value += q; }); }
+  else if (/ affinity$/i.test(n)){ const a = S.aff.get(n.replace(/ affinity$/i, "")) || {grade:null, value:100}; a.value += v; S.aff.set(n.replace(/ affinity$/i, ""), a); }
+  else { const k = findKey(S.aas, n) || n; const e = S.aas.get(k) || {value:100, slotted:0, first:++S.seq}; e.value += v; S.aas.set(k, e); }
+}
+
+// H: one other reward. The first reader whose pattern matches handles it.
+const REWARD_READERS = [
+  [/^Name:\s*(.+)$/i, (S, m) => { S.name = m[1]; }],
+  [/^Class:\s*(.+)$/i, (S, m) => { S.cls = m[1]; }],
+  // skill slots follow the grade (Minor 1, Lesser 2, Greater 4, Superior 8) unless the notes say otherwise
+  [/^Skill:\s*(.+?)(?:\s*\((\w+)\))?$/i, (S, m, notes) => {
+    const sl = notes.match(/(\d+)\s*(?:skill\s*)?slots?/i), old = S.skills.get(m[1]);
+    if (old){ if (m[2]){ old.grade = cap(m[2]); if (!sl) old.slots = GRADE_SLOTS[old.grade] || old.slots; } if (sl) old.slots = +sl[1]; }
+    else { const g = m[2] ? cap(m[2]) : "Minor"; S.skills.set(m[1], {grade:g, value:null, approx:true, slots:sl ? +sl[1] : (GRADE_SLOTS[g] || 1), first:++S.seq}); } }],
+  [/^extra\s*\+?(\d*)\s*(skill|advanced attribute|affinity|path)\s*slots?/i, (S, m) => {
+    const k = {skill:"skill", "advanced attribute":"aa", affinity:"affinity", path:"path"}[m[2].toLowerCase()]; S.slots[k] += +(m[1] || 1); }],
+  [/^Boon Upgrade:\s*(.+)$/i, (S, m) => { if (S.boons.length) S.boons.pop(); S.boons.push(m[1]); }],
+  [/^Boon:\s*(.+)$/i, (S, m) => { S.boons.push(m[1]); }],
+  [/^Body Feature:\s*(.+?)(?:\s*\((\w+)\))?$/i, (S, m) => { S.body.set(m[1], {grade:m[2] ? cap(m[2]) : null, value:100}); }],
+  [/^(\w+)\s*\((\w+)\)\s*Affinity$/i, (S, m) => { const a = S.aff.get(m[1]) || {value:100}; a.grade = cap(m[2]); S.aff.set(m[1], a); }],
+  // a reward past the path's last tier just completes it
+  [/^Path of (.+?)\s*\+\s*([\d,]+)/i, (S, m) => { const p = getPath(S, m[1].trim()); const tab = STEP_MAX[baseType(p.type || "B")] || STEP_MAX.B;
+    p.steps = Math.min(p.steps + rewardStepsE(S, m[1].trim(), num(m[2])), tab[tab.length - 1]); }],
+];
+function readReward(S, x, notes){ for (const [re, fn] of REWARD_READERS){ const m = x.match(re); if (m){ fn(S, m, notes); return; } } }
+
+// "*switched out for Path of X" (in Other Rewards or Notes): this row's path comes out, X goes in
+function readSwitchOut(S, r, notes, rowPath){
+  const m = ((r.other || "") + " " + notes).match(/switched out for Path of ([^;,.*]+)/i);
+  if (m && rowPath){ slotPath(S, rowPath, false); slotPath(S, getPath(S, m[1].trim()), true); }
+}
+
+// J: path progress "Path of X VII (1777/2500)"
+function readProgress(S, x){
+  const m = x.match(new RegExp("^Path of (.+?)(?:\\s+" + ROM + ")?\\s*\\(\\s*([\\d,]+)(\\+?)\\s*\\/\\s*([\\d,]+)\\s*\\)"));
+  if (!m) return;
+  const p = getPath(S, m[1].trim()), tier = m[2] ? ROMANS.indexOf(m[2]) : p.tier, mx = num(m[5]);
+  p.tier = tier; p.steps = num(m[3]); p.approx = !!m[4]; p.seenCh = S.curCh;
+  // the book sometimes shows the threshold of the tier just reached ("Grasping Shadow I (40/10)"): then the bar is towards the next tier
+  const ty0 = p.type || knownType(p.name) || "";
+  if (tier > 0 && ty0 && p.steps >= mx && pathMax(ty0, tier - 1) === mx && pathMax(ty0, tier) > mx){ p.maxo = null; return; }
+  if (tier > 0){ const fits = ["E","A","B"].filter(k => (STEP_MAX[k][Math.min(tier, STEP_MAX[k].length - 1)]) === mx);
+    const mut = (p.type || "").endsWith("-M");
+    if (p.typeSrc < 4 && fits.length){ if (!fits.includes(baseType(p.type))) setType(p, fits[fits.length - 1] + (mut ? "-M" : ""), 4); else p.typeSrc = 4; }
+    p.maxo = pathMax(p.type || knownType(p.name) || "B", tier) === mx ? null : mx; }
+}
+
+// ===== K: one status line. The first reader whose pattern matches handles it (a reader returning false passes it on);
+// anything else is a value ("Strength 162", "Shadow Affinity (Potent) 126", "Quick Step (Lesser) 28/100 [2 slots]"). =====
 export const RENAME_RE = /^renamed:?\s*(.+?)\s+(?:to|→)\s+(.+)$/i;
-export function applyStatus(S, x){
-  let m;
-  if (/^status screen/i.test(x)) return;
+const STATUS_READERS = [
+  [/^status screen/i, () => {}],
   // "Unslotted (steps kept): Path of X" = made dormant without losing steps (Favoured Completionist boon)
-  if ((m = x.match(/^(slotted|unslotted|slot in|slot out|equipped|unequipped)(\s*\(steps kept\))?:?\s*(.+)$/i))){
-    const on = /^(slotted|slot in|equipped)/i.test(m[1]), keep = !!m[2]; m[2] = m[3]; const pn = pathName(m[2].trim());
+  [/^(slotted|unslotted|slot in|slot out|equipped|unequipped)(\s*\(steps kept\))?:?\s*(.+)$/i, (S, m) => {
+    const on = /^(slotted|slot in|equipped)/i.test(m[1]), keep = !!m[2], what = m[3].trim(), pn = pathName(what);
     if (pn) slotPath(S, getPath(S, pn.name), on, keep);
-    else { const k = findKey(S.aas, m[2].trim()) || m[2].trim(); const e = S.aas.get(k) || {value:100, slotted:0, first:++S.seq}; e.slotted = on ? ++S.seq : 0; S.aas.set(k, e); }
-    return;
-  }
-  if ((m = x.match(/^(learning|learned|relearning|relearned|lost)\s+spell:?\s*(.+?)(?:\s*\((\d+|\?)C-([\w ]+)\))?$/i))){
+    else { const k = findKey(S.aas, what) || what; const e = S.aas.get(k) || {value:100, slotted:0, first:++S.seq}; e.slotted = on ? ++S.seq : 0; S.aas.set(k, e); } }],
+  // spells; versions: v1 is the first version learned; v2, v3… are improved versions from other sources (books, instructors, tutors).
+  // While a new version is being learned, the old one is still known ("relearning"); "learned" the new one makes it the current version.
+  [/^(learning|learned|relearning|relearned|lost)\s+spell:?\s*(.+?)(?:\s*\((\d+|\?)C-([\w ]+)\))?$/i, (S, m) => {
     const [base, vv] = splitVer(m[2]), old = S.spells.get(base) || {first:++S.seq, ver:0}, st = verStatus(m[1], vv, old.status);
-    // versions: v1 is the first version learned; v2, v3… are improved versions from other sources (books, instructors, tutors).
-    // While a new version is being learned, the old one is still known ("relearning"); "learned" the new one makes it the current version.
     const ver = st === "learned" ? (vv || 1) : st === "relearned" ? (vv || (old.ver || 1) + 1) : (old.ver || 0);
     const next = st === "learning" ? (vv || 1) : st === "relearning" ? (vv || (old.ver || 1) + 1) : null;
-    S.spells.set(base, {...old, status:st === "relearned" ? "learned" : st, ver, next, circle:m[3] != null && m[3] !== "?" ? +m[3] : old.circle, affinity:m[4] || old.affinity}); return;
-  }
-  if ((m = x.match(/^removed?\s+(skill|boon|path|attribute|advanced attribute)s?:?\s*(.+)$/i))){
+    S.spells.set(base, {...old, status:st === "relearned" ? "learned" : st, ver, next, circle:m[3] != null && m[3] !== "?" ? +m[3] : old.circle, affinity:m[4] || old.affinity}); }],
+  [/^removed?\s+(skill|boon|path|attribute|advanced attribute)s?:?\s*(.+)$/i, (S, m) => {
     const n = m[2].trim(), kind = m[1].toLowerCase();
     if (kind === "skill"){ const k = findKey(S.skills, n); if (k) S.skills.delete(k); }
     else if (kind === "boon") S.boons = S.boons.filter(b => b.toLowerCase() !== n.toLowerCase());
     else if (kind === "path"){ const pn = pathName(n); if (pn) S.paths.delete(pn.name); }
-    else { const k = findKey(S.aas, n); if (k) S.aas.delete(k); }
-    return;
-  }
+    else { const k = findKey(S.aas, n); if (k) S.aas.delete(k); } }],
   // "Renamed: Path of A to Path of B": the same path under a new name (tier, steps, type and slot carry over)
-  if ((m = x.match(RENAME_RE))){ const a = pathName(m[1].trim()), b = pathName(m[2].trim());
-    if (a && b){ const k = findKey(S.paths, a.name); if (k){ const p = S.paths.get(k); S.paths.delete(k); p.name = b.name; p.seenCh = S.curCh; S.paths.set(b.name, p); } } return; }
-  // "Spirit Masking increased: amount not stated": the chapter says it went up but not by how much; shown with "+" until a value is given
-  //   (body features and affinities: "Shadow Affinity increased: amount not stated")
-  if ((m = x.match(/^(.+?)\s+increased(?:\s*[:,-]?\s*amount not stated)?$/i))){ const bk = findKey(S.body, m[1].trim());
+  [RENAME_RE, (S, m) => { const a = pathName(m[1].trim()), b = pathName(m[2].trim());
+    if (a && b){ const k = findKey(S.paths, a.name); if (k){ const p = S.paths.get(k); S.paths.delete(k); p.name = b.name; p.seenCh = S.curCh; S.paths.set(b.name, p); } } }],
+  // "Spirit Masking increased: amount not stated" / "Shadow Affinity increased: …": shown with "+" until a value is given.
+  // Neither a body feature nor an affinity: passed on (returns false).
+  [/^(.+?)\s+increased(?:\s*[:,-]?\s*amount not stated)?$/i, (S, m) => { const bk = findKey(S.body, m[1].trim());
     if (bk){ const b = S.body.get(bk); b.plus = S.rowK; S.body.set(bk, b); return; }
     const ak = findKey(S.aff, m[1].trim().replace(/ affinity$/i, ""));
-    if (ak){ const a = S.aff.get(ak); a.plus = S.rowK; S.aff.set(ak, a); return; } }
-  if ((m = x.match(/^unlocked:?\s*(.+)$/i))){ const pn = pathName(m[1].trim()); if (pn){ const p = getPath(S, pn.name); if (pn.tag) setType(p, pn.tag, 3); } return; }
-  if ((m = x.match(/^boon:\s*(.+)$/i))){ if (!S.boons.includes(m[1])) S.boons.push(m[1]); return; }
-  if ((m = x.match(/^(Name|Class):\s*(.+)$/i))){ if (/^name/i.test(m[1])) S.name = m[2]; else S.cls = m[2]; return; }
-  m = x.match(/^(.+?)(?:\s*\((\w+)\))?(?:\s+([\d,]+)(\+?)(?:\s*\/\s*(\d+))?)?(?:\s*\[(\d+)\s*slots?\])?$/i);
+    if (ak){ const a = S.aff.get(ak); a.plus = S.rowK; S.aff.set(ak, a); return; }
+    return false; }],
+  [/^unlocked:?\s*(.+)$/i, (S, m) => { const pn = pathName(m[1].trim()); if (pn){ const p = getPath(S, pn.name); if (pn.tag) setType(p, pn.tag, 3); } }],
+  [/^boon:\s*(.+)$/i, (S, m) => { if (!S.boons.includes(m[1])) S.boons.push(m[1]); }],
+  [/^(Name|Class):\s*(.+)$/i, (S, m) => { if (/^name/i.test(m[1])) S.name = m[2]; else S.cls = m[2]; }],
+];
+export function applyStatus(S, x){
+  for (const [re, fn] of STATUS_READERS){ const m = x.match(re); if (m && fn(S, m) !== false) return; }
+  readStatusValue(S, x);
+}
+// a value: basic attribute, slot count, affinity, body feature, path steps, skill (known, or "…/100" / "[N slots]"), else an AA
+function readStatusValue(S, x){
+  const m = x.match(/^(.+?)(?:\s*\((\w+)\))?(?:\s+([\d,]+)(\+?)(?:\s*\/\s*(\d+))?)?(?:\s*\[(\d+)\s*slots?\])?$/i);
   if (!m) return;
   const n = m[1].trim(), g = m[2] ? cap(m[2]) : null, v = m[3] != null ? num(m[3]) : null, ap = !!m[4], sl = m[6] ? +m[6] : null;
   let k;

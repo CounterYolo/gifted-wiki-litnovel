@@ -1,7 +1,7 @@
 import { app } from "./state.js";
 import { COMBO_AFF } from "./settings.js";
 import { $, CORE_PTS, CORE_TYPES, VPLUS, bmcOf, bwcOf, chip, esc, fmtBmc, fmtN, row, tierOf } from "./helpers.js";
-import { MAX_TIER, ROMANS, aaOrder, baseType, pathMax, splitList } from "./engine.js";
+import { AA_TIERS, MAX_TIER, ROMANS, SEED_GRADE_RANK, aaOrder, baseType, pathMax, splitList, xpBonusPct } from "./engine.js";
 import { SLOT_RE, STATMODE, aaLineage, aaTierFromDetails, circ, curCut, detail, excBoon, hist, markInfo, pathHist, rewardText, rowCh, skillHistory, skillParents, spellCircle, spellHist, srcTxt, xbFor, xbFull, xbFullPlain, xbHTML, xbOff, xbPad } from "./details.js";
 import { render, sel, start } from "./picker.js";
 import { hi } from "./compare.js";
@@ -27,17 +27,14 @@ export function renderStats(D){
   // Talented is half as effective = rating ÷ 5 (100 → 20%, 150 → 30%)
   // AA tiers: T1 base +10%, each tier doubles (T2 +20%, T3 +40%...), scaled by rating / 100, rounded down.
   // Talented T2 and Gifted T3 are known; any other AA's tier comes from the Details tab ("T1", "T2"…).
-  const AA_TIER={talented:2,gifted:3,aethersensing:1,"aether manipulation":1,
-    // per the author: the narrow Talented AAs are T1; their Gifted upgrades are taken as T2
-    "aether talented":1,"physically talented":1,"socially talented":1,"aether gifted":2,"physically gifted":2,"socially gifted":2};
-  const advItems=aaOrder(D.advanced.items, n=>AA_TIER[String(n).trim().toLowerCase()]||aaTierFromDetails(n)||aaTierInfo(n,curCut())||0);
-  $("advanced").innerHTML=advItems.length?advItems.map(([k,v0])=>{ const [v,xh,xp]=sv(k,v0), r=row(k,v,null,xh,xp), key=String(k).trim().toLowerCase(), t=AA_TIER[key]||aaTierFromDetails(k);
+  const advItems=aaOrder(D.advanced.items, n=>AA_TIERS[String(n).trim().toLowerCase()]||aaTierFromDetails(n)||aaTierInfo(n,curCut())||0);
+  $("advanced").innerHTML=advItems.length?advItems.map(([k,v0])=>{ const [v,xh,xp]=sv(k,v0), r=row(k,v,null,xh,xp), key=String(k).trim().toLowerCase(), t=AA_TIERS[key]||aaTierFromDetails(k);
     if(!t) return r;
     const r2=r.replace('</span></span><span class="v">',`</span><span class="aatier">T${t} AA</span></span><span class="v">`);
     if(v0===""||v0==null||!isFinite(+v0)) return r2;   // the row's own value (in Full, Gifted's shown value sits in the bracket box)
     // only Talented and Gifted have known percentages; other AA's show none until the story clarifies
     if(key!=="talented"&&key!=="gifted") return r2;
-    const pct=Math.floor(10*Math.pow(2,t-1)*(+v0)/100+1e-9);
+    const pct=xpBonusPct(t,+v0);
     const gx=`<span class="gxp">(+${pct}%)</span>`;
     // Full, Gifted in the bracket box: the note sits just before the value, with the usual gap
     if(r2.includes('<span class="xbh">(</span><b class="xbb">')) return r2.replace('<span class="xbh">(</span><b class="xbb">',`<span class="xbh">(</span><b class="xbb"><span class="gxw">${gx}</span>`);
@@ -308,8 +305,7 @@ export function renderDrawers(S){
   // Available: seeds he still has (kept as physical objects); Used: used on himself; Relinquished: sold, given away or lost
   const sg={available:[],used:[],relinquished:[]}; seeds.forEach((x,i)=>sg[x.state==="have"?"available":x.state==="used"?"used":"relinquished"].push({...x,i}));
   // Available: alphabetical by seed type, then by grade (Minor, Lesser, Greater, …); Used and Relinquished stay oldest first
-  const GRADE_RANK={minor:0,lesser:1,greater:2,superior:3,perfect:4};
-  const seedType=x=>String(x.type||x.label||"").trim().toLowerCase(), seedRank=x=>GRADE_RANK[String(x.grade||"").trim().toLowerCase()]??9;
+  const seedType=x=>String(x.type||x.label||"").trim().toLowerCase(), seedRank=x=>SEED_GRADE_RANK[String(x.grade||"").trim().toLowerCase()]??9;
   sg.available.sort((a,b)=>seedType(a).localeCompare(seedType(b))||(seedRank(a)-seedRank(b))||(a.k-b.k));
   const stabs=$("seedTabs"); if(stabs) stabs.hidden=!seeds.length;
   document.querySelectorAll("#seedTabs button").forEach(b=>{ b.querySelector("i").textContent=sg[b.dataset.t].length; b.setAttribute("aria-pressed",b.dataset.t===SEEDTAB?"true":"false"); });
