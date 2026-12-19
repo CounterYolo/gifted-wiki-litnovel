@@ -1979,11 +1979,12 @@ function infoPath(name,cut){ const H=pathHist(name), D=H[cut], get=S=>{ const v=
   { let on=false; const keep=[]; evs.forEach(e=>{ if(e.b==="active") on=true; if(e.b==="dormant"&&!on) return; keep.push(e); }); evs.splice(0,evs.length,...keep); }
   // a slot change: the row about this path, else just where the sheet records the change
   // completing = reaching the last tier; slot changes are just when they happened
-  const evSrc=e=>{ if(e.b!=="completed") return ""; const kt=tierRow(e.k,name,(H[e.k].ptiers||{})[name]); return `: reached tier ${ROMANS[(H[e.k].ptiers||{})[name]]}`+(kt!==e.k?` (final steps from ${srcTxt(e.k)})`:""); };
-  let wasOn=false; const evTxt=e=>{ const t=e.b==="completed"?"Completed":e.b==="active"?(wasOn?"Made active again":"Made active"):"Made dormant"; if(e.b==="active") wasOn=true; return t; };
+  const isClosed=k=>(H[k].closed||[]).includes(name);
+  const evSrc=e=>{ if(e.b!=="completed"||isClosed(e.k)) return ""; const kt=tierRow(e.k,name,(H[e.k].ptiers||{})[name]); return `: reached tier ${ROMANS[(H[e.k].ptiers||{})[name]]}`+(kt!==e.k?` (final steps from ${srcTxt(e.k)})`:""); };
+  let wasOn=false; const evTxt=e=>{ const t=e.b==="completed"?(isClosed(e.k)?"Closed: class gained before it was completed":"Completed"):e.b==="active"?(wasOn?"Made active again":"Made active"):"Made dormant"; if(e.b==="active") wasOn=true; return t; };
   return `<div class="ifhead"><b>Path of ${esc(name)}</b> ${tagHTML(name)}<span class="num">${cur[1]?`<span class="iftier">${cur[1]}</span>`:""}${(cur[2]??0).toLocaleString()}</span></div>
     ${/Completionist/.test(name)?`<p>Earns steps whenever another path is completed: <b>10</b> per basic, <b>20</b> per advanced, <b>40</b> per elite, plus the Talented/Gifted bonus at that moment, rounded down. Choose-a-path rewards spent on it also get the bonus. Rift &amp; dungeon paths give none. The brackets after the steps show how much of that number the bonus added.</p>`:""}
-    <dl class="ifdl"><dt>Now</dt><dd>${st==="active"?"Active":st==="completed"?"Completed":st==="dormant"?"Dormant (not slotted)":"Available, not started"}${t?` at tier ${ROMANS[t]}`:""}</dd>
+    <dl class="ifdl"><dt>Now</dt><dd>${st==="active"?"Active":st==="completed"?(isClosed(cut)?"Closed (class gained before it was completed)":"Completed"):st==="dormant"?"Dormant (not slotted)":"Available, not started"}${t?` at tier ${ROMANS[t]}`:""}</dd>
       <dt>Unlocked</dt><dd>Ch. ${rowCh(firstK)}${unlockSrc(firstK,name)}${pathAliases(name).length?` (as Path of ${esc(pathAliases(name)[pathAliases(name).length-1])})`:""}</dd>
       ${(k=>k&&k<=cut?`<dt>Renamed</dt><dd>Ch. ${rowCh(k)}: from Path of ${esc(pathAliases(name)[0])} (${esc(srcTxt(k))})</dd>`:"")(pathRenameRow(name))}
       ${evs.map(e=>`<dt>${evTxt(e)}</dt><dd>Ch. ${rowCh(e.k)}${esc(evSrc(e))}${e.b==="dormant"&&keptRow(e.k,name)?` (steps kept at ${((H[e.k].psteps||{})[name]??0).toLocaleString()})`:""}</dd>`).join("")}

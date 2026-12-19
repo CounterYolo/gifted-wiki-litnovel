@@ -2,7 +2,7 @@
 
 What the tracker does today, written down so changes can be checked against it. Each section describes current behaviour; a change to the tracker starts by changing this file.
 
-Sections: 1 Sheet, 2 Attributes. Later: 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules.
+Sections: 1 Sheet, 2 Attributes, 3 Paths. Later: 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules.
 
 ---
 
@@ -259,3 +259,98 @@ Opened by clicking a basic attribute or an AA.
   - "From" is the row's event. A change made only by a status line is credited to the row in the same chapter whose own columns name the item; if none, "status screen".
   - A boon's share is noted: "(includes Child Warrior +1)".
   - An AA gaining value on the row it's unlocked shows that gain as a line (from 100).
+
+---
+
+## 3. Paths
+
+### 3.1 Types and tiers
+
+| Type | Tag | Tiers | Colour class | Step maximums |
+|---|---|---|---|---|
+| Basic | (B) | I to X | t1 | see 1.8 |
+| Advanced | (A) | I to V | t3 | see 1.8 |
+| Elite | (E) | I to III | t4 | see 1.8 |
+| Mutated | (B-M), (A-M), (E-M) | as its base type | its base type's; bar shown with the mutated pattern | as its base type |
+
+The tag is always shown in text, so colour is never the only clue.
+
+**How a path's type is decided** (stronger sources win):
+1. The bar's maximum in J ("(…/500)") when it fits only some types.
+2. A tag in E or K: `Path of X (A)`.
+3. A Notes phrase naming the path: "advanced path", "elite path", "mutated path" (or the only path unlocked on the row).
+4. What unlocked it: paths unlocked on a row completing a basic path (its X) are Advanced; on a row completing an advanced path (its V), Elite.
+5. A built-in list, used only when nothing above says: Elite: Exceptionalism, Infiltration, Shadowing, Thievery. Advanced: the Completionist, Stealth, Aethersensitivity, Obscuring Shadow, Aether Control, Bargaining, Lockpicking, Spying, Ambushing, Swords, the Bloody Axe, Weapon Mastery. Mutated basic: Soulstealing.
+6. Otherwise Basic.
+
+**Names:** a path is matched by name, ignoring a trailing "ing" or "e" ("Stealth" and "Stealthing" are the same path); the shorter name is kept.
+
+### 3.2 States
+
+Every path is in exactly one state:
+
+| State | Meaning |
+|---|---|
+| Active | Slotted and not completed. Listed under Active Paths, counted "active / path slots". |
+| Dormant | Not slotted, tier I or higher. |
+| Completed | Reached its last tier (X, V or III), or closed (2.5). |
+| Available | Unlocked, never reached tier I (or unslotted before tier I). |
+
+- Reaching a tier in D slots the path if it wasn't.
+- Made dormant: steps past the last earned tier are lost, unless "(steps kept)" (1.9).
+- Exceptionalism closed at class: listed as Completed with "(closed: class gained)".
+- Renamed paths keep everything; the popup shows the old name (3.6).
+
+### 3.3 Steps
+
+- Set by J ("Path of X VII (1777/2500)") or K ("Path of X 512"); raised by H rewards (`Path of X +N`, with the Talented / Gifted bonus, 2.4) and by reaching a tier (at least the previous tier's maximum, marked approximate).
+- A reward never goes past the path's last maximum.
+- **"+" after the number** (e.g. "1,777+/2,500"): the chapter shown has no progress number for that path, so the real number is at least this. Never shown for the Completionist, Exceptionalism, Soulstealing / Fate Manipulation.
+- **Path of the Completionist** earns 10 steps per completed basic path, 20 per advanced, 40 per elite, plus the Talented / Gifted bonus at that moment (rounded down). Rift and dungeon paths give none.
+- **Path of Exceptionalism** earns 5 per basic, 10 per advanced, 15 per elite (no bonus), plus amounts from achievements.
+
+### 3.4 Active Paths list
+
+- **Order:** Elite, Advanced, Basic, Mutated; then highest tier; then most steps.
+- **Row:** "Path of X", tier numeral, type tag, the step number, and a bar.
+- **Bar style** (dropdown in the header, remembered in the browser; default Classic view):
+
+| Style | Number | Bar |
+|---|---|---|
+| Classic view | steps / this tier's maximum | whole bar, filled steps ÷ this tier's maximum |
+| Current tier progress | percent through the current tier | progress since the last tier's maximum |
+| Full path | steps / the path's final maximum | one segment per tier |
+
+- No paths: "None yet".
+
+### 3.5 Other path lists (drawer)
+
+One drawer with tabs Dormant, Completed, Available, and Rift / dungeon paths, each with a count.
+- Sorted by type. Dormant and Completed rows show the chapter they entered that state ("start" if from the beginning); Completed adds "(closed: class gained)" for a closed Exceptionalism path.
+- **Rift / dungeon paths:** unlocked = an item in E not starting with "Path of"; completed = an event "Rift Path: X" / "Dungeon Path: X". Grouped active / completed. They give no Completionist steps.
+
+### 3.6 Path popup
+
+Opened by clicking any path (any list).
+
+- **Available paths:** name and tag, "Unlocked Ch. N: <cause>", then each slot change ("Slotted", "Unslotted: before reaching tier I, so back to Available").
+- **Others:**
+  - Header: name, tag, tier, steps.
+  - Completionist / Exceptionalism: an explanation paragraph (until Realm Paragon replaces it).
+  - **Now:** Active / Completed / Closed / Dormant (not slotted) / Available, not started; "at tier N".
+  - **Unlocked:** Ch. N and the row that unlocked it (with the old name if renamed).
+  - **Renamed:** Ch. N, from the old name.
+  - **Each state change:** "Made active", "Made active again", "Made dormant" (adds "(steps kept at N)" when kept), "Completed: reached tier X", or "Closed: class gained before it was completed".
+  - **Tiers table:** Ch. | Tier (a range like "V–VII" when several at once) | Rewards (the row's E–H; other paths' Completionist / Exceptionalism rewards left out; step rewards split into base + bonus).
+  - **Steps table:** Ch. | Steps from | Steps | Total | Tier. One line per source, never merged, except:
+    - "Path of X steps gained all at once" in that chapter's notes merges that chapter's lines with the same source into one.
+  - **Sources, in this order of preference:**
+    1. An H reward (`Path of X +N`), with "(Gifted added N)".
+    2. For Completionist / Exceptionalism: each path completed on that row ("3 paths completed (…)" when several).
+    3. A note "Path of X steps from: …" in the same chapter only. " / " splits several causes, each "(+N)"; one without an amount takes the rest; a mismatch shows a warning.
+    4. A drop when made dormant: "loss when made dormant".
+    5. Otherwise "unspecified progression", or a warning if the total drops.
+
+### 3.7 Chapter summary (paths)
+
+Lines, each listing the paths: "Tiers gained" ("Shadowing III (1 tier)", "Brewing III–V (3 tiers)"; a leading "the" is dropped), "Paths completed" (closed ones marked), "Made active", "Made dormant", "Back to available" (unslotted before tier I), "Paths unlocked", "Paths renamed" (renamed paths gain no tiers or steps from the rename).
