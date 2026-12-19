@@ -9,8 +9,8 @@ Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and
 - "Stop" or "pause" from the user: finish or report the current chunk, push, and note any half-done work under "Where things stand".
 
 ## Where things stand
-- Last finished: 1a (SPEC.md section 1, the sheet).
-- Next: 1b (attributes).
+- Last finished: 1b (SPEC.md section 2, attributes).
+- Next: 1c (paths).
 - Half-done: none.
 
 ## Usage log
@@ -19,7 +19,8 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | Chunk | Session % before → after | Week % before → after | Notes |
 |---|---|---|---|
 | 0 Housekeeping | 23 → 24 | 12 → 12 (under 1) | done in the long original chat (large context); estimate was 1–3 session points |
-| 1a Sheet | 24 → ? | 12 → ? | estimate 3–6 session points, about 1 week point |
+| 1a Sheet | 24 → 30 | 12 → 13 | estimate 3–6 session points, about 1 week point |
+| 1b Attributes | 30 → ? | 13 → ? | estimate 4–6 session points, about 1 week point |
 
 ## Checklist
 
@@ -29,7 +30,7 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 
 ### 1. Spec (`docs/SPEC.md`), describes the current tracker; no tracker changes
 - [x] 1a Sheet: tabs, columns A–K, row types and every phrase the tracker reads
-- [ ] 1b Attributes: basic, Unallocated (held / allocated), Realm Paragon, stat modes
+- [x] 1b Attributes: basic, Unallocated (held / allocated), Realm Paragon, stat modes
 - [ ] 1c Paths: tiers, steps, active / dormant / completed, renames, steps kept, "+" marker, step sources
 - [ ] 1d Skills and skill seeds
 - [ ] 1e Spells and versions

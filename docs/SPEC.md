@@ -2,7 +2,7 @@
 
 What the tracker does today, written down so changes can be checked against it. Each section describes current behaviour; a change to the tracker starts by changing this file.
 
-Sections: 1 Sheet (this part). Later: 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules.
+Sections: 1 Sheet, 2 Attributes. Later: 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules.
 
 ---
 
@@ -163,6 +163,8 @@ Read item by item, in order:
 | `includes Child Warrior bonus (…)` / `includes Child Aether Knight bonus (+1 Aether Manipulation)` | Credited to that boon in its popup ("Unallocated" items take the target from G). |
 | `<Grade> <Type> skill seed sold …` ("auction" adds "(auction house)") | Sells the oldest matching seed. |
 | `dungeon` (with an unlocked non-"Path of" item) | It's a dungeon path, not a rift. |
+| `Unallocated N kept unspent for Talented` | (Early chapters) N unallocated held back on that row. |
+| `unallocated kept from earlier rows put into …` | The held-back amounts above are placed on this row; the popup shows one line per row they were earned on. |
 
 ### 1.11 Details tab
 
@@ -173,3 +175,83 @@ Columns, found by header: Category, Name, Grade / Type, Description, Notes. Look
 - **Description** is the italic line in popups ("No description yet." when missing).
 - **Notes** is the line under it. For spells, an "alignment: …" part is left out (the affinity is already shown).
 - A skill named with "v2" is a separate Details row, not a version.
+
+---
+
+## 2. Attributes
+
+### 2.1 Basic attributes
+
+- Five, always in this order: Strength, Stamina, Coordination, Mental, Aether. Each starts at 100.
+- Raised by G (`Strength +1`, or `Allocated` / `Unallocated` targets naming them) and set by K (`Strength 162`).
+- The Strength / Stamina difference from Ellake's status sheets (from Ch. 140, +1 / -1) is not applied: the tracker follows the chapters.
+
+### 2.2 Advanced attributes (AAs)
+
+- An AA exists once it appears in F (unlocked), in a G target, or in K with a value. It starts at 100.
+- **Only slotted AAs are listed** under Advanced Attributes, with the count "slotted / AA slots" in the header. Gifted / Talented come first, then the others in the order they were slotted.
+- Each AA's row shows a tier tag ("T3 AA") when its tier is known:
+
+| AA | Tier |
+|---|---|
+| Talented | T2 |
+| Gifted | T3 |
+| Aethersensing, Aether Manipulation | T1 |
+| Aether / Physically / Socially Talented | T1 |
+| Aether / Physically / Socially Gifted | T2 |
+| any other | from the Details tab ("T2 …"), otherwise none |
+
+- **XP bonus** (only Talented and Gifted show one): `floor(10 × 2^(tier-1) × rating / 100)` percent, shown as "(+N%)" before the value. So Gifted = rating ÷ 2.5 (100 → 40%), Talented = rating ÷ 5 (100 → 20%).
+- Evolutions, slotting and AA counts are in section 7.
+
+### 2.3 Unallocated points
+
+- **Placed at once** (`Unallocated +3 (Aethersensing +2, …)`): added straight to the targets; no target means Gifted (or Talented).
+- **Held** (`Unallocated +N (not yet allocated)`): counted in the "N unallocated" box beside the Advanced Attributes header (hidden when 0).
+  - Its popup: "Unallocated, not placed yet", with a table Ch. | Change | Total | From, oldest first; each later placement is a minus line marked "(placed)".
+  - `Allocated +N (…)` places them (section 1.6). The rows that earned them then show "(allocated Ch. N: X)" in their reward text.
+  - The chapter summary lists held points as "Unallocated +N (not yet allocated)".
+
+### 2.4 Step bonus from Talented / Gifted (path rewards)
+
+- A `Path of X +N` reward gets the XP bonus in force just before that row (Talented or Gifted, whichever is slotted).
+- If N equals a usual reward size plus the bonus (rounded down), N already includes it. Otherwise N is the base and the bonus is added: `floor(N × (100 + pct) / 100)`.
+- Path of Exceptionalism never gets the bonus.
+- Popups explain it: "reward +N = base + bonus (Gifted 233, +93%) = total".
+
+### 2.5 Realm Paragon (attribute boost)
+
+- Starts on the first row where Path of Exceptionalism is completed, or where a class is first gained while that path has steps.
+- Size: 20% if the path is completed; otherwise 10% above 400 steps, 5% above 300, else 0.
+- Open question: the size is fixed by the first row that qualifies. If a class came before the path was completed, a later completion would not raise it to 20%. Bastian is not affected today (his first qualifying row is the completion, Ch. 189).
+- Boost = `floor(pct × current Gifted (or Talented) rating / 100)`, added to every basic attribute and every AA **except Gifted itself**.
+- Before Realm Paragon is gained, "How the numbers work" explains Path of the Completionist and Path of Exceptionalism. Once it is gained, those two lines are hidden (the boon's description covers it).
+
+### 2.6 Stat display modes
+
+Four tabs above the attributes, remembered in the browser. Default: Full. Example: base 161, boost 50.
+
+| Mode | Shows | Gifted (no boost) |
+|---|---|---|
+| Full | `211 (**161** + 50)`: total, then the unboosted value in bold + boost | its value, bold, in the bracket box where the others' unboosted value sits |
+| Official | `161 (211)`: as Ellake's status sheets show it | value, empty box |
+| Separated | `161 (+50)` | value, empty box |
+| Consolidated | `211` | value |
+
+- All modes use the same text size and spacing. The bracket boxes have a fixed width so every value lines up, rows with no boost included.
+- Hovering a bracket explains it ("Realm Paragon: 20% of Gifted 250").
+- Without Realm Paragon, all four modes look the same.
+
+### 2.7 Attribute popups
+
+Opened by clicking a basic attribute or an AA.
+
+- **Header:** name and value. With a boost: "161 + 50 (20% Gifted) = 211".
+- Description and notes from the Details tab.
+- **Gained so far** (basic attributes): "+N from paths, +N from boons (Child Warrior +N), +N other".
+- **Realm Paragon line** (when boosted): "+50: 20% of Gifted 250 (rounded down)".
+- **History table:** Ch. | Change | Total | From.
+  - One line per row that changed the value, even within a chapter. Never merged.
+  - "From" is the row's event. A change made only by a status line is credited to the row in the same chapter whose own columns name the item; if none, "status screen".
+  - A boon's share is noted: "(includes Child Warrior +1)".
+  - An AA gaining value on the row it's unlocked shows that gain as a line (from 100).
