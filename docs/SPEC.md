@@ -323,11 +323,20 @@ Every path is in exactly one state:
 
 - No paths: "None yet".
 
-### 3.5 Other path lists (drawer)
+### 3.5 Non-Active Paths drawer
 
-One drawer with tabs Dormant, Completed, Available, and Rift / dungeon paths, each with a count.
+One drawer with tabs Dormant, Completed, Available, each with a count (choice remembered).
 - Sorted by type. Dormant and Completed rows show the chapter they entered that state ("start" if from the beginning); Completed adds "(closed: class gained)" for a closed Exceptionalism path.
-- **Rift / dungeon paths:** unlocked = an item in E not starting with "Path of"; completed = an event "Rift Path: X" / "Dungeon Path: X". Grouped active / completed. They give no Completionist steps.
+
+### 3.5a Rift and dungeon paths (standalone)
+
+- A separate kind of path with its own drawer, "Rift/Dungeon Paths". They can be under way at the same time as the active paths and the class path.
+- **They never use active path slots** and are never in Active Paths or the Non-Active Paths drawer.
+- **Unlocked:** an item in E that doesn't start with "Path of" ("Dungeon" if the row's event or notes say dungeon, else "Rift").
+- **Completed:** an event "Rift Path: X" / "Dungeon Path: X" (a tier numeral at the end is allowed). Names are matched ignoring "the" and a trailing tier numeral.
+- **Drawer:** tabs Active and Completed with counts (hidden when there are none; choice remembered). Row: name, "Rift" or "Dungeon", and the chapter (completed, else unlocked); oldest first.
+- **Popup:** Now (Active / Completed), Unlocked Ch. N: <row>, Completed Ch. N (at tier X), Rewards (or "none in the sheet"), and any notes.
+- They give no Completionist steps.
 
 ### 3.6 Path popup
 
