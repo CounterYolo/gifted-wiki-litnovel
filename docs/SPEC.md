@@ -758,7 +758,6 @@ Two characters side by side ("#compare" in the address).
   - `tracker-old`: the whole `tracker` branch as it was before the rebuild (commit 749c4ce), kept for history. Never changed.
   - `tracker-claude`: all of Claude's work. The tracker is edited only through `src/` and rebuilt into `tracker.html` (until rewrite step 5l, Claude's copy was `tracker-claude.html`).
 - Changes reach `tracker` only through a pull request the user reviews and merges. Claude never merges.
-- `tracker-old.html`: the tracker as it was before the rebuild (the live `tracker.html` of 2026-12-18), kept unchanged for history. Never edited or rebuilt.
 - One tracker file: no test or demo material inside it. It is edited only through `src/` and rebuilt (`npm run build`); `npm run check` confirms the built file matches the sources. Test copies are separate, temporary files, deleted after use.
 - `<meta name="robots" content="noindex, nofollow">` stays.
 
