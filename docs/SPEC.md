@@ -221,7 +221,7 @@ Columns, found by header: Category, Name, Grade / Type, Description, Notes. Look
 
 ### 2.5 Realm Paragon (attribute boost)
 
-- Applies to Path of Exceptionalism and its variants (any path whose name contains "Exceptionalism", e.g. Path of Aether Exceptionalism).
+- Applies to the five Exceptionalism paths: Path of Exceptionalism, Aether, Physical, Social and Academic Exceptionalism. All are elite.
 - Decided once, at whichever comes first:
   - the path is completed: 20%;
   - the class is gained before the path is completed: 10% at 400 to 499 steps, 5% at 300 to 399 steps, no boon below 300.
@@ -280,7 +280,7 @@ The tag is always shown in text, so colour is never the only clue.
 2. A tag in E or K: `Path of X (A)`.
 3. A Notes phrase naming the path: "advanced path", "elite path", "mutated path" (or the only path unlocked on the row).
 4. What unlocked it: paths unlocked on a row completing a basic path (its X) are Advanced; on a row completing an advanced path (its V), Elite.
-5. A built-in list, used only when nothing above says: Elite: Exceptionalism, Infiltration, Shadowing, Thievery. Advanced: the Completionist, Stealth, Aethersensitivity, Obscuring Shadow, Aether Control, Bargaining, Lockpicking, Spying, Ambushing, Swords, the Bloody Axe, Weapon Mastery. Mutated basic: Soulstealing.
+5. A built-in list, used only when nothing above says: Elite: Exceptionalism, Aether Exceptionalism, Physical Exceptionalism, Social Exceptionalism, Academic Exceptionalism (the five Exceptionalism paths; at most tier III), Infiltration, Shadowing, Thievery. Advanced: the Completionist, Stealth, Aethersensitivity, Obscuring Shadow, Aether Control, Bargaining, Lockpicking, Spying, Ambushing, Swords, the Bloody Axe, Weapon Mastery. Mutated basic: Soulstealing.
 6. Otherwise Basic.
 
 **Names:** a path is matched by name, ignoring a trailing "ing" or "e" ("Stealth" and "Stealthing" are the same path); the shorter name is kept.

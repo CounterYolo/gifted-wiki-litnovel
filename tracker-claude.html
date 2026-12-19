@@ -844,7 +844,7 @@ function aaOrder(items,tierOf){ if(CHAR===CHARS.bastian) return items;
   const bi=n=>{ const i=bo.indexOf(String(n).toLowerCase()); return i<0?1e9:i; };
   return [...items].sort((a,b)=>(bi(a[0])-bi(b[0]))||(born.has(b[0].toLowerCase())-born.has(a[0].toLowerCase()))||((tierOf(b[0])||0)-(tierOf(a[0])||0))||((+b[1]||0)-(+a[1]||0))); }
 // Used only when neither the progress numbers nor the Notes say what kind of path it is
-const KNOWN_TYPES = {E:["Exceptionalism","Infiltration","Shadowing","Thievery"],
+const KNOWN_TYPES = {E:["Exceptionalism","Aether Exceptionalism","Physical Exceptionalism","Social Exceptionalism","Academic Exceptionalism","Infiltration","Shadowing","Thievery"],
   A:["the Completionist","Stealth","Aethersensitivity","Obscuring Shadow","Aether Control","Bargaining","Lockpicking","Spying",
      "Ambushing","Swords","the Bloody Axe","Weapon Mastery"], "B-M":["Soulstealing"]};
 const STEP_MAX = {B:[10,25,50,100,250,500,1000,2500,5000,10000,10000], A:[10,50,200,500,1000,1000], E:[10,100,500,500]};
