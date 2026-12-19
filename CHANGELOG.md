@@ -4,6 +4,9 @@ Changes to the Gifted Fan Wiki and Bastian's status tracker, newest first.
 
 ## 2026-12-19
 - Tracker entirely rewritten to be more readable for modern software engineering standards
+  - Tracker branch is the live branch people see online
+  - Tracker-Claude is the branch Claude works in
+  - Tracker-Old is the old monstrosity that used to exist for the tracker
 - Emily1799 and AdmirerofAwareness from Discord heavily contributed to prompts needed for Claude to make this update a reality
 
 ## 2026-12-16
