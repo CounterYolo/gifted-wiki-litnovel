@@ -1,8 +1,10 @@
 import { aaPct } from "./aas.js";
 import { hi } from "./compare.js";
-import { causeRow, hist, ownTxt, prog, reEsc2, rewardText, rowCh, sgn, srcTxt } from "./details.js";
 import { MAX_TIER, RENAME_RE, REWARD_BASES, ROMANS, baseType, keptRow, pathMax, pathName, splitList } from "./engine.js";
-import { $, esc, fmtN } from "./helpers.js";
+import { $, esc, fmtN, sgn } from "./helpers.js";
+import { curCut, hist, rowCh, srcTxt } from "./history.js";
+import { causeRow, markInfo, ownTxt, prog, reEsc2, rewardText } from "./popups.js";
+import { LASTS, fill, li, renderDrawers } from "./render.js";
 import { app } from "./state.js";
 // Paths (SPEC 3): path type tags and colours, the step-reward split, renamed paths, the path popup.
 // Talented/Gifted bonus in force just before row k
@@ -191,4 +193,28 @@ export function renderActivePaths(D){
       <div class="sbar" data-th="${ths.join(",")}" style="--c:var(--${tc})">${segs}</div>
       <div class="bar classic"><i class="${mut?"mut":tc}" style="--c:var(--${tc});width:${pctAll}%"></i></div>
       <div class="bar tierbar"><i class="${mut?"mut":tc}" style="--c:var(--${tc});width:${pctTier.toFixed(1)}%"></i></div></div>`}).join(""):'<div class="row empty">None yet</div>';
+}
+
+// the Non-Active Paths drawer (SPEC 3.5): tabs Dormant, Completed, Available; rows show the chapter each path went into that state
+export let PATHTAB="dormant";
+export function renderNonActivePaths(S){
+  const tier=S.ptiers, PO={E:0,A:1,B:2,M:4};
+  const byType=(a,b)=>(PO[pathType(a)]-PO[pathType(b)])||((tier[b]||0)-(tier[a]||0))||a.localeCompare(b);
+  // the chapter each path went into its current state (dormant or completed; available paths show none)
+  const H=hist(), cutP=curCut(), since=(list,n)=>{ const PH=pathHist(n); let k=cutP; while(k>0&&(PH[k-1][list]||[]).includes(n)) k--; return k?`Ch. ${rowCh(k)}`:"start"; };
+  const withCh=(html,ch)=>html.replace(/<\/li>$/,`<span class="sub">${ch}</span></li>`);
+  fill("dormant","dormCount",[...S.dormant].sort(byType),n=>withCh(li(n,tier[n]),since("dormant",n)));
+  fill("completed","compCount",[...S.completed].sort(byType),n=>withCh(li(n,tier[n]),since("completed",n)+((S.closed||[]).includes(n)?" (closed: class gained)":"")));
+  fill("available","availCount",[...S.available].sort(byType),n=>li(n,0));
+  // one drawer, three tabs: only the chosen list shows
+  const pc={dormant:S.dormant.length,completed:S.completed.length,available:S.available.length};
+  document.querySelectorAll("#pathTabs button").forEach(b=>{ b.querySelector("i").textContent=pc[b.dataset.t]; b.setAttribute("aria-pressed",b.dataset.t===PATHTAB?"true":"false"); });
+  ["dormant","completed","available"].forEach(t=>{ $(t).hidden=t!==PATHTAB; });
+}
+
+// start-up: run by main.js once every part is loaded, in the original order (was part of render.js start-up)
+export function init(){
+  (function(){ try{ const v=localStorage.getItem("pathTab"); if(["dormant","completed","available"].includes(v)) PATHTAB=v; }catch(e){} })();
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#pathTabs button"); if(!b) return;
+    e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; PATHTAB=b.dataset.t; try{ localStorage.setItem("pathTab",PATHTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
 }

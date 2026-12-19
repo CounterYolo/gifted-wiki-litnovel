@@ -1,6 +1,10 @@
-import { causeRow, curCut, descPH, detail, hist, reEsc2, rowCh, srcTxt } from "./details.js";
+import { descPH, detail } from "./details-tab.js";
+import { SEED_GRADE_RANK } from "./engine.js";
 import { $, chip, esc, fmtN, tierOf } from "./helpers.js";
+import { curCut, hist, rowCh, srcTxt } from "./history.js";
 import { render, sel } from "./picker.js";
+import { causeRow, markInfo, reEsc2 } from "./popups.js";
+import { LASTS, fill, renderDrawers } from "./render.js";
 import { app } from "./state.js";
 // Skills and skill seeds (SPEC 4): the Skills list (Available / Unavailable), skill history and popup, seeds and their popup.
 // skills: history of the skill, plus whatever evolved or merged into it ("merged from: A, B" in the Notes of the row it was gained on)
@@ -108,9 +112,31 @@ export function renderSkills(D){
       ${pct!=null?`<div class="bar"><i class="skill" style="--c:var(--t${tierOf(g)});width:${pct}%"></i></div>`:""}</div>`}).join(""):'<div class="row empty">None yet</div>';
 }
 
+// the Skill Seeds drawer (SPEC 4.5): tabs Available, Used, Relinquished; "Not matched" rows under the list
+export let SEEDTAB="available";
+export function renderSeedsDrawer(S){
+  const seeds=seedList(curCut());
+  // Available: seeds he still has (kept as physical objects); Used: used on himself; Relinquished: sold, given away or lost
+  const sg={available:[],used:[],relinquished:[]}; seeds.forEach((x,i)=>sg[x.state==="have"?"available":x.state==="used"?"used":"relinquished"].push({...x,i}));
+  // Available: alphabetical by seed type, then by grade (Minor, Lesser, Greater, …); Used and Relinquished stay oldest first
+  const seedType=x=>String(x.type||x.label||"").trim().toLowerCase(), seedRank=x=>SEED_GRADE_RANK[String(x.grade||"").trim().toLowerCase()]??9;
+  sg.available.sort((a,b)=>seedType(a).localeCompare(seedType(b))||(seedRank(a)-seedRank(b))||(a.k-b.k));
+  const stabs=$("seedTabs"); if(stabs) stabs.hidden=!seeds.length;
+  document.querySelectorAll("#seedTabs button").forEach(b=>{ b.querySelector("i").textContent=sg[b.dataset.t].length; b.setAttribute("aria-pressed",b.dataset.t===SEEDTAB?"true":"false"); });
+  // every tab has a header; Available: the chapter it was acquired. Used / Relinquished: acquired, then used or relinquished
+  const seedEnd=x=>{ const m=String(x.res||"").match(/Ch\. (\d+)/); return m?m[1]:x.ch; };
+  fill("seedList","seedCount",sg[SEEDTAB],x=>`<li><span data-si="${x.i}"${x.state==="have"?"":' class="equipped"'}>${esc(x.label)}</span><span class="sub seedchs"><span>Ch. ${x.ch}</span><span>${SEEDTAB==="available"?"":`Ch. ${seedEnd(x)}`}</span></span></li>`);
+  if(sg[SEEDTAB].length) $("seedList").insertAdjacentHTML("afterbegin",`<li class="seedhead"><span></span><span class="seedchs"><span>Acquired</span><span>${SEEDTAB==="available"?"":SEEDTAB==="used"?"Used":"Relinquished"}</span></span></li>`);   // Available keeps the empty 2nd column so "Acquired" sits in the same spot
+  // a "given" row that matched no seed: said under the list, never skipped silently
+  { const U=unmatchedSeeds(curCut()); if(U.length) $("seedList").insertAdjacentHTML("beforeend",U.map(u=>`<li><span class="warn">Not matched: ${esc(u.text)} (Ch. ${u.ch}): no seed of that type and grade was left</span></li>`).join("")); }
+}
+
 // start-up: run by main.js once every part is loaded, in the original order (was part of render.js start-up)
 export function init(){
   (function(){ try{ const v=localStorage.getItem("skillTab"); if(["available","unavailable"].includes(v)) SKILLTAB=v; }catch(e){} })();
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#skillTabs button"); if(!b) return;
     e.preventDefault(); SKILLTAB=b.dataset.t; try{ localStorage.setItem("skillTab",SKILLTAB); }catch(e){} render(+sel.value); });
+  (function(){ try{ let v=localStorage.getItem("seedTab"); if(v==="unavailable") v="used"; if(["available","used","relinquished"].includes(v)) SEEDTAB=v; }catch(e){} })();
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#seedTabs button"); if(!b) return;
+    e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; SEEDTAB=b.dataset.t; try{ localStorage.setItem("seedTab",SEEDTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
 }

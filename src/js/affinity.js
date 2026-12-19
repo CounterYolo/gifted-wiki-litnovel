@@ -1,7 +1,9 @@
-import { causeRow, descPH, hist, isScreenRow, ownTxt, prog, reEsc2, rowCh, srcTxt } from "./details.js";
+import { descPH } from "./details-tab.js";
 import { cap } from "./engine.js";
 import { $, CORE_PTS, CORE_TYPES, VPLUS, bmcOf, bwcOf, chip, esc, fmtBmc, row, tierOf } from "./helpers.js";
+import { hist, isScreenRow, rowCh, srcTxt } from "./history.js";
 import { start } from "./picker.js";
+import { causeRow, ownTxt, prog, reEsc2 } from "./popups.js";
 import { alignCols } from "./render.js";
 import { COMBO_AFF } from "./settings.js";
 import { spellsOf } from "./spells.js";

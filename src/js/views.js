@@ -1,5 +1,5 @@
 import { CMP, alignBrand, fetchChar, renderCmp, rowsFor } from "./compare.js";
-import { loadDetails } from "./details.js";
+import { loadDetails } from "./details-tab.js";
 import { CHARS } from "./engine.js";
 import { $, parseCSV } from "./helpers.js";
 import { sel, start } from "./picker.js";

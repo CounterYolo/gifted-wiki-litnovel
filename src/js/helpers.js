@@ -43,3 +43,5 @@ export function parseCSV(text){
   return out;
 }
 export const isNum=v=>typeof v==="number"&&!isNaN(v);
+   // set while building a comparison column's details panel
+export const sgn=n=>(n>0?"+":"")+n.toLocaleString();

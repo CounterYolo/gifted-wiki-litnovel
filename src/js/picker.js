@@ -1,7 +1,7 @@
-import { markInfo } from "./details.js";
 import { computeStatus } from "./engine.js";
 import { $, esc, fmtAge, isNum } from "./helpers.js";
 import { LOGMODE, SNAPCACHE, ageGroups, chapterSummaryHTML, entryHTML, setLogMode } from "./log.js";
+import { markInfo } from "./popups.js";
 import { fitPaths, renderDrawers, renderStats } from "./render.js";
 import { MERGE } from "./settings.js";
 import { app } from "./state.js";

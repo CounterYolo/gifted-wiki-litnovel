@@ -1,14 +1,15 @@
-import { aaEarnedCount, aaEarnedList, aaEvolvedCounted, aaTierInfo, aaWhen } from "./aas.js";
+import { aaEarnedCount, aaEarnedList, aaEvolvedCounted, aaTierInfo, renderAAInfo } from "./aas.js";
 import { affFor, castableAff, renderAffinities } from "./affinity.js";
 import { renderAttributes } from "./attributes.js";
-import { SLOT_RE, curCut, hist, markInfo, rewardText, rowCh, srcTxt } from "./details.js";
-import { ROMANS, SEED_GRADE_RANK } from "./engine.js";
+import { ROMANS } from "./engine.js";
 import { $, esc } from "./helpers.js";
-import { colorOf, pathHist, pathType, renderActivePaths, tagHTML } from "./paths.js";
+import { curCut, hist, rowCh, srcTxt } from "./history.js";
+import { colorOf, renderActivePaths, renderNonActivePaths, tagHTML } from "./paths.js";
 import { sel, start } from "./picker.js";
+import { SLOT_RE, rewardText } from "./popups.js";
 import { renderRift, riftList } from "./rift.js";
-import { renderSkills, seedList, skillHistory, skillParents, unmatchedSeeds } from "./skills.js";
-import { circ, distinctSpells, spellCircle } from "./spells.js";
+import { renderSeedsDrawer, renderSkills, seedList, skillHistory, skillParents } from "./skills.js";
+import { circ, distinctSpells, renderSpellsDrawer } from "./spells.js";
 import { app } from "./state.js";
 // ---------------- rendering ----------------
 
@@ -110,83 +111,16 @@ export function li(n,t){ return `<li><span>Path of ${esc(n)}${t?`<span class="ti
 export function fill(id,cid,arr,html){ $(cid).textContent=`(${arr.length})`; $(id).innerHTML=arr.length?arr.map(html).join(""):'<li class="empty">None</li>'; }
    // the grade and rating as shown
 export function renderDrawers(S){
-  const tier=S.ptiers, PO={E:0,A:1,B:2,M:4};
-  const byType=(a,b)=>(PO[pathType(a)]-PO[pathType(b)])||((tier[b]||0)-(tier[a]||0))||a.localeCompare(b);
-  // the chapter each path went into its current state (dormant or completed; available paths show none)
-  const H=hist(), cutP=curCut(), since=(list,n)=>{ const PH=pathHist(n); let k=cutP; while(k>0&&(PH[k-1][list]||[]).includes(n)) k--; return k?`Ch. ${rowCh(k)}`:"start"; };
-  const withCh=(html,ch)=>html.replace(/<\/li>$/,`<span class="sub">${ch}</span></li>`);
-  fill("dormant","dormCount",[...S.dormant].sort(byType),n=>withCh(li(n,tier[n]),since("dormant",n)));
-  fill("completed","compCount",[...S.completed].sort(byType),n=>withCh(li(n,tier[n]),since("completed",n)+((S.closed||[]).includes(n)?" (closed: class gained)":"")));
-  fill("available","availCount",[...S.available].sort(byType),n=>li(n,0));
-  // one drawer, three tabs: only the chosen list shows
-  const pc={dormant:S.dormant.length,completed:S.completed.length,available:S.available.length};
-  document.querySelectorAll("#pathTabs button").forEach(b=>{ b.querySelector("i").textContent=pc[b.dataset.t]; b.setAttribute("aria-pressed",b.dataset.t===PATHTAB?"true":"false"); });
-  ["dormant","completed","available"].forEach(t=>{ $(t).hidden=t!==PATHTAB; });
+  renderNonActivePaths(S);
   renderRift();
   renderMiscStats();
-  const slotted=new Set(S.advanced.items.map(i=>i[0]));
-  // Slotted: in an AA slot now; Evolved: AA's that turned into another one; Available: earned but not slotted
-  const evo=aaEvolvedCounted(curCut());
-  const cutA=curCut(), when=n=>aaWhen(n,cutA), tg=n=>{ const t=aaTierInfo(n,cutA); return t?`<span class="aatier">T${t}</span>`:""; }, tt=n=>{ const t=aaTierInfo(n,cutA); return t?`: <i class="aat">T${t}</i>`:""; };
-  const ag={slotted:S.advanced.items.map(i=>({n:i[0],key:i[0],line:when(i[0])})),evolved:evo.map(e=>({n:e.from,key:e.to,firstK:(()=>{ for(let k=1;k<=cutA;k++) if(String(app.LOGROWS[k-1].aa||"").split(/;\s*/).some(a=>a.replace(/\s*\(.*$/,"").trim()===e.from)) return k; return null; })(),sub:`Ch. ${rowCh(e.k)}${srcTxt(e.k)?": "+srcTxt(e.k):""}`,to:e.to})),available:S.aaEarned.filter(n=>!slotted.has(n)).map(n=>({n,key:n,line:when(n)}))};
-  const atabs=$("aaTabs"); if(atabs) atabs.hidden=!S.aaEarned.length;
-  // unique AA's obtained: every AA in the Unlocked AA's column counts once, except one marked as an evolved version
-  // of others (it replaces them, so it adds nothing new; several merging into one still count as their originals)
-  const uniq=aaEarnedCount(cutA);
-  const ue=$("aaUniq"); if(ue) ue.textContent=S.aaEarned.length?`(${uniq})`:"";
-  document.querySelectorAll("#aaTabs button").forEach(b=>{ b.querySelector("i").textContent=ag[b.dataset.t].length; b.setAttribute("aria-pressed",b.dataset.t===AATAB?"true":"false"); });
-  // two chapter columns under a header, like Skill Seeds: Earned, then Slotted / Evolved (Available leaves the 2nd empty)
-  const chOf=t=>((String(t||"").match(/Ch\. (\d+)/)||[])[1]||"");
-  const aaRow=x=>{ if(AATAB==="evolved") return {n:x.to,key:x.key,a:x.firstK?rowCh(x.firstK):"",b:chOf(x.sub)};
-    const a=chOf(x.line&&x.line[0]); return {n:x.n,key:x.key,a,b:AATAB==="slotted"?(chOf(x.line&&x.line[1])||a):""}; };
-  fill("aaList","aaCount",ag[AATAB],x=>{ const r=aaRow(x); return `<li><span data-aa="${esc(r.key)}">${esc(r.n)}${tg(r.n)}</span><span class="sub seedchs"><span>${r.a?`Ch. ${r.a}`:""}</span><span>${r.b?`Ch. ${r.b}`:""}</span></span></li>`; });
-  if(ag[AATAB].length) $("aaList").insertAdjacentHTML("afterbegin",`<li class="seedhead"><span></span><span class="seedchs"><span>Earned</span><span>${AATAB==="slotted"?"Slotted":AATAB==="evolved"?"Evolved":""}</span></span></li>`);
-  const seeds=seedList(curCut());
-  // Available: seeds he still has (kept as physical objects); Used: used on himself; Relinquished: sold, given away or lost
-  const sg={available:[],used:[],relinquished:[]}; seeds.forEach((x,i)=>sg[x.state==="have"?"available":x.state==="used"?"used":"relinquished"].push({...x,i}));
-  // Available: alphabetical by seed type, then by grade (Minor, Lesser, Greater, …); Used and Relinquished stay oldest first
-  const seedType=x=>String(x.type||x.label||"").trim().toLowerCase(), seedRank=x=>SEED_GRADE_RANK[String(x.grade||"").trim().toLowerCase()]??9;
-  sg.available.sort((a,b)=>seedType(a).localeCompare(seedType(b))||(seedRank(a)-seedRank(b))||(a.k-b.k));
-  const stabs=$("seedTabs"); if(stabs) stabs.hidden=!seeds.length;
-  document.querySelectorAll("#seedTabs button").forEach(b=>{ b.querySelector("i").textContent=sg[b.dataset.t].length; b.setAttribute("aria-pressed",b.dataset.t===SEEDTAB?"true":"false"); });
-  // every tab has a header; Available: the chapter it was acquired. Used / Relinquished: acquired, then used or relinquished
-  const seedEnd=x=>{ const m=String(x.res||"").match(/Ch\. (\d+)/); return m?m[1]:x.ch; };
-  fill("seedList","seedCount",sg[SEEDTAB],x=>`<li><span data-si="${x.i}"${x.state==="have"?"":' class="equipped"'}>${esc(x.label)}</span><span class="sub seedchs"><span>Ch. ${x.ch}</span><span>${SEEDTAB==="available"?"":`Ch. ${seedEnd(x)}`}</span></span></li>`);
-  if(sg[SEEDTAB].length) $("seedList").insertAdjacentHTML("afterbegin",`<li class="seedhead"><span></span><span class="seedchs"><span>Acquired</span><span>${SEEDTAB==="available"?"":SEEDTAB==="used"?"Used":"Relinquished"}</span></span></li>`);   // Available keeps the empty 2nd column so "Acquired" sits in the same spot
-  // a "given" row that matched no seed: said under the list, never skipped silently
-  { const U=unmatchedSeeds(curCut()); if(U.length) $("seedList").insertAdjacentHTML("beforeend",U.map(u=>`<li><span class="warn">Not matched: ${esc(u.text)} (Ch. ${u.ch}): no seed of that type and grade was left</span></li>`).join("")); }
+  renderAAInfo(S);
+  renderSeedsDrawer(S);
   fill("achList","achCount",S.achievements,e=>`<li><span>${esc(e.text.replace(/ - .*/,""))}</span><span class="sub">Ch. ${e.ch}</span></li>`);
-  const aff=castableAff(S);
-  // order: by how strong the affinity is (own or reached through a combined one alike: Shadow, then Dream, then Life),
-  // then circle, then name; unaspected spells always last
-  const grp=a=>/^unaspected$/i.test(a||"")?1:0;
-  const order=(x,y)=>(grp(x.affinity)-grp(y.affinity))||((affFor(aff,y.affinity)?.rank||0)-(affFor(aff,x.affinity)?.rank||0))||((spellCircle(x.name,x.circle)||0)-(spellCircle(y.name,y.circle)||0))||x.name.localeCompare(y.name);
-  // tab "learned": the version he knows (v1 isn't shown; v2, v3… are); one being improved stays listed, greyed, with (RLIP)
-  // tab "progress": the version being learned, then (Learning)
-  const spellLi=(s,tab)=>{ const rl=s.status==="relearning";
-    const tail=tab==="progress"?`<span class="splbl">(Learning)${rl?'<span title="re-learning or learning a better version">*</span>':""}</span>`:tab==="learned"&&rl?'<span class="splbl rlip">(RLIP)</span>':"";
-    const vn=tab==="progress"?s.next:s.ver, ver=vn>1?`<span class="spv">v${vn}</span>`:"";
-    return `<li><span${tab==="learned"&&rl?' class="sprl" title="being re-learned"':""}>${esc(s.name)}${ver}<span class="ptype ${affFor(aff,s.affinity)?.tc||"t1"}">(${circ(spellCircle(s.name,s.circle))}-${esc(s.affinity||"?")})</span>${tail}</span>${s.wasLearning?'<span class="sub">was in progress</span>':""}</li>`; };
-  // a spell is lost when the sheet says so, or when Bastian can no longer cast its affinity at all
-  const lost=sp=>sp.status==="lost"||(sp.affinity&&!/^unaspected$/i.test(sp.affinity)&&!aff[sp.affinity]);
-  // a spell being re-learned is listed and counted under Learned (greyed, with RLIP), and under In-Progress as +N*
-  const groups={learned:S.spells.filter(x=>!lost(x)&&(x.status==="learned"||x.status==="relearning")),progress:S.spells.filter(x=>!lost(x)&&(x.status==="learning"||x.status==="relearning")),
-    lost:S.spells.filter(lost).map(x=>({...x,wasLearning:x.status==="learning"}))};
-  // tabs: none before his first spell; Learned and In-Progress once he has one; Lost only once a spell has been lost
-  const anySpell=S.spells.length>0, anyLost=groups.lost.length>0;
-  const tabsEl=$("spellTabs"); if(tabsEl) tabsEl.hidden=!anySpell;
-  const lostBtn=document.querySelector('#spellTabs button[data-t="lost"]'); if(lostBtn) lostBtn.hidden=!anyLost;
-  const tab=(SPELLTAB==="lost"&&!anyLost)?"learned":SPELLTAB;
-  const list=groups[tab]||[];
-  $("spellCount").textContent=`(${groups.learned.length})`;
-  // In-Progress: brand new spells, then +N* for spells being re-learned or learned in a better version
-  const nNew=groups.progress.filter(x=>x.status==="learning").length, nRe=groups.progress.filter(x=>x.status==="relearning").length;
-  document.querySelectorAll("#spellTabs button").forEach(b=>{ const t=b.dataset.t, i=b.querySelector("i");
-    if(t==="progress"){ i.textContent=nNew+(nRe?` +${nRe}*`:""); i.title=nRe?`${nNew} new; ${nRe} being re-learned or learned in a better version`:""; } else { i.textContent=groups[t].length; i.title=""; } b.setAttribute("aria-pressed",b.dataset.t===tab?"true":"false"); });
-  $("spells").innerHTML=list.length?[...list].sort(order).map(x=>spellLi(x,tab)).join(""):'<li class="empty">None</li>';
+  renderSpellsDrawer(S);
   LASTS=S;
 }
-export let SPELLTAB="learned", LASTS=null, SEEDTAB="available", PATHTAB="dormant", AATAB="available";
+export let LASTS=null;   // the status last drawn into the drawers (tab clicks redraw from it)
 
 // Shrink a path name just enough that name, tier, tag and progress stay on one line; line up columns
 export function alignCols(){
@@ -214,18 +148,6 @@ export let fitTimer;
 
 // start-up: run by main.js once every part is loaded, in the original order
 export function init(){
-  (function(){ try{ const v=localStorage.getItem("aaTab"); if(["slotted","evolved","available"].includes(v)) AATAB=v; }catch(e){} })();
-  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#aaTabs button"); if(!b) return;
-    e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; AATAB=b.dataset.t; try{ localStorage.setItem("aaTab",AATAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
-  (function(){ try{ const v=localStorage.getItem("pathTab"); if(["dormant","completed","available"].includes(v)) PATHTAB=v; }catch(e){} })();
-  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#pathTabs button"); if(!b) return;
-    e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; PATHTAB=b.dataset.t; try{ localStorage.setItem("pathTab",PATHTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
-  (function(){ try{ let v=localStorage.getItem("seedTab"); if(v==="unavailable") v="used"; if(["available","used","relinquished"].includes(v)) SEEDTAB=v; }catch(e){} })();
-  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#seedTabs button"); if(!b) return;
-    e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; SEEDTAB=b.dataset.t; try{ localStorage.setItem("seedTab",SEEDTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
-  (function(){ try{ const v=localStorage.getItem("spellTab"); if(["learned","progress","lost"].includes(v)) SPELLTAB=v; }catch(e){} })();
-  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#spellTabs button"); if(!b) return;
-    e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; SPELLTAB=b.dataset.t; try{ localStorage.setItem("spellTab",SPELLTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
   window.addEventListener("resize",()=>alignCols());
   window.addEventListener("resize",()=>{clearTimeout(fitTimer);fitTimer=setTimeout(fitPaths,100)});
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitPaths());

@@ -1,7 +1,10 @@
 import { affFor, castableAff } from "./affinity.js";
-import { descPH, detail, hist, prog, rowCh } from "./details.js";
+import { descPH, detail } from "./details-tab.js";
 import { splitVer, verStatus } from "./engine.js";
-import { esc } from "./helpers.js";
+import { $, esc } from "./helpers.js";
+import { hist, rowCh } from "./history.js";
+import { markInfo, prog } from "./popups.js";
+import { LASTS, renderDrawers } from "./render.js";
 import { app } from "./state.js";
 // Spells (SPEC 5): spell history and versions, circles, the spell popup, distinct-spell counts.
 // a spell's circle: from its rows, or else from the Details tab ("2 circle", "cantrip")
@@ -53,3 +56,43 @@ export function infoSpell(name,cut){ const o=spellHist(cut)[name]; if(!o) return
     ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Version</th><th>Event</th><th>Notes</th></tr></thead><tbody>${o.ev.map(e=>`<tr><td>${rowCh(e.k)}</td><td class="nw">${e.st==="lost"?"":vt(e.v)}</td><td class="nw">${SPELL_EV[e.st]}</td><td>${esc((p=>[...p.src,...((e.v||1)>1?[]:p.what),...p.keep].join("; "))(spellNoteParts(app.LOGROWS[e.k-1].notes)))}</td></tr>`).join("")}</tbody></table>`)}`; }
 export function distinctSpells(cut){ const sh=spellHist(cut);
   return Object.entries(sh).map(([n,o])=>{ const e=o.ev.find(e=>e.st==="learned"||e.st==="relearned"); return e?{n,k:e.k,circle:spellCircle(n,o.circle),aff:o.aff}:null; }).filter(Boolean).sort((a,b)=>a.k-b.k); }
+
+// the Spells drawer (SPEC 5.4): tabs Learned, In-Progress, Lost
+export let SPELLTAB="learned";
+export function renderSpellsDrawer(S){
+  const aff=castableAff(S);
+  // order: by how strong the affinity is (own or reached through a combined one alike: Shadow, then Dream, then Life),
+  // then circle, then name; unaspected spells always last
+  const grp=a=>/^unaspected$/i.test(a||"")?1:0;
+  const order=(x,y)=>(grp(x.affinity)-grp(y.affinity))||((affFor(aff,y.affinity)?.rank||0)-(affFor(aff,x.affinity)?.rank||0))||((spellCircle(x.name,x.circle)||0)-(spellCircle(y.name,y.circle)||0))||x.name.localeCompare(y.name);
+  // tab "learned": the version he knows (v1 isn't shown; v2, v3… are); one being improved stays listed, greyed, with (RLIP)
+  // tab "progress": the version being learned, then (Learning)
+  const spellLi=(s,tab)=>{ const rl=s.status==="relearning";
+    const tail=tab==="progress"?`<span class="splbl">(Learning)${rl?'<span title="re-learning or learning a better version">*</span>':""}</span>`:tab==="learned"&&rl?'<span class="splbl rlip">(RLIP)</span>':"";
+    const vn=tab==="progress"?s.next:s.ver, ver=vn>1?`<span class="spv">v${vn}</span>`:"";
+    return `<li><span${tab==="learned"&&rl?' class="sprl" title="being re-learned"':""}>${esc(s.name)}${ver}<span class="ptype ${affFor(aff,s.affinity)?.tc||"t1"}">(${circ(spellCircle(s.name,s.circle))}-${esc(s.affinity||"?")})</span>${tail}</span>${s.wasLearning?'<span class="sub">was in progress</span>':""}</li>`; };
+  // a spell is lost when the sheet says so, or when Bastian can no longer cast its affinity at all
+  const lost=sp=>sp.status==="lost"||(sp.affinity&&!/^unaspected$/i.test(sp.affinity)&&!aff[sp.affinity]);
+  // a spell being re-learned is listed and counted under Learned (greyed, with RLIP), and under In-Progress as +N*
+  const groups={learned:S.spells.filter(x=>!lost(x)&&(x.status==="learned"||x.status==="relearning")),progress:S.spells.filter(x=>!lost(x)&&(x.status==="learning"||x.status==="relearning")),
+    lost:S.spells.filter(lost).map(x=>({...x,wasLearning:x.status==="learning"}))};
+  // tabs: none before his first spell; Learned and In-Progress once he has one; Lost only once a spell has been lost
+  const anySpell=S.spells.length>0, anyLost=groups.lost.length>0;
+  const tabsEl=$("spellTabs"); if(tabsEl) tabsEl.hidden=!anySpell;
+  const lostBtn=document.querySelector('#spellTabs button[data-t="lost"]'); if(lostBtn) lostBtn.hidden=!anyLost;
+  const tab=(SPELLTAB==="lost"&&!anyLost)?"learned":SPELLTAB;
+  const list=groups[tab]||[];
+  $("spellCount").textContent=`(${groups.learned.length})`;
+  // In-Progress: brand new spells, then +N* for spells being re-learned or learned in a better version
+  const nNew=groups.progress.filter(x=>x.status==="learning").length, nRe=groups.progress.filter(x=>x.status==="relearning").length;
+  document.querySelectorAll("#spellTabs button").forEach(b=>{ const t=b.dataset.t, i=b.querySelector("i");
+    if(t==="progress"){ i.textContent=nNew+(nRe?` +${nRe}*`:""); i.title=nRe?`${nNew} new; ${nRe} being re-learned or learned in a better version`:""; } else { i.textContent=groups[t].length; i.title=""; } b.setAttribute("aria-pressed",b.dataset.t===tab?"true":"false"); });
+  $("spells").innerHTML=list.length?[...list].sort(order).map(x=>spellLi(x,tab)).join(""):'<li class="empty">None</li>';
+}
+
+// start-up: run by main.js once every part is loaded, in the original order (was part of render.js start-up)
+export function init(){
+  (function(){ try{ const v=localStorage.getItem("spellTab"); if(["learned","progress","lost"].includes(v)) SPELLTAB=v; }catch(e){} })();
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#spellTabs button"); if(!b) return;
+    e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; SPELLTAB=b.dataset.t; try{ localStorage.setItem("spellTab",SPELLTAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
+}

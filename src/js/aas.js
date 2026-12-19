@@ -1,7 +1,10 @@
 import { excBoon, xbLine, xbNum } from "./attributes.js";
-import { causeRow, descPH, detail, hist, prog, reEsc2, rowCh, series, seriesTable, sgn, srcTxt } from "./details.js";
+import { descPH, detail } from "./details-tab.js";
 import { AA_TIERS, pathName, splitList, unParts, xpBonusPct } from "./engine.js";
-import { esc } from "./helpers.js";
+import { $, esc, sgn } from "./helpers.js";
+import { curCut, hist, rowCh, srcTxt } from "./history.js";
+import { causeRow, markInfo, prog, reEsc2, series, seriesTable } from "./popups.js";
+import { LASTS, fill, renderDrawers } from "./render.js";
 import { app } from "./state.js";
 // AAs and boons (SPEC 7): AAs earned, evolved and slotted (author counting rules), AA tiers, the AA popup; boons, their bonuses and popup.
 // when an AA was earned (and how) and, if slotted, when it was last slotted
@@ -106,3 +109,32 @@ export function infoBoon(name,cut){ const H=hist(), line=["Child Warrior","Child
     ${bb.length?`<p><b>Bonus stats so far: ${all}</b>. ${Object.entries(tot).map(([s,n])=>`${esc(s)} ${sgn(n)}`).join(", ")}</p>
     ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Boon</th><th>Path tier</th><th>Bonus</th></tr></thead><tbody>${bb.map(b=>
       `<tr><td>${b.ch}</td><td>${esc(b.boon.replace("Child ",""))}</td><td>${esc(b.src)}</td><td>${b.items.map(([s,n,t])=>`${sgn(n)} ${esc(s)}${t?` (${esc(t)})`:""}`).join(", ")}</td></tr>`).join("")}</tbody></table>`)}`:inLine?'<p class="muted">No bonus stats yet.</p>':""}`; }
+
+// the AA Info drawer (SPEC 7.3): tabs Slotted, Evolved, Available under one Earned / Slotted-or-Evolved header
+export let AATAB="available";
+export function renderAAInfo(S){
+  const slotted=new Set(S.advanced.items.map(i=>i[0]));
+  // Slotted: in an AA slot now; Evolved: AA's that turned into another one; Available: earned but not slotted
+  const evo=aaEvolvedCounted(curCut());
+  const cutA=curCut(), when=n=>aaWhen(n,cutA), tg=n=>{ const t=aaTierInfo(n,cutA); return t?`<span class="aatier">T${t}</span>`:""; }, tt=n=>{ const t=aaTierInfo(n,cutA); return t?`: <i class="aat">T${t}</i>`:""; };
+  const ag={slotted:S.advanced.items.map(i=>({n:i[0],key:i[0],line:when(i[0])})),evolved:evo.map(e=>({n:e.from,key:e.to,firstK:(()=>{ for(let k=1;k<=cutA;k++) if(String(app.LOGROWS[k-1].aa||"").split(/;\s*/).some(a=>a.replace(/\s*\(.*$/,"").trim()===e.from)) return k; return null; })(),sub:`Ch. ${rowCh(e.k)}${srcTxt(e.k)?": "+srcTxt(e.k):""}`,to:e.to})),available:S.aaEarned.filter(n=>!slotted.has(n)).map(n=>({n,key:n,line:when(n)}))};
+  const atabs=$("aaTabs"); if(atabs) atabs.hidden=!S.aaEarned.length;
+  // unique AA's obtained: every AA in the Unlocked AA's column counts once, except one marked as an evolved version
+  // of others (it replaces them, so it adds nothing new; several merging into one still count as their originals)
+  const uniq=aaEarnedCount(cutA);
+  const ue=$("aaUniq"); if(ue) ue.textContent=S.aaEarned.length?`(${uniq})`:"";
+  document.querySelectorAll("#aaTabs button").forEach(b=>{ b.querySelector("i").textContent=ag[b.dataset.t].length; b.setAttribute("aria-pressed",b.dataset.t===AATAB?"true":"false"); });
+  // two chapter columns under a header, like Skill Seeds: Earned, then Slotted / Evolved (Available leaves the 2nd empty)
+  const chOf=t=>((String(t||"").match(/Ch\. (\d+)/)||[])[1]||"");
+  const aaRow=x=>{ if(AATAB==="evolved") return {n:x.to,key:x.key,a:x.firstK?rowCh(x.firstK):"",b:chOf(x.sub)};
+    const a=chOf(x.line&&x.line[0]); return {n:x.n,key:x.key,a,b:AATAB==="slotted"?(chOf(x.line&&x.line[1])||a):""}; };
+  fill("aaList","aaCount",ag[AATAB],x=>{ const r=aaRow(x); return `<li><span data-aa="${esc(r.key)}">${esc(r.n)}${tg(r.n)}</span><span class="sub seedchs"><span>${r.a?`Ch. ${r.a}`:""}</span><span>${r.b?`Ch. ${r.b}`:""}</span></span></li>`; });
+  if(ag[AATAB].length) $("aaList").insertAdjacentHTML("afterbegin",`<li class="seedhead"><span></span><span class="seedchs"><span>Earned</span><span>${AATAB==="slotted"?"Slotted":AATAB==="evolved"?"Evolved":""}</span></span></li>`);
+}
+
+// start-up: run by main.js once every part is loaded, in the original order (was part of render.js start-up)
+export function init(){
+  (function(){ try{ const v=localStorage.getItem("aaTab"); if(["slotted","evolved","available"].includes(v)) AATAB=v; }catch(e){} })();
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#aaTabs button"); if(!b) return;
+    e.preventDefault(); const dd=b.closest("details"); if(dd&&!dd.open) dd.open=true; AATAB=b.dataset.t; try{ localStorage.setItem("aaTab",AATAB); }catch(e){} if(LASTS){ renderDrawers(LASTS); markInfo(); } });
+}

@@ -16,7 +16,7 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 | `src/data/bastian.js`, `details.js`, `kalin.js`, `vana.js` | Built-in copies of the four sheet tabs (used when the sheet can't be reached) |
 | `src/js/helpers.js` | Grade scales, capacity maths, small helpers |
 | `src/js/engine.js` | Reads the sheet rows into the status at each row: one reader per column (`applyRow`) and per kind of status line (`applyStatus`); also the shared rule tables (AA tiers, XP bonus, reward sizes, seed grade order) |
-| `src/js/render.js` | Draws the status card and drawers |
+| `src/js/render.js` | Draws the status card (calling each area's part) and the drawers, Misc. Statistics, Achievements |
 | `src/js/attributes.js` | Attributes: Basic and Advanced Attributes on the sheet, the four stat modes and their bracket boxes, Realm Paragon, held Unallocated, the basic attribute popup |
 | `src/js/affinity.js` | Affinities and body features: own and reached affinities, BWA, the two lists, their popups, and the BMC & BWC / Castable / BWA checkboxes |
 | `src/js/aas.js` | AAs and boons: AAs earned / evolved (author counting rules), AA tiers and lineage, the AA popup; boon bonuses (Child Warrior line, Favoured Completionist, Realm Paragon) and the boon popup |
@@ -25,7 +25,9 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 | `src/js/spells.js` | Spells: history and versions, circles, the spell popup, distinct-spell counts |
 | `src/js/rift.js` | Rift and dungeon paths: list, drawer, popup |
 | `src/js/log.js` | The log and chapter summaries |
-| `src/js/details.js` | Popups, Realm Paragon, step sources |
+| `src/js/history.js` | The status at each row (`hist`), the chapter shown (`curCut`, with a setter for the comparison view), row helpers |
+| `src/js/details-tab.js` | The Details tab: descriptions, grades and notes looked up by category and name |
+| `src/js/popups.js` | Popups: what each item opens, dropdown or popup, placing and closing; shared pieces (history tables, reward text, achievement and slot popups) |
 | `src/js/picker.js` | Chapter picker, loading the sheet, settings switches |
 | `src/js/compare.js` | Comparison view |
 | `src/js/views.js` | Switching views, start-up |

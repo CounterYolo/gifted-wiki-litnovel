@@ -1,6 +1,7 @@
-import { curCut, markInfo, rowCh, srcTxt } from "./details.js";
 import { splitList } from "./engine.js";
 import { $, esc } from "./helpers.js";
+import { curCut, rowCh, srcTxt } from "./history.js";
+import { markInfo } from "./popups.js";
 import { LASTS, renderDrawers } from "./render.js";
 import { app } from "./state.js";
 // Rift and dungeon paths (SPEC 3.5a): standalone, no path slots; their own drawer and popup.

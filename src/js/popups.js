@@ -1,12 +1,14 @@
-import { EMBEDDED_DETAILS } from "../data/details.js";
+// Popups (SPEC 8.2): what each item opens (infoHTML), dropdown or popup, placing and closing; shared popup pieces
+// (change-history tables, reward text, achievement and slot popups).
 import { boonAt, boonPart, infoAA, infoBoon, splitNote } from "./aas.js";
 import { infoAff, infoBody, infoEquiv } from "./affinity.js";
 import { heldFates, infoBasic } from "./attributes.js";
 import { CMP, CMP_CUTS, inCtx } from "./compare.js";
-import { CHARS, applyRow, newState, snapshot } from "./engine.js";
-import { $, esc, fmtAge, row } from "./helpers.js";
+import { CHARS } from "./engine.js";
+import { $, esc, fmtAge, row, sgn } from "./helpers.js";
+import { curCut, hist, isScreenRow, rowCh, setCutOverride, srcTxt } from "./history.js";
 import { infoPath, pathAchievements, rewardSplit } from "./paths.js";
-import { sel, start } from "./picker.js";
+import { start } from "./picker.js";
 import { infoAdded, infoLost, infoStatList } from "./render.js";
 import { infoRift } from "./rift.js";
 import { infoSeed, infoSkill } from "./skills.js";
@@ -19,30 +21,6 @@ export let INFOMODE="dropdown", INFOFULL=true;
 
 export const prog=html=>INFOFULL?html:"";   // the chapter-by-chapter tables, hidden when "Full breakdown" is off
 
-    // default: Full
-export function hist(){ if(app.HIST&&app.HISTROWS===app.LOGROWS) return app.HIST;
-  const S=newState(); app.HIST=[snapshot(S)]; app.LOGROWS.forEach(r=>{ applyRow(S,r); app.HIST.push(snapshot(S)); }); app.HISTROWS=app.LOGROWS; return app.HIST; }
-export let CUT_OVERRIDE=null;   // set while building a comparison column's details panel
-export const curCut=()=>{ if(CUT_OVERRIDE!=null) return CUT_OVERRIDE; const P=app.POINTS[+sel.value]; return P?P.cut:app.LOGROWS.length; };
-export const rowCh=k=>app.LOGROWS[k-1]?.ch;
-export const srcTxt=k=>{ const r=app.LOGROWS[k-1]; if(!r) return ""; const t=String(r.text||"").replace(/\s*\((\d+) tiers? earned\)/,""); return /status screen/i.test(r.status||"")&&!t?"status screen":t; };
-export const isScreenRow=k=>/(^|;)\s*status screen/i.test(app.LOGROWS[k-1]?.status||"");
-export const sgn=n=>(n>0?"+":"")+n.toLocaleString();
-// Details tab rows, looked up by Category + Name (+ grade for skills: "Minor / Stealth" -> Minor)
-export let DETAILS=new Map();
-export function loadDetails(table){ const head=(table[0]||[]).map(h=>String(h).trim().toLowerCase()), m=new Map();
-  const ci=re=>head.findIndex(h=>re.test(h)), C=ci(/^category/), N=ci(/^name/), G=ci(/^grade/), D=ci(/^description/), O=ci(/^notes/);
-  if(C<0||N<0) return; table.slice(1).forEach(r=>{ const cat=String(r[C]||"").trim().toLowerCase(), name=String(r[N]||"").trim().toLowerCase(); if(!cat||!name) return;
-    const g=String(r[G]||"").split("/")[0].trim().toLowerCase(), v={desc:String(r[D]||"").trim(),notes:O>=0?String(r[O]||"").trim():"",grade:String(r[G]||"").trim()};
-    m.set(cat+"|"+name+"|"+g,v); if(!m.has(cat+"|"+name)) m.set(cat+"|"+name,v); });
-  DETAILS=m; }
-
-export const detail=(cat,name,grade)=>{ const k=cat.toLowerCase()+"|"+String(name).toLowerCase(); return (grade&&DETAILS.get(k+"|"+String(grade).toLowerCase()))||DETAILS.get(k)||null; };
-// the description line (italic) and the notes line under it
-export const descPH=(cat,name,grade)=>{ const d=detail(cat,name,grade);
-  // spells already show their affinity in brackets, so their "alignment: …" note is left out
-  const notes=d?(cat==="Spell"?d.notes.replace(/(^|;\s*)alignment:[^;]*/i,"").replace(/^;\s*/,"").trim():d.notes):"";
-  return `<p class="ifdesc">${d&&d.desc?`<i>${esc(d.desc)}</i>`:`<i>No description yet.</i>`}</p>${notes?`<p class="ifnotes">${esc(notes)}</p>`:""}`; };
 // changes of one number over the rows, grouped by chapter: [{ch, delta, total, srcs:[...]}]
 // the row that caused a change: when the change only shows up through a status line (column K) on row k,
 // use the row in the same chapter whose own text, rewards or notes mention the item (nearest one, earlier first)
@@ -148,8 +126,8 @@ export function closeInfo(){ document.querySelectorAll(".infodrop").forEach(x=>x
 export function openInfo(el){ const [kind,name]=el.dataset.info.split("|"), open=el.getAttribute("aria-expanded")==="true";
   closeInfo(); if(open) return;
   el.setAttribute("aria-expanded","true");
-  const cs=el.closest("[data-cside]"), body=cs&&typeof inCtx==="function"?inCtx(CMP.keys[+cs.dataset.cside],()=>{ CUT_OVERRIDE=CMP_CUTS[+cs.dataset.cside]; app.CUR_PT=(hist()[CUT_OVERRIDE]||{}).ptypes||{};
-      try{ return infoHTML(kind,name); } finally{ CUT_OVERRIDE=null; } }):infoHTML(kind,name);
+  const cs=el.closest("[data-cside]"), body=cs&&typeof inCtx==="function"?inCtx(CMP.keys[+cs.dataset.cside],()=>{ setCutOverride(CMP_CUTS[+cs.dataset.cside]); app.CUR_PT=(hist()[CMP_CUTS[+cs.dataset.cside]]||{}).ptypes||{};
+      try{ return infoHTML(kind,name); } finally{ setCutOverride(null); } }):infoHTML(kind,name);
   const html=`<button type="button" class="ifclose" aria-label="Close details">×</button><div class="ifbody">${body}</div>`;
   if(INFOMODE==="dropdown"){ const d=document.createElement("div"); d.className="infodrop"; d.innerHTML=html; if(el.closest("#cmp .blks,#cmp .mst")){ el.closest("#cmp .blks,#cmp .mst").after(d); return; } if(el.parentElement&&el.parentElement.classList.contains("stp2")){ const i=[...el.parentElement.children].filter(x=>!x.classList.contains("infodrop")).indexOf(el); (i%2===0&&el.nextElementSibling?el.nextElementSibling:el).after(d); } else if(name==="unheld"&&$("basic")) $("basic").after(d);   /* the breakdown stays in the Basic Attributes section, above the Advanced header */
   else if(kind==="slots"&&el.closest("h2")) el.closest("h2").after(d);   /* a header box: the dropdown goes under the header, not inside it */ else if(el.parentElement&&el.parentElement.tagName==="LI") el.parentElement.appendChild(d); else el.after(d); return; }
@@ -179,7 +157,6 @@ export function setInfoMode(m){ INFOMODE=m; try{ localStorage.setItem("infoMode"
 export function init(){
   (function(){ try{ INFOFULL=localStorage.getItem("infoFull")!=="0"; }catch(e){} })();
   (function(){ try{ const v=localStorage.getItem("infoMode"); if(v==="popup"||v==="dropdown") INFOMODE=v; }catch(e){} })();
-  loadDetails(EMBEDDED_DETAILS);
   addEventListener("resize",placePop);
   addEventListener("scroll",()=>{ if(POP&&!POP.classList.contains("sheet")) closeInfo(); },{passive:true});
   document.addEventListener("click",e=>{ if(e.target.closest("label")?.querySelector("#infoFull")) return;

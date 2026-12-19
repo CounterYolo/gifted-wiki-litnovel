@@ -1,9 +1,9 @@
 import { aaTierFromDetails, aaTierInfo } from "./aas.js";
 import { AFF_ORDER, bmaOf, castableAff } from "./affinity.js";
 import { STATMODE, excBoon, xbFor, xbFull, xbFullPlain, xbHTML, xbOff, xbPad } from "./attributes.js";
-import { hist } from "./details.js";
 import { AA_TIERS, CHARS, aaOrder, baseType, cap, rowsFromTable } from "./engine.js";
 import { $, bmcOf, bwcOf, esc, fmtBmc, parseCSV, row, tierOf } from "./helpers.js";
+import { hist } from "./history.js";
 import { buildPoints, sel } from "./picker.js";
 import { li, miscStats } from "./render.js";
 import { riftList } from "./rift.js";

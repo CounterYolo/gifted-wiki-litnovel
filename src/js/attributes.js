@@ -1,9 +1,11 @@
 import { aaTierFromDetails, aaTierInfo } from "./aas.js";
 import { isGiftedType, renderCmp } from "./compare.js";
-import { closeInfo, curCut, descPH, hist, prog, series, seriesTable, sgn } from "./details.js";
+import { descPH } from "./details-tab.js";
 import { AA_TIERS, aaOrder, splitList, unParts, xpBonusPct } from "./engine.js";
-import { $, esc, row } from "./helpers.js";
+import { $, esc, row, sgn } from "./helpers.js";
+import { curCut, hist } from "./history.js";
 import { render } from "./picker.js";
+import { closeInfo, prog, series, seriesTable } from "./popups.js";
 import { app } from "./state.js";
 // Attributes (SPEC 2): basic attributes and slotted AAs on the sheet, the four stat modes, Realm Paragon, held Unallocated.
 // one status snapshot after every row: HIST[k] = status after the first k rows
