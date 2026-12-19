@@ -34,5 +34,22 @@ Needs Node.js 20 or newer. Once: `npm install`.
 | `npm run dev` | Opens a local copy that reloads on every save (http://localhost:5173/page.html) |
 | `npm run build` | Builds and writes `tracker-claude.html` at the repo root |
 | `npm run check` | Builds and fails if `tracker-claude.html` is not what the sources build to |
+| `npm test` | `check`, then the tests (below) |
+| `npm run test:update` | Builds and saves new snapshots (only after the spec says the change is intended) |
 
 After every change: `npm run build`, then commit the sources and the built file together.
+
+## Tests
+
+In `tests/`, run in Chromium against the built `tracker-claude.html`, with the Google Sheet and the font blocked, so they always use the built-in sheet copies. They are never part of the tracker itself.
+
+| File | Checks |
+|---|---|
+| `numbers.spec.js` | At every chapter-picker entry, for Bastian, Kalin and Vana: name, class, attributes, held Unallocated, AAs (slotted, earned, values, counts), Realm Paragon, affinities (own and castable), body features, boons, paths (every state, type, tier, steps), rift and dungeon paths, skills, spells, seeds, achievement count. No page errors. |
+| `snapshots/numbers-*.json` | The saved results, one line per field per chapter |
+
+A failure lists the first differences by chapter and field, e.g. `Ch. 203 (9 yrs 7 mo) basic/0/1: saved 162, now 161`.
+
+On another computer the browser is installed once with `npx playwright install chromium`.
+
+Order for every change: spec, then tests (`npm run test:update` for intended changes, after checking the differences are exactly the intended ones), then code.
