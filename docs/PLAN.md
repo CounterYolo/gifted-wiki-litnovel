@@ -11,7 +11,8 @@ Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and
 ## Where things stand
 - Last finished: step 1 (SPEC.md complete, sections 1–10).
 - Step 2 done with 1j (spec-first rule in NOTES and SPEC 10.5).
-- Next: step 3a (Vite).
+- Step 3 done: Vite builds tracker-claude.html from src/ (docs/BUILD.md).
+- Next: step 4a (number snapshots for Bastian, Kalin, Vana).
 - Half-done: none.
 
 ## Usage log
@@ -29,7 +30,8 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | 1g AAs and boons | 43 → 44 | 15 → 15 | estimate 4–6 session points |
 | 1h Popups and summaries | 44 → 47 | 15 → 15 | estimate 4–6; includes the #ch link fix |
 | 1i Layout | 47 → 51 | 15 → 15 | estimate 4–6; includes the rift spec correction |
-| 1j House rules | 51 → ? | 15 → ? | estimate 2–3 session points |
+| 1j House rules | 51 → 52 | 15 → 16 | estimate 2–3; step 2 done with it |
+| 3 Vite | 52 → ? | 16 → ? | estimate 8–14 session points, 2–3 week points |
 
 ## Checklist
 
@@ -53,8 +55,8 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 - [x] Standing rule recorded in `docs/NOTES.md` (and SPEC 10.5)
 
 ### 3. Vite
-- [ ] 3a Split `tracker-claude.html` into source files; Vite builds one `tracker-claude.html`
-- [ ] 3b Check the built file behaves exactly like the original
+- [x] 3a Split `tracker-claude.html` into source files; Vite builds one `tracker-claude.html`
+- [x] 3b Check the built file behaves exactly like the original (the build is byte-for-byte identical to the file it was split from; `npm run check` keeps it so)
 
 ### 4. Tests
 - [ ] 4a Snapshots of every chapter's numbers for Bastian, Kalin, Vana

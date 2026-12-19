@@ -48,3 +48,4 @@
 - 2026-12-18: rift and dungeon paths are standalone and use no active path slots.
 - 2026-12-18: the built-in copies of the sheet stay in the tracker.
 - 2026-12-18: docs/SPEC.md is the full description of the tracker. Every change starts by updating it.
+- 2026-12-18: the tracker is now built with Vite from src/ (docs/BUILD.md). Edit src/, run npm run build, commit sources and tracker-claude.html together. Never edit tracker-claude.html by hand.

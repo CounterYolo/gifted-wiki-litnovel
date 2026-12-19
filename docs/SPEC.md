@@ -676,7 +676,7 @@ Nothing changed: "No changes to the status sheet."
 
 ### 9.1 Page
 
-- One HTML file: markup, styles and script together; no outside scripts. The only outside requests are the Google Sheet (1.1) and the Alegreya Sans font.
+- One HTML file: markup, styles and script together; no outside scripts. It is built from source files in `src/` (see `docs/BUILD.md`); the built file is what the site serves. The only outside requests are the Google Sheet (1.1) and the Alegreya Sans font.
 - Keeps `<meta name="robots" content="noindex, nofollow">`.
 - **Top bar:** "Back to the Gifted Wiki" brand (its text hides below 600 px), then links: "How the numbers work" (a panel that opens under the bar), "Status" (this view), "Comparison", and "Spreadsheet" (the sheet tab of the character shown).
 - **Header of the status card:** character picker (Bastian, Kalin, Vana; the name shown is the character's current name, "Unnamed" early on), class, chapter picker (8.1).
@@ -757,7 +757,7 @@ Two characters side by side ("#compare" in the address).
   - `main`: other, unfinished wiki work. Never touched.
   - `tracker-claude`: all of Claude's work, in `tracker-claude.html` only. `tracker.html` is never edited there.
 - Changes reach `tracker` only through a pull request the user reviews and merges. Claude never merges.
-- One tracker file: no test or demo material inside it. Test copies are separate, temporary files, deleted after use.
+- One tracker file: no test or demo material inside it. It is edited only through `src/` and rebuilt (`npm run build`); `npm run check` confirms the built file matches the sources. Test copies are separate, temporary files, deleted after use.
 - `<meta name="robots" content="noindex, nofollow">` stays.
 
 ### 10.5 How changes are made

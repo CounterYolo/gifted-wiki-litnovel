@@ -1,0 +1,13 @@
+{
+  "name": "gifted-tracker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/publish.js",
+    "check": "vite build && node scripts/publish.js --check"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
