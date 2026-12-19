@@ -1,0 +1,53 @@
+# Tracker rebuild plan
+
+Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and the files under `docs/` and, later, the source folder). `tracker.html` and the `tracker` and `main` branches are never edited. Changes reach `tracker` only through a pull request the user reviews and merges.
+
+## How a session runs
+- Start: pull `tracker-claude`, read this file and `docs/NOTES.md`, then do the next unchecked item.
+- One chunk at a time. Before a chunk: say what it covers and roughly how big it is, and wait for the go-ahead.
+- After a chunk: commit and push to `tracker-claude`, tick it off here, update "Where things stand", then report.
+- "Stop" or "pause" from the user: finish or report the current chunk, push, and note any half-done work under "Where things stand".
+
+## Where things stand
+- Last finished: step 0 (housekeeping).
+- Next: step 1, chunk 1a.
+- Half-done: none.
+
+## Usage log
+Session and weekly usage, as the user reads it from the Usage page, before and after each chunk.
+
+| Chunk | Session % before → after | Week % before → after | Notes |
+|---|---|---|---|
+| 0 Housekeeping | 23 → ? | 12 → ? | done in the long original chat (large context) |
+
+## Checklist
+
+### 0. Housekeeping
+- [x] Project notes moved into the repo as `docs/NOTES.md`
+- [x] This plan added as `docs/PLAN.md`
+
+### 1. Spec (`docs/SPEC.md`), describes the current tracker; no tracker changes
+- [ ] 1a Sheet: tabs, columns A–K, row types and every phrase the tracker reads
+- [ ] 1b Attributes: basic, Unallocated (held / allocated), Realm Paragon, stat modes
+- [ ] 1c Paths: tiers, steps, active / dormant / completed, renames, steps kept, "+" marker, step sources
+- [ ] 1d Skills and skill seeds
+- [ ] 1e Spells and versions
+- [ ] 1f Affinities, combined affinities, BWA, body features, "+" increases
+- [ ] 1g AAs, evolutions, boons
+- [ ] 1h Popups and chapter summaries
+- [ ] 1i Layout and display rules (sheet, dropdowns, comparison tab, alignment, phone width)
+- [ ] 1j House rules (writing, colour, paste-file format, branch rules)
+
+### 2. Every later change starts with the spec
+- [ ] Standing rule recorded in `docs/NOTES.md`
+
+### 3. Vite
+- [ ] 3a Split `tracker-claude.html` into source files; Vite builds one `tracker-claude.html`
+- [ ] 3b Check the built file behaves exactly like the original
+
+### 4. Tests
+- [ ] 4a Snapshots of every chapter's numbers for Bastian, Kalin, Vana
+- [ ] 4b Snapshots of popups and chapter summaries
+- [ ] 4c Layout checks (alignment, sizes, phone width)
+
+### 5. Rewrite, one area per chunk (list filled in after step 4)
