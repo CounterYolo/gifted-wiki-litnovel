@@ -6,6 +6,7 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 
 | Path | What it is |
 |---|---|
+| `tracker-old.html` | The tracker before the rebuild, kept unchanged for history (not built from `src/`) |
 | `src/page.html` | The frame of the page: head, markup, `<!--#include … -->` lines for the two stylesheets, and the script entry (not a working tracker on its own) |
 | `src/main.js` | The script entry: loads every part, then runs each part's `init()` (its start-up code) in the original order |
 | `src/js/state.js` | The values several parts change: character shown, its rows, picker entries, path types, status history |
