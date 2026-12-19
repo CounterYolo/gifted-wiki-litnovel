@@ -9,8 +9,8 @@ Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and
 - "Stop" or "pause" from the user: finish or report the current chunk, push, and note any half-done work under "Where things stand".
 
 ## Where things stand
-- Last finished: 1d (SPEC.md section 4, skills and seeds).
-- Next: 1e (spells and versions).
+- Last finished: 1e (SPEC.md section 5, spells).
+- Next: 1f (affinities, combined affinities, BWA, body features, "+" increases).
 - Half-done: none.
 
 ## Usage log
@@ -22,7 +22,8 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | 1a Sheet | 24 → 30 | 12 → 13 | estimate 3–6 session points, about 1 week point |
 | 1b Attributes | 30 → 35 | 13 → 14 | estimate 4–6; also covered two Realm Paragon fixes (thresholds, closed at class) |
 | 1c Paths | 35 → 38 | 14 → 14 | estimate 6–9; includes the closed-path popup fix and the Exceptionalism list |
-| 1d Skills and seeds | 38 → ? | 14 → ? | estimate 4–6 session points |
+| 1d Skills and seeds | 38 → 39 | 14 → 14 | estimate 4–6 session points |
+| 1e Spells | 39 → ? | 14 → ? | estimate 3–5 session points |
 
 ## Checklist
 
@@ -35,7 +36,7 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 - [x] 1b Attributes: basic, Unallocated (held / allocated), Realm Paragon, stat modes
 - [x] 1c Paths: tiers, steps, active / dormant / completed, renames, steps kept, "+" marker, step sources
 - [x] 1d Skills and skill seeds
-- [ ] 1e Spells and versions
+- [x] 1e Spells and versions
 - [ ] 1f Affinities, combined affinities, BWA, body features, "+" increases
 - [ ] 1g AAs, evolutions, boons
 - [ ] 1h Popups and chapter summaries

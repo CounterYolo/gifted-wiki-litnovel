@@ -2,7 +2,7 @@
 
 What the tracker does today, written down so changes can be checked against it. Each section describes current behaviour; a change to the tracker starts by changing this file.
 
-Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds. Later: 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules.
+Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells. Later: 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules.
 
 ---
 
@@ -411,3 +411,48 @@ Lines, each listing the paths: "Tiers gained" ("Shadowing III (1 tier)", "Brewin
 - "Slots": each slot count that changed (Path, Skill, Adv. attribute, Affinity).
 - "Skill seeds relinquished": "Type (Grade): given to … / sold (auction house)", sorted by type then grade.
 - "Skill seed rows with no matching seed".
+
+---
+
+## 5. Spells
+
+### 5.1 Reading spell rows
+
+- Written in D: `Started learning X (2C-Shadow)`, `Started re-learning …`, `Learned …`, `Re-learned …`, `Lost …` (or the same as K status lines, 1.9).
+- The bracket is circle and affinity. Circle `?` = unknown; `0C` = cantrip. With no circle on the row, the Details tab's grade ("2nd circle", "cantrip") gives it.
+- Notes on spell rows: a part naming a source ("Zadia's private lessons: …", tutor, instructor, class, course, training, book) is the source; "improvements: …" / "new variant, …" says what a version changed. Parts about the circle or the Details tab are left out.
+
+### 5.2 Versions
+
+- A name ending "v2", "v3" is a version of the base spell (relearning or a better variant). "Shadow Copy v2" is Shadow Copy, version 2.
+- `Started learning X v2` while v1 is known (or being improved) = **relearning**: the old version is still known and usable.
+- `Learned X v2` after that = **relearned**: v2 becomes the current version.
+- `Learned X` while relearning = relearned.
+- Skills are never versioned this way (4.1).
+
+### 5.3 Lost
+
+A spell is lost when a row says so, or when its affinity can no longer be cast at all (own or through a combined affinity, section 6). Unaspected spells are never lost this way.
+
+### 5.4 Spells drawer
+
+- **Header count:** "(N)" = spells under Learned.
+- **Tabs:** Learned, In-Progress, and Lost (Lost only once a spell has been lost). No tabs before the first spell. Choice remembered.
+  - **Learned:** spells known now, including ones being relearned. A relearning spell shows "(RLIP)" after it, with no other change in style, and still counts.
+  - **In-Progress:** spells being learned. Count = "N" brand-new spells, plus "+M*" for spells being relearned or learned in a better version (hover explains). Each row ends "(Learning)", with "*" for relearning.
+  - **Lost:** lost spells; "was in progress" for one lost before it was learned.
+- **Row:** name, version ("v2"; v1 not shown; In-Progress shows the version being learned), tag "(2C-Shadow)" coloured by the affinity's strength.
+- **Order:** by the strength of the affinity (own or reached through a combined one alike), then circle, then name. Unaspected spells last.
+
+### 5.5 Spell popup
+
+- Header: name, current version (v2 and up), "(circle-Affinity)".
+- Description and notes from Details (its "alignment: …" part left out).
+- **Affinity:** name, "(casts as Weak 100)" for unaspected, "(cast through Shadow + Life)" for a combined one, and the circle in words ("2nd circle", "cantrip", "circle unknown").
+- **Versions:** one line per version: "v1: Base version", "v2: <what changed>" (or "Improved version"), "(in progress)" while not learned. A lost spell shows "Now: Lost" (or "Lost: can no longer cast X") instead.
+- **History table:** Ch. | Version | Event (Started learning / Learned / Lost) | Notes (source and what changed).
+
+### 5.6 Counts and chapter summary
+
+- **Misc. statistics:** "Distinct spells" (a spell counts once, from its first Learned; relearning doesn't add another) with a popup listing first-learned chapter, spell and affinity; "Distinct spell affinities" with the first spell and count for each.
+- **Chapter summary:** "Spells learned", "Spells in progress", "Spells being re-learned", "Spells re-learned", "Spells lost".
