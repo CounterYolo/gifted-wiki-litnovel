@@ -2270,12 +2270,12 @@ function render(i){
     return `<details><summary><span class="ch">Chapter ${x}${ages?` <span class="chage">(${esc(ages)})</span>`:""}</span><span class="age">${es.length} entr${es.length>1?"ies":"y"}</span></summary>
       ${body}</details>`}).join("");
 }
-// Deep link: page.html#ch-120 = stats at the end of chapter 119 (going into 120)
+// Deep link: page.html#ch-120 = Ch. 120 (the status at its end); a chapter inside a merged entry (#ch-8 in Ch. 7–9) opens that entry
 function fromHash(){
   const m=location.hash.match(/^#ch-(\d+)$/);
   if(!m) return POINTS.length-1;
-  const t=+m[1]-1; let best=0;
-  POINTS.forEach((p,i)=>{ if(p.end&&(p.last??p.ch)<=t) best=i; });
+  const t=+m[1]; let best=0;
+  POINTS.forEach((p,i)=>{ if(p.end&&p.ch<=t) best=i; });   // the last chapter entry that starts at or before t
   return best;
 }
 function start(rows){
@@ -2349,7 +2349,7 @@ document.querySelectorAll("#drawerShow input[data-d]").forEach(cb=>{ const d=cb.
   apply(mode); })();
 document.querySelectorAll("#logMode button").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.m===LOGMODE?"true":"false"); b.addEventListener("click",()=>setLogMode(b.dataset.m)); });
 sel.addEventListener("change",()=>{const i=+sel.value, p=POINTS[i];
-  if(p.end){ try{history.replaceState(null,"","#ch-"+((p.last??p.ch)+1))}catch(e){} }
+  if(p.end){ try{history.replaceState(null,"","#ch-"+(p.last??p.ch))}catch(e){} }
   render(i)});
 window.addEventListener("hashchange",()=>{ if(typeof setView==="function") setView(); if(!/^#compare$/.test(location.hash)) render(fromHash()); });
 // ================= COMPARISON VIEW =================
@@ -2563,7 +2563,7 @@ function setView(){ setTimeout(()=>alignBrand(),0); const cmp=isCmpView();
   if(cmp){ renderCmp(); CMP.keys.forEach(k=>fetchChar(k).then(r=>{ if(r&&isCmpView()) renderCmp(); })); }
 }
 $("navCompare").addEventListener("click",e=>{ e.preventDefault(); if(!isCmpView()){ try{ history.pushState(null,"","#compare"); }catch(x){ location.hash="compare"; } } setView(); });
-$("navStatus").addEventListener("click",e=>{ e.preventDefault(); if(isCmpView()){ const P=POINTS[+sel.value]; try{ history.pushState(null,"",P&&P.end&&+sel.value!==POINTS.length-1?"#ch-"+((P.last??P.ch)+1):location.pathname+location.search); }catch(x){ location.hash=""; } } setView(); });
+$("navStatus").addEventListener("click",e=>{ e.preventDefault(); if(isCmpView()){ const P=POINTS[+sel.value]; try{ history.pushState(null,"",P&&P.end&&+sel.value!==POINTS.length-1?"#ch-"+(P.last??P.ch):location.pathname+location.search); }catch(x){ location.hash=""; } } setView(); });
 window.addEventListener("popstate",setView);
 // Character selector (the name on the status sheet): each character reads its own tab; the choice is remembered per browser
 let LOADSEQ=0;

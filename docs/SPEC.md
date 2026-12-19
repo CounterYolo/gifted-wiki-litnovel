@@ -599,7 +599,7 @@ The grade word is always shown in a chip, so colour is never the only clue.
   - Every later chapter is one entry at its end: "Ch. N (age)", with " status" added when a status screen was shown in it. A screen recorded for a later chapter ("Status screen (chapter 65)" on a Ch. 60 row) doesn't count for its own chapter.
   - Merged chapters are one entry "Ch. A–B": 2–3, 7–9, 17–19, 27–28, 50–51, 126–127.
 - **Default:** the latest entry.
-- **Link to a chapter:** `tracker.html#ch-120` opens at the end of chapter 119 (going into 120). Choosing an entry updates the address the same way.
+- **Link to a chapter:** `tracker.html#ch-120` opens Ch. 120 (the status at its end). A chapter inside a merged entry opens that entry (`#ch-8` opens Ch. 7–9); `#ch-1` opens Ch. 1 (newborn). A chapter with no entry opens the latest entry before it. Choosing an entry writes its chapter into the address (a merged entry writes its last chapter); the latest entry writes none when going back from the comparison view.
 
 ### 8.2 Popups
 
