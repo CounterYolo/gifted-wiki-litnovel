@@ -2,7 +2,7 @@
 
 What the tracker does today, written down so changes can be checked against it. Each section describes current behaviour; a change to the tracker starts by changing this file.
 
-Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells. Later: 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules.
+Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features. Later: 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules.
 
 ---
 
@@ -456,3 +456,77 @@ A spell is lost when a row says so, or when its affinity can no longer be cast a
 
 - **Misc. statistics:** "Distinct spells" (a spell counts once, from its first Learned; relearning doesn't add another) with a popup listing first-learned chapter, spell and affinity; "Distinct spell affinities" with the first spell and count for each.
 - **Chapter summary:** "Spells learned", "Spells in progress", "Spells being re-learned", "Spells re-learned", "Spells lost".
+
+---
+
+## 6. Affinities and body features
+
+### 6.1 Grade scales
+
+| Tier | Core grade | Channel / affinity grade | Colour class |
+|---|---|---|---|
+| 1 | Minor | Weak | t1 |
+| 2 | Lesser | Moderate | t2 |
+| 3 | Greater | Strong | t3 |
+| 4 | Superior | Potent | t4 |
+| 5 | Exalted | Perfect | t5 |
+
+The grade word is always shown in a chip, so colour is never the only clue.
+
+### 6.2 Capacity numbers (BMC, BWC, BWA)
+
+- **BMC** (Base Minor Cores) for the Aether Core; **BWC** (Base Weak Channels) for Aether Channels; **BWA** (Base Weak Affinity) for affinities. All use the same scale.
+- Each grade is 5 times the one below: tier t at rating 100 = 5^(t-1).
+- Within a grade, ratings 100 / 140 / 170 / 190 / 200 = 1 / 2 / 3 / 4 / 5 times that grade's base, straight-line between those points; below 100 it is rating ÷ 100; above 200 it stays 5 times.
+- **Shown** rounded down: 3 decimals below 10, 2 below 100, 1 below 1,000, none from 1,000 up.
+- Going back from a capacity to a grade and rating (for combined affinities): the highest grade whose base it reaches, then the rating by the same straight lines, rounded down. Results can fall below Weak 100.
+
+### 6.3 Affinities
+
+- **Own affinities:** set by H `Water (Moderate) Affinity`, raised by G `Shadow Affinity +5`, set by K `Shadow Affinity (Potent) 126`. Count "own / affinity slots".
+- **Combined affinities** (author's rule):
+
+| Combined | Parts |
+|---|---|
+| Dream | Shadow + Life |
+| Kinetic | Wind + Lightning |
+| Storm | Lightning + Wind + Water |
+| Poison | Shadow + Water |
+| Blood | Life + Water |
+
+- **Reached through its parts:** someone with every part (and not the combined one itself) can cast the combined one at 25% of the parts' total capacity. Example: Shadow Potent 118 (181.25) + Life Moderate 100 (5) = 186.25; 25% = 46.56 = Strong 134 Dream.
+- **Reached the other way:** someone with a combined affinity of their own can cast each part they lack at 25% of it. Example: Kinetic Moderate 140 (10) gives Wind and Lightning at 2.5 = Weak 155.
+- **Unaspected** spells cast as if through Weak 100.
+
+### 6.4 Affinity list
+
+- **Order:** strongest first (grade, then rating), with reached affinities mixed in among own ones. A tie goes to the one whose parts add up to more, then to an own affinity. (Poison sits above Dream.)
+- **Row:** name, grade chip, source tag, rating.
+  - Source tag: "T1 affinity" (own), "T2 affinity" (own combined one), "T2, Shadow+Life" (reached through parts, parts listed strongest first), "T1, via Kinetic" (a part reached through a combined one).
+- **Checkboxes** in the header, each remembered in the browser:
+  - **BWA:** shows "(N BWA)" before each rating.
+  - **Castable** (to the right of BWA): shows the reached affinities. Unticked, only own affinities show.
+
+### 6.5 Body features
+
+- Start (all characters): Aether Core (Minor) 100, Aether Channels (Weak) 100. Kalin and Vana's "Born" rows set their own.
+- Gained by H `Body Feature: X (Grade)` at 100; set by K `Aether Core (Greater) 102`.
+- **List:** name, grade chip, rating. Checkbox **"BMC & BWC"** (remembered) shows "(N BMC)" for the core and "(N BWC)" for channels.
+
+### 6.6 Unstated increases ("+")
+
+- K `<Body feature> increased: amount not stated` or `<X> Affinity increased: amount not stated` marks it as higher than the number shown.
+- Shown as a "+" right after the rating that takes no width, so the numbers stay lined up. It also goes on the BWA / BMC / BWC figure, and on any combined affinity reached through it.
+- A later row giving the value clears it; that value is credited to the earlier increase in the popup.
+- Chapter summary: "(at least: amount not stated)".
+
+### 6.7 Popups
+
+- **Body feature:** name, grade, rating (with "+"); description; table Ch. | Grade | Rating | BMC or BWC | From. First line: "start" (starting value) or, for Kalin and Vana, Ch. 0 (born with). An unstated increase is its own line "(increased, amount not stated)"; the value given later reads "<increase row> (the Ch. N increase; amount shown on: <row>)".
+- **Own affinity:** name, grade, "T1 affinity", rating; description; table Ch. | Grade | Rating | From, same "+" rules. First line "gained: <row>".
+- **Reached affinity:** name, grade, source tag, rating; description; "Cast through" (each part with grade and rating); "Worked out": "25% of their total on the Aether Channels scale (a + b = total) = result"; "Reachable since Ch. N"; its spells.
+
+### 6.8 Chapter summary
+
+- **Affinities:** "X (new, Grade rating)", "X Moderate → Strong rating", "X increased (amount not stated)". A rating change within the same grade is listed under "Stats" instead ("Shadow affinity +5").
+- **Body features:** "X (new, Grade rating)", "X Lesser → Greater rating", "X +N" (with "(at least: amount not stated)" when an unstated increase came in that range), "X increased (amount not stated)".
