@@ -55,3 +55,4 @@
 - 2026-12-19: branch tracker-old preserves the whole pre-rebuild tracker branch (commit 749c4ce: tracker.html, README.md, .nojekyll). Never push to it.
 - 2026-12-19: tracker-old.html removed again: the branch tracker-old keeps the whole old version. Live branch stays named tracker (the rebuild reaches it by merging pull request #2); tracker-claude stays Claude's working branch.
 - 2026-12-19 03:02: pull request #2 merged; tracker now has the rebuilt tracker (same files as tracker-claude). Future work: branch tracker-claude, pull requests into tracker.
+- 2026-12-19: docs/PROCESS.md is the routine for every future addition (spec, tests, code, checks, pull request). Follow it for every request.

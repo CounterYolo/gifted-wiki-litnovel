@@ -763,6 +763,6 @@ Two characters side by side ("#compare" in the address).
 
 ### 10.5 How changes are made
 
-- **Spec first:** every change starts by updating this file. From step 4 on, the tests are updated next, then the code.
+- **Spec first:** every change starts by updating this file. From step 4 on, the tests are updated next, then the code. The full routine is in `docs/PROCESS.md`.
 - Style changes follow 9.4.
 - Work is done in chunks. Before a chunk: what it covers and an estimated size. After it: commit, push, and update `docs/PLAN.md` (including the usage the user reports).
