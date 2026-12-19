@@ -1297,6 +1297,346 @@ function init$b() {
   app.CHAR = CHARS.bastian;
   app.START = START_BASTIAN;
 }
+const bonusAt = (k) => {
+  const B = hist()[k - 1], g = B && B.advanced.items.find((a) => /^(gifted|talented)$/i.test(a[0]));
+  return g ? { n: g[0], v: g[1], pct: aaPct(g[0], g[1]) || 0 } : { n: null, v: null, pct: 0 };
+};
+const fmt2 = (x) => +(+x).toFixed(2);
+const splitTxt = (base, b) => {
+  const add = base * b.pct / 100, tot = base + add, fl = Math.floor(tot + 1e-9);
+  return b.pct ? `${base} base + ${fmt2(add)} (${esc(b.n)} ${b.v}, +${b.pct}%) = ${fmt2(tot)}${Math.abs(fl - tot) > 1e-9 ? " → " + fl : ""}` : `${base} base (no Talented/Gifted bonus yet)`;
+};
+const inferBase = (N, pct) => {
+  if (!pct) return null;
+  for (const b of REWARD_BASES) if (b < N && Math.floor(b * (100 + pct) / 100 + 1e-9) === N) return b;
+  return null;
+};
+function rewardSplit(k, path, N) {
+  const b = bonusAt(k);
+  if (/Exceptionalism/i.test(path)) return { full: `reward +${N}`, short: "" };
+  const base = inferBase(N, b.pct);
+  if (base != null) {
+    const add = fmt2(base * b.pct / 100);
+    return { full: `reward +${N} = ${splitTxt(base, b)}`, short: `${base} base + ${add} ${b.n}` };
+  }
+  if (b.pct) {
+    const tot = Math.floor(N * (100 + b.pct) / 100 + 1e-9);
+    return { full: `reward +${tot} = ${splitTxt(N, b)}`, short: `${N} base + ${tot - N} ${b.n} = ${tot}`, tot };
+  }
+  return { full: `reward +${N} (no Talented/Gifted bonus yet)`, short: "" };
+}
+function rewardSteps(k, path, N) {
+  const b = bonusAt(k);
+  if (/Exceptionalism/i.test(path) || !b.pct) return { n: N, bonus: 0, bn: b.n };
+  const base = inferBase(N, b.pct);
+  if (base != null) return { n: N, bonus: N - base, bn: b.n };
+  const tot = Math.floor(N * (100 + b.pct) / 100 + 1e-9);
+  return { n: tot, bonus: tot - N, bn: b.n };
+}
+let PATH_AL = null, PATH_ALROWS = null, PATH_H = {};
+function pathAliases(n) {
+  if (PATH_ALROWS !== app.LOGROWS) {
+    PATH_AL = {};
+    PATH_H = {};
+    PATH_ALROWS = app.LOGROWS;
+    app.LOGROWS.forEach((r, i) => splitList(r.status).forEach((x) => {
+      const m = x.match(RENAME_RE), a = m && pathName(m[1].trim()), b = m && pathName(m[2].trim());
+      if (a && b) PATH_AL[b.name] = { k: i + 1, old: [a.name, ...(PATH_AL[a.name] || {}).old || []] };
+    }));
+  }
+  return (PATH_AL[n] || {}).old || [];
+}
+const pathRenameRow = (n) => {
+  pathAliases(n);
+  return (PATH_AL[n] || {}).k || null;
+};
+const pathRe = (n) => "(?:" + [n, ...pathAliases(n)].map(reEsc2).join("|") + ")";
+function pathHist(name) {
+  const al = pathAliases(name), H = hist();
+  if (!al.length) return H;
+  if (PATH_H[name] && PATH_H[name].src === H) return PATH_H[name].h;
+  const f = (x) => al.includes(x) ? name : x, ren = (o) => {
+    if (!o) return o;
+    const r = {};
+    for (const k in o) r[f(k)] = o[k];
+    return r;
+  };
+  const h = H.map((D) => ({ ...D, psteps: ren(D.psteps), ptiers: ren(D.ptiers), ptypes: ren(D.ptypes), paths: { ...D.paths, items: D.paths.items.map((x) => [f(x[0]), ...x.slice(1)]) }, dormant: D.dormant.map(f), available: D.available.map(f), completed: (D.completed || []).map(f) }));
+  PATH_H[name] = { src: H, h };
+  return h;
+}
+const pathState = (S, n) => S.paths.items.some((x) => x[0] === n) ? "active" : S.completed.includes(n) ? "completed" : S.dormant.includes(n) ? "dormant" : S.available.includes(n) ? "available" : null;
+function stepFrom(k, name, d, from) {
+  const H = pathHist(name), a = pathState(H[k - 1], name), b = pathState(H[k], name);
+  if (a === "active" && (b === "dormant" || b === "available") && !(d > 0)) return b === "dormant" ? "loss when made dormant" : "loss when unslotted";
+  const r = app.LOGROWS[k - 1];
+  const re = new RegExp("Path of " + pathRe(name) + " steps from:\\s*([^;]+)", "i");
+  for (let j = k; j > (from ?? k - 1) && j >= 1 && app.LOGROWS[j - 1].ch === r.ch; j--) {
+    const m = String(app.LOGROWS[j - 1].notes || "").match(re);
+    if (m) return m[1].trim();
+  }
+  for (const q of app.LOGROWS) if (q.ch === r.ch) {
+    const m = String(q.notes || "").match(re);
+    if (m) return m[1].trim();
+  }
+  return null;
+}
+function tierRow(k, name, to) {
+  const ch = app.LOGROWS[k - 1].ch, re = new RegExp("^Path of " + pathRe(name) + " (?:[IVX]+ through )?" + ROMANS[to] + "(?=\\s|\\(|$)");
+  let best = null;
+  app.LOGROWS.forEach((q, i) => {
+    if (q.ch === ch && re.test(q.text || "") && (best == null || Math.abs(i + 1 - k) < Math.abs(best - k))) best = i + 1;
+  });
+  return best ?? k;
+}
+function pathAchievements(name, cut) {
+  const out = [], isDone = (t) => /^Path of (.+?) (?:[IVX]+ through )?(X|V|III)(?=\s|\(|$)/.exec(t || "");
+  for (let k = 1; k <= cut; k++) {
+    const r = app.LOGROWS[k - 1];
+    if (!/^y/i.test(r.ach || "") || !/\bcomplete\b/i.test(r.text || "") || /placeholder|combined line/i.test(r.text || "")) continue;
+    for (let j = k - 1; j >= 1 && app.LOGROWS[j - 1].ch === r.ch; j--) {
+      const m = isDone(app.LOGROWS[j - 1].text);
+      if (!m) continue;
+      const pn = m[1].trim(), ty = (hist()[j].ptypes || {})[pn] || "", need = /basic/i.test(r.text) ? "B" : /advanced/i.test(r.text) ? "A" : /elite/i.test(r.text) ? "E" : null;
+      const full = ty[0] === "B" && m[2] === "X" || ty[0] === "A" && m[2] === "V" || ty[0] === "E" && m[2] === "III";
+      if (!full) continue;
+      if (need && ty[0] !== need) continue;
+      if (pn === name) out.push({ k, text: r.text, rew: [r.paths && "Unlocked: " + r.paths, r.other].filter(Boolean).join("; ") });
+      break;
+    }
+  }
+  return out;
+}
+function unlockSrc(k, name) {
+  if (!app.LOGROWS[k - 1]) return "";
+  const re = new RegExp("Path of " + pathRe(name) + "(?![\\w-])", "i"), c = causeRow(k, re);
+  return app.LOGROWS[c - 1] && re.test(ownTxt(app.LOGROWS[c - 1])) ? ": " + esc(srcTxt(c)) : "";
+}
+function infoAvailable(name, cut) {
+  const H = pathHist(name);
+  let k0 = null;
+  for (let k = 1; k <= cut; k++) if (pathState(H[k], name)) {
+    k0 = k;
+    break;
+  }
+  const ev = [];
+  for (let k = k0 + 1; k <= cut; k++) {
+    const a = pathState(H[k - 1], name), b = pathState(H[k], name);
+    if (a !== b) ev.push(`<dt>${b === "active" ? "Slotted" : "Unslotted"}</dt><dd>Ch. ${rowCh(k)}${b === "available" ? ": before reaching tier I, so back to Available" : ""}</dd>`);
+  }
+  return `<div class="ifhead"><b>Path of ${esc(name)}</b> ${tagHTML(name)}</div>
+    <dl class="ifdl"><dt>Unlocked</dt><dd>Ch. ${rowCh(k0)}${unlockSrc(k0, name)}</dd>${ev.join("")}</dl>`;
+}
+function infoPath(name, cut) {
+  const H = pathHist(name), D = H[cut], get = (S) => {
+    const v = (S.psteps || {})[name];
+    return v == null ? null : v;
+  };
+  if (pathState(D, name) === "available") return infoAvailable(name, cut);
+  const tiers = pathTierRows(name, cut, H), firstK = pathFirstRow(name, cut, H), rows = pathStepChanges(name, cut, H), stepInfo = pathStepSources(name, H, firstK);
+  const t = (D.ptiers || {})[name] || 0, cur = [name, ROMANS[t] || null, get(D)], st = pathState(D, name);
+  const evs = pathEvents(name, cut, H);
+  const isClosed = (k) => (H[k].closed || []).includes(name);
+  const evSrc = (e) => {
+    if (e.b !== "completed" || isClosed(e.k)) return "";
+    const kt = tierRow(e.k, name, (H[e.k].ptiers || {})[name]);
+    return `: reached tier ${ROMANS[(H[e.k].ptiers || {})[name]]}` + (kt !== e.k ? ` (final steps from ${srcTxt(e.k)})` : "");
+  };
+  let wasOn = false;
+  const evTxt = (e) => {
+    const t2 = e.b === "completed" ? isClosed(e.k) ? "Closed: class gained before it was completed" : "Completed" : e.b === "active" ? wasOn ? "Made active again" : "Made active" : "Made dormant";
+    if (e.b === "active") wasOn = true;
+    return t2;
+  };
+  return `<div class="ifhead"><b>Path of ${esc(name)}</b> ${tagHTML(name)}<span class="num">${cur[1] ? `<span class="iftier">${cur[1]}</span>` : ""}${(cur[2] ?? 0).toLocaleString()}</span></div>
+    ${/Completionist/.test(name) ? `<p>Earns steps whenever another path is completed: <b>10</b> per basic, <b>20</b> per advanced, <b>40</b> per elite, plus the Talented/Gifted bonus at that moment, rounded down. Choose-a-path rewards spent on it also get the bonus. Rift &amp; dungeon paths give none. The brackets after the steps show how much of that number the bonus added.</p>` : ""}
+    <dl class="ifdl"><dt>Now</dt><dd>${st === "active" ? "Active" : st === "completed" ? isClosed(cut) ? "Closed (class gained before it was completed)" : "Completed" : st === "dormant" ? "Dormant (not slotted)" : "Available, not started"}${t ? ` at tier ${ROMANS[t]}` : ""}</dd>
+      <dt>Unlocked</dt><dd>Ch. ${rowCh(firstK)}${unlockSrc(firstK, name)}${pathAliases(name).length ? ` (as Path of ${esc(pathAliases(name)[pathAliases(name).length - 1])})` : ""}</dd>
+      ${((k) => k && k <= cut ? `<dt>Renamed</dt><dd>Ch. ${rowCh(k)}: from Path of ${esc(pathAliases(name)[0])} (${esc(srcTxt(k))})</dd>` : "")(pathRenameRow(name))}
+      ${evs.map((e) => `<dt>${evTxt(e)}</dt><dd>Ch. ${rowCh(e.k)}${esc(evSrc(e))}${e.b === "dormant" && keptRow(e.k, name) ? ` (steps kept at ${((H[e.k].psteps || {})[name] ?? 0).toLocaleString()})` : ""}</dd>`).join("")}
+</dl>
+    ${tiers.length ? `<table class="iftab"><thead><tr><th>Ch.</th><th>Tier</th><th>Rewards</th></tr></thead><tbody>${tiers.map((t2) => `<tr><td>${rowCh(t2.k)}</td><td class="nw">${t2.from + 1 < t2.to ? ROMANS[t2.from + 1] + "–" : ""}${ROMANS[t2.to]}</td><td>${esc(t2.rew) || '<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Steps from</th><th>Steps</th><th>Total</th><th>Tier</th></tr></thead><tbody>${(() => {
+    var _a, _b;
+    let tPrev = (((_b = H[((_a = rows[0]) == null ? void 0 : _a.from) ?? 0]) == null ? void 0 : _b.ptiers) || {})[name] || 0;
+    return rows.map((x, i) => {
+      const end = i + 1 < rows.length ? rows[i + 1].k - 1 : cut, ta = tPrev, tb = Math.max(ta, (H[end].ptiers || {})[name] || 0), its = stepInfo(x);
+      tPrev = tb;
+      let run = x.total - its.reduce((a, it) => a + (it.n || 0), 0);
+      return its.map((it, j) => {
+        const last = j === its.length - 1;
+        run += it.n || 0;
+        return `<tr${j ? ' class="ifsub"' : ""}><td>${j ? "" : rowCh(x.k)}</td><td>${it.src}</td><td class="num stp"><span class="nw">${it.n == null ? "" : sgn(it.n)}</span>${it.bonus ? ` <span class="muted bon">(${esc(it.bn)} added ${it.bonus.toLocaleString()})</span>` : it.nob ? ` <span class="warn bon">(no ${esc(it.bn)} bonus in the sheet's total)</span>` : ""}</td><td class="num">${it.n == null ? "" : (last ? x.total : run).toLocaleString()}</td><td class="nw">${last && tb > ta ? "→ " + (tb - ta > 1 ? ROMANS[ta + 1] + "–" : "") + ROMANS[tb] : ""}</td></tr>`;
+      }).join("");
+    }).join("");
+  })()}</tbody></table>`)}`;
+}
+function pathTierRows(name, cut, H) {
+  const tiers = [];
+  for (let k = 1; k <= cut; k++) {
+    const a = (H[k - 1].ptiers || {})[name] || 0, b = (H[k].ptiers || {})[name] || 0;
+    if (b > a) {
+      const kt = tierRow(k, name, b), r = app.LOGROWS[kt - 1];
+      const oth = String(r.other || "").split(/,\s*(?![^()]*\))/).filter((x) => {
+        const m = x.match(/^Path of (the Completionist|Exceptionalism) \+\d+/i);
+        return !(m && m[1].toLowerCase() !== name.toLowerCase());
+      }).join(", ").replace(/Path of ([^,;+]+?) \+(\d+)/g, (m0, p, n) => {
+        const sp = rewardSplit(kt, p.trim(), +n).short;
+        return sp ? `${m0} (${sp})` : m0;
+      });
+      tiers.push({ k: kt, from: a, to: b, rew: rewardText(r, oth, cut) });
+    }
+  }
+  return tiers;
+}
+function pathFirstRow(name, cut, H) {
+  for (let k = 1; k <= cut; k++) if ([...H[k].paths.items.map((x) => x[0]), ...H[k].dormant, ...H[k].available, ...H[k].completed || []].includes(name)) return k;
+  return null;
+}
+function pathStepChanges(name, cut, H) {
+  const get = (S) => {
+    const v = (S.psteps || {})[name];
+    return v == null ? null : v;
+  };
+  const rows = [];
+  let prev = null, prevK = 0;
+  for (let k = 1; k <= cut; k++) {
+    const v = get(H[k]);
+    if (v == null) continue;
+    if (prev == null) {
+      if (v > 0) rows.push({ k, d: v, total: v, from: prevK });
+      prev = v;
+      prevK = k;
+      continue;
+    }
+    if (v !== prev) {
+      rows.push({ k, d: v - prev, total: v, from: prevK });
+      prevK = k;
+    }
+    prev = v;
+  }
+  const onceRe = new RegExp("Path of " + pathRe(name) + " steps gained all at once", "i"), once = (k) => app.LOGROWS.some((q) => q.ch === app.LOGROWS[k - 1].ch && onceRe.test(String(q.notes || "")));
+  for (let i = rows.length - 1; i > 0; i--) {
+    const x = rows[i - 1], y = rows[i];
+    if (rowCh(x.k) !== rowCh(y.k) || !(x.d > 0 && y.d > 0) || !once(y.k)) continue;
+    const sx = stepFrom(x.k, name, x.d, x.from), sy = stepFrom(y.k, name, y.d, y.from);
+    if (sx && sx === sy) rows.splice(i - 1, 2, { k: y.k, d: x.d + y.d, total: y.total, from: x.from });
+  }
+  return rows;
+}
+function pathStepSources(name, H, firstK) {
+  const calcRow = (k) => {
+    const r = app.LOGROWS[k - 1], B = H[k - 1], out = [];
+    const done = String(r.text || "").match(/^Path of (.+?) (?:[IVX]+ through )?(X|V|III)(?=\s|\(|$)/), pn = done && done[1].trim(), pt = pn && ((B.ptypes || {})[pn] || (H[k].ptypes || {})[pn]);
+    const isDone = done && pn !== name && /Completionist|Exceptionalism/.test(name);
+    const rew = String(r.other || "").match(new RegExp("Path of " + pathRe(name) + " \\+(\\d+)", "i"));
+    if (rew) {
+      let rs = rewardSteps(k, name, +rew[1]);
+      const dRow = ((H[k].psteps || {})[name] ?? 0) - ((H[k - 1].psteps || {})[name] ?? 0);
+      const fullMax = { B: 1e4, A: 1e3, E: 500 }[String((H[k].ptypes || {})[name] || "B")[0]], capped = ((H[k].psteps || {})[name] ?? 0) >= fullMax;
+      if (rs.n > dRow && +rew[1] <= dRow && !capped) rs = { n: +rew[1], bonus: 0, bn: rs.bn, nob: true };
+      out.push({ n: rs.n, bonus: rs.bonus, bn: rs.bn, nob: rs.nob, label: isDone ? `Path of ${pn} ${done[2]} completed` : srcTxt(k), done: isDone });
+      return out;
+    }
+    const base = done && pn !== name ? done[2] === "X" ? 10 : done[2] === "V" && /^A/.test(pt || "") ? 20 : done[2] === "III" && /^E/.test(pt || "") ? 40 : null : null;
+    if (base && /Completionist/.test(name)) {
+      const b = bonusAt(k), n = Math.floor(base * (100 + b.pct) / 100 + 1e-9);
+      out.push({ n, bonus: n - base, bn: b.n, label: `Path of ${pn} ${done[2]} completed`, done: true });
+    }
+    if (base && /Exceptionalism/.test(name)) out.push({ n: base / 2 + (base === 40 ? -5 : 0), bonus: 0, label: `Path of ${pn} ${done[2]} completed`, done: true });
+    return out;
+  };
+  const stepInfo = (x) => {
+    const parts = [];
+    for (let k = Math.max(x.from + 1, firstK || 1); k <= x.k; k++) calcRow(k).forEach((c) => parts.push(c));
+    const sum = parts.reduce((a, c) => a + c.n, 0), left = x.d - sum, items = [], dn = parts.filter((c) => c.done), other = parts.filter((c) => !c.done);
+    if (dn.length) {
+      const b = dn.filter((c) => c.bonus).pop() || {};
+      items.push({ src: esc(dn.length === 1 ? dn[0].label : `${dn.length} paths completed (${dn.map((c) => c.label.replace(/^Path of (the )?/i, "").replace(/ completed$/, "")).join(", ")})`), n: dn.reduce((a, c) => a + c.n, 0), bonus: dn.reduce((a, c) => a + c.bonus, 0), bn: b.bn });
+    }
+    other.forEach((c) => items.push({ src: esc(c.label), n: c.n, bonus: c.bonus, bn: c.bn, nob: c.nob }));
+    if (left < 0 && dn.length && /Completionist|Exceptionalism/.test(name)) {
+      const it = items[0], c = dn[dn.length - 1];
+      const cut2 = Math.min(-left, c.bonus);
+      if (cut2 === -left) {
+        it.n += left;
+        it.bonus = Math.max(0, (it.bonus || 0) + left);
+        return items;
+      }
+    }
+    const full = { B: 1e4, A: 1e3, E: 500 }[String((H[x.k].ptypes || {})[name] || "B")[0]];
+    if (left < 0 && x.total === full && parts.length) return items;
+    if (left) {
+      const o = parts.length && left < 0 && /Completionist|Exceptionalism/.test(name) ? null : stepFrom(x.k, name, left, x.from);
+      const its = o && left > 0 ? o.split(/\s+\/\s+/).map((t) => {
+        const m = t.match(/^(.*?)\s*\(\+([\d,]+)\)$/);
+        return m ? { t: m[1], n: +m[2].replace(/,/g, "") } : { t, n: null };
+      }) : null;
+      if (its && its.length > 1) {
+        const fixed = its.reduce((a, i) => a + (i.n || 0), 0), rest = its.filter((i) => i.n == null);
+        its.forEach((i) => {
+          if (i.n == null) i.n = rest.length === 1 ? left - fixed : null;
+        });
+        its.forEach((i) => items.push({ src: esc(i.t), n: i.n }));
+        if (rest.length !== 1 && fixed !== left) items.push({ src: `<span class="warn">the listed amounts don't add up to ${sgn(left)}</span>`, n: null });
+      } else {
+        const before = o && /\s*\(before [^)]*\)$/i.test(o), txt = o && o.replace(/\s*\(before [^)]*\)$/i, "");
+        items[before ? "unshift" : "push"]({ src: o ? /^loss when /.test(txt) ? `<span class="muted">${esc(txt)}</span>` : esc(txt) : left < 0 ? `<span class="warn">the sheet's total drops by ${-left} here</span>` : `<span class="muted">unspecified progression</span>`, n: left });
+      }
+    }
+    return items;
+  };
+  return stepInfo;
+}
+function pathEvents(name, cut, H) {
+  const evs = [];
+  for (let k = 1; k <= cut; k++) {
+    const a = pathState(H[k - 1], name), b = pathState(H[k], name);
+    if (b && a !== b && b !== "available") evs.push({ k, a, b });
+  }
+  {
+    let on = false;
+    const keep = [];
+    evs.forEach((e) => {
+      if (e.b === "active") on = true;
+      if (e.b === "dormant" && !on) return;
+      keep.push(e);
+    });
+    evs.splice(0, evs.length, ...keep);
+  }
+  return evs;
+}
+const ptOf = (n) => app.CUR_PT[n] || "B";
+const pathType = (n) => {
+  const p = ptOf(n);
+  return p.endsWith("-M") ? "M" : p;
+};
+const colorOf = (n) => "t" + ({ B: 1, A: 3, E: 4 }[baseType(ptOf(n))] || 1);
+const tagHTML = (n) => `<span class="ptype ${colorOf(n)}">(${esc(ptOf(n))})</span>`;
+function renderActivePaths(D) {
+  $("pathCount").textContent = `${D.paths.items.length}/${D.paths.slots ?? "?"}`;
+  const PORDER = { E: 0, A: 1, B: 2, M: 4 };
+  const RN = (r) => ROMANS.indexOf(r || "");
+  $("paths").innerHTML = D.paths.items.length ? [...D.paths.items].sort((x, y) => PORDER[pathType(x[0])] - PORDER[pathType(y[0])] || RN(y[1]) - RN(x[1]) || (y[2] || 0) - (x[2] || 0)).map(([n, t, c, m, p]) => {
+    const tc = colorOf(n);
+    const name = `<span>Path of ${esc(n)}${t ? `<span class="tier ${tc}">${esc(t)}</span>` : ""}${tagHTML(n)}</span>`;
+    if (c == null || !m) return `<div class="path"><div class="top">${name}</div></div>`;
+    const pt = ptOf(n), bt = baseType(pt), nT = MAX_TIER[bt] || 10, mut = pathType(n) === "M";
+    const ths = [0];
+    for (let k = 0; k < nT; k++) ths.push(pathMax(pt, k));
+    const segs = ths.slice(1).map((hi2, k) => {
+      const lo2 = ths[k];
+      const f = Math.max(0, Math.min(1, (c - lo2) / (hi2 - lo2)));
+      return `<i><b class="${mut ? "mut" : ""}" style="width:${(f * 100).toFixed(1)}%"></b></i>`;
+    }).join("");
+    const pctAll = Math.min(100, c / m * 100);
+    const ki = ths.indexOf(m), lo = ki > 0 ? ths[ki - 1] : 0, pctTier = m > lo ? Math.max(0, Math.min(100, (c - lo) / (m - lo) * 100)) : 100;
+    return `<div class="path"><div class="top">${name}<span class="num nabs">${fmtN(c, m, p)}</span><span class="num nfull">${fmtN(c, ths[nT], p)}</span><span class="num npct">${Math.floor(pctTier)}%</span></div>
+      <div class="sbar" data-th="${ths.join(",")}" style="--c:var(--${tc})">${segs}</div>
+      <div class="bar classic"><i class="${mut ? "mut" : tc}" style="--c:var(--${tc});width:${pctAll}%"></i></div>
+      <div class="bar tierbar"><i class="${mut ? "mut" : tc}" style="--c:var(--${tc});width:${pctTier.toFixed(1)}%"></i></div></div>`;
+  }).join("") : '<div class="row empty">None yet</div>';
+}
 function skillHistory(name, cut) {
   const H = hist();
   let first = null, steps = [], prev = null, last = null;
@@ -2173,6 +2513,626 @@ function init$6() {
     }
   });
 }
+let INFOMODE = "dropdown", INFOFULL = true;
+const prog = (html) => INFOFULL ? html : "";
+function hist() {
+  if (app.HIST && app.HISTROWS === app.LOGROWS) return app.HIST;
+  const S = newState();
+  app.HIST = [snapshot(S)];
+  app.LOGROWS.forEach((r) => {
+    applyRow(S, r);
+    app.HIST.push(snapshot(S));
+  });
+  app.HISTROWS = app.LOGROWS;
+  return app.HIST;
+}
+let CUT_OVERRIDE = null;
+const curCut = () => {
+  if (CUT_OVERRIDE != null) return CUT_OVERRIDE;
+  const P = app.POINTS[+sel.value];
+  return P ? P.cut : app.LOGROWS.length;
+};
+const rowCh = (k) => {
+  var _a;
+  return (_a = app.LOGROWS[k - 1]) == null ? void 0 : _a.ch;
+};
+const srcTxt = (k) => {
+  const r = app.LOGROWS[k - 1];
+  if (!r) return "";
+  const t = String(r.text || "").replace(/\s*\((\d+) tiers? earned\)/, "");
+  return /status screen/i.test(r.status || "") && !t ? "status screen" : t;
+};
+const isScreenRow = (k) => {
+  var _a;
+  return /(^|;)\s*status screen/i.test(((_a = app.LOGROWS[k - 1]) == null ? void 0 : _a.status) || "");
+};
+const sgn = (n) => (n > 0 ? "+" : "") + n.toLocaleString();
+let DETAILS = /* @__PURE__ */ new Map();
+function loadDetails(table) {
+  const head = (table[0] || []).map((h) => String(h).trim().toLowerCase()), m = /* @__PURE__ */ new Map();
+  const ci = (re) => head.findIndex((h) => re.test(h)), C = ci(/^category/), N = ci(/^name/), G = ci(/^grade/), D = ci(/^description/), O = ci(/^notes/);
+  if (C < 0 || N < 0) return;
+  table.slice(1).forEach((r) => {
+    const cat = String(r[C] || "").trim().toLowerCase(), name = String(r[N] || "").trim().toLowerCase();
+    if (!cat || !name) return;
+    const g = String(r[G] || "").split("/")[0].trim().toLowerCase(), v = { desc: String(r[D] || "").trim(), notes: O >= 0 ? String(r[O] || "").trim() : "", grade: String(r[G] || "").trim() };
+    m.set(cat + "|" + name + "|" + g, v);
+    if (!m.has(cat + "|" + name)) m.set(cat + "|" + name, v);
+  });
+  DETAILS = m;
+}
+const detail = (cat, name, grade) => {
+  const k = cat.toLowerCase() + "|" + String(name).toLowerCase();
+  return grade && DETAILS.get(k + "|" + String(grade).toLowerCase()) || DETAILS.get(k) || null;
+};
+const descPH = (cat, name, grade) => {
+  const d = detail(cat, name, grade);
+  const notes = d ? cat === "Spell" ? d.notes.replace(/(^|;\s*)alignment:[^;]*/i, "").replace(/^;\s*/, "").trim() : d.notes : "";
+  return `<p class="ifdesc">${d && d.desc ? `<i>${esc(d.desc)}</i>` : `<i>No description yet.</i>`}</p>${notes ? `<p class="ifnotes">${esc(notes)}</p>` : ""}`;
+};
+const ownTxt = (r) => [r.text, r.attr, r.other, r.notes, r.aa, r.paths].join(" | ");
+const reEsc2 = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function causeRow(k, re) {
+  const r = app.LOGROWS[k - 1];
+  if (!r || re.test(ownTxt(r))) return k;
+  let best = null;
+  app.LOGROWS.forEach((q, i) => {
+    const j = i + 1;
+    if (j === k || q.ch !== r.ch || !re.test(ownTxt(q))) return;
+    const dj = Math.abs(j - k), db = best == null ? 1e9 : Math.abs(best - k);
+    if (dj < db || dj === db && j < k) best = j;
+  });
+  return best ?? k;
+}
+function series(get, cut, names, base) {
+  const H = hist(), out = [];
+  let prev = get(H[0]);
+  for (let k = 1; k <= cut; k++) {
+    let v = get(H[k]);
+    if (v != null && prev == null && base != null && v !== base) prev = base;
+    if (v == null || prev == null || v === prev) {
+      if (v != null) prev = v;
+      continue;
+    }
+    const d = v - prev, ch = rowCh(k), s = isScreenRow(k) && !/^Path of|Skill|Achievement/i.test(srcTxt(k)) ? "status screen" : srcTxt(k);
+    const bp = names ? boonPart(k, names) : [];
+    const held = heldParts(k);
+    let rest = d, tot = prev;
+    held.forEach(([src, n]) => {
+      tot += n;
+      rest -= n;
+      out.push({ ch, delta: n, total: tot, srcs: [[src + " (unallocated kept until Talented was taken)", n, []]] });
+    });
+    if (rest) out.push({ ch, delta: rest, total: v, srcs: [[s, rest, bp]] });
+    prev = v;
+  }
+  return out;
+}
+function heldParts(k) {
+  const r = app.LOGROWS[k - 1];
+  if (!r || !/unallocated kept from earlier rows put into/i.test(r.notes || "")) return [];
+  const out = [];
+  for (let j = k - 1; j >= 1; j--) {
+    const q = app.LOGROWS[j - 1], m = String(q.notes || "").match(/Unallocated (\d+) kept unspent for Talented/i);
+    if (/unallocated kept from earlier rows put into/i.test(q.notes || "")) break;
+    if (m) out.unshift([srcTxt(j), +m[1]]);
+  }
+  return out;
+}
+function seriesTable(rows, label) {
+  if (!rows.length) return '<p class="muted">No changes yet.</p>';
+  return `<table class="iftab"><thead><tr><th>Ch.</th><th>${"Change"}</th><th>Total</th><th>From</th></tr></thead><tbody>${rows.map((g) => `<tr><td>${g.ch}</td><td class="num">${sgn(g.delta)}</td><td class="num">${g.total.toLocaleString()}</td><td>${g.srcs.map(([s, d, bp]) => `${esc(s)}${bp && bp.length ? ` <span class="muted">(${esc(splitNote(d, bp))})</span>` : ""}`).join("; ")}</td></tr>`).join("")}</tbody></table>`;
+}
+const REWARD_COLS = [
+  ["paths", (v) => "Unlocked: " + v],
+  ["aa", (v) => "Advanced Attribute unlocked: " + v.replace(/\(evolved version of /i, "(evolved from ")],
+  ["attr", (v, r) => splitAttr(v, r)],
+  ["other", (v) => v]
+];
+function splitAttr(v, r) {
+  const k = app.LOGROWS.indexOf(r) + 1, bb = boonAt(k), used = /* @__PURE__ */ new Set();
+  const txt = v.split(/,\s*(?![^()]*\))/).map((it) => {
+    const m = it.match(/^(.+?)\s*\+(\d+)(?:\s*\(([^)]+)\))?$/);
+    if (!m) return it;
+    const nm = m[1].trim(), parts = bb.filter((b, i) => !used.has(i) && (b.stat === nm || /^unallocated$/i.test(nm) && /^unallocated$/i.test(b.stat))).map((b) => {
+      used.add(bb.indexOf(b));
+      return [b.boon, b.n];
+    });
+    return parts.length ? m[3] ? `${nm} +${m[2]} (${m[3]}; ${splitNote(+m[2], parts)})` : `${it} (${splitNote(+m[2], parts)})` : it;
+  }).join(", ");
+  const left = bb.filter((b, i) => !used.has(i));
+  return txt + (left.length ? ` [note also lists ${left.map((b) => b.boon + " +" + b.n + " " + b.stat).join(", ")}, not in this row's increases]` : "");
+}
+function rewardText(r, oth, cut) {
+  const t = REWARD_COLS.map(([key, fmt]) => {
+    const v = key === "other" && oth != null ? oth : String(r[key] || "").trim();
+    return v ? fmt(v, r) : "";
+  }).filter(Boolean).join("; ");
+  const k = app.LOGROWS.indexOf(r) + 1, f = k && heldFates(cut ?? curCut())[k];
+  return f ? t.replace(/\(not yet allocated\)/i, `(allocated Ch. ${f.ch}: ${f.to.join(", ")})`) : t;
+}
+function infoAch(i, cut) {
+  i = +i;
+  let n = -1, k = null;
+  for (let j = 1; j <= cut; j++) if (/^y/i.test(app.LOGROWS[j - 1].ach || "") && ++n === i) {
+    k = j;
+    break;
+  }
+  if (k == null) return '<p class="muted">Not earned yet.</p>';
+  const r = app.LOGROWS[k - 1], H = hist();
+  const oth = String(r.other || "").replace(/Path of ([^,;+]+?) \+(\d+)/g, (m0, p, n2) => {
+    const sp = rewardSplit(k, p.trim(), +n2).short;
+    return sp ? `${m0} (${sp})` : m0;
+  });
+  const rew = rewardText(r, oth, cut);
+  let by = null;
+  for (const pn of Object.keys(H[cut].ptiers || {})) if (pathAchievements(pn, cut).some((a) => a.k === k)) {
+    by = pn;
+    break;
+  }
+  const age = r.age != null ? `: ${fmtAge(r.age).replace(/^Age /, "age ")}` : "";
+  return `<div class="ifhead"><b>${esc(r.text)}</b></div>
+    <dl class="ifdl"><dt>Earned</dt><dd>Ch. ${r.ch}${esc(age)}</dd>
+    ${by ? `<dt>Earned by</dt><dd>completing Path of ${esc(by)}</dd>` : ""}
+    <dt>Rewards</dt><dd>${rew ? esc(rew) : '<span class="muted">none recorded</span>'}</dd>
+    ${r.notes ? `<dt>Notes</dt><dd>${esc(r.notes)}</dd>` : ""}</dl>`;
+}
+const SLOT_NAME = { aa: "Advanced attribute slots", affinity: "Affinity slots", skill: "Skill slots" };
+const SLOT_RE = { aa: /(advanced attribute|\bAA) slot/i, affinity: /affinity slot/i, skill: /skill slot/i };
+function infoSlots(key, cut) {
+  const H = hist(), get = (D) => key === "aa" ? D.advanced.slots : key === "affinity" ? D.affinity.slots : D.skills.slots;
+  const start2 = get(H[0]), rows = [];
+  let prev = start2;
+  for (let k = 1; k <= cut; k++) {
+    const v = get(H[k]);
+    if (v !== prev && v != null) {
+      const r = app.LOGROWS[k - 1];
+      const why = /^status screen/i.test(r.text || "") ? "status screen" : [srcTxt(k), String(r.other || "").split(/,\s*(?![^()]*\))/).find((x) => SLOT_RE[key].test(x))].filter(Boolean).join(": ");
+      rows.push({ k, d: v - (prev ?? 0), v, why });
+      prev = v;
+    }
+  }
+  const now = get(H[cut]);
+  return `<div class="ifhead"><b>${SLOT_NAME[key]}</b><span class="num">${now ?? "?"}</span></div>
+    <table class="iftab"><thead><tr><th>Ch.</th><th>Change</th><th>Total</th><th>From</th></tr></thead><tbody>
+    <tr><td>start</td><td></td><td class="num">${start2 ?? "?"}</td><td class="muted">${app.CHAR === CHARS.bastian ? "what he started with" : "what they were born with"}</td></tr>
+    ${rows.map((x) => `<tr><td>${rowCh(x.k)}</td><td class="num">${x.d > 0 ? "+" : ""}${x.d}</td><td class="num">${x.v}</td><td>${esc(x.why)}</td></tr>`).join("")}</tbody></table>`;
+}
+function infoHTML(kind, name) {
+  const cut = curCut();
+  try {
+    return { basic: infoBasic, aa: infoAA, body: infoBody, boon: infoBoon, path: infoPath, skill: infoSkill, ach: infoAch, seed: infoSeed, rift: infoRift, slots: infoSlots, lost: infoLost, added: infoAdded, stat: infoStatList, aff: infoAff, equiv: infoEquiv, spell: infoSpell }[kind](name, cut);
+  } catch (e) {
+    console.error(e);
+    return `<p class="muted">Couldn't build these details.</p>`;
+  }
+}
+function markInfo() {
+  const mark = (el, kind, name) => {
+    if (!el || !name) return;
+    el.classList.add("hasinfo");
+    el.dataset.info = kind + "|" + name;
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-expanded", "false");
+  };
+  document.querySelectorAll("#statsBox [data-st]").forEach((r) => {
+    const [k, v] = r.dataset.st.split(":");
+    mark(r, k, v);
+  });
+  mark($("advCount"), "slots", "aa");
+  mark($("affCount"), "slots", "affinity");
+  mark($("skillCount"), "slots", "skill");
+  document.querySelectorAll("#basic .row").forEach((r) => {
+    var _a;
+    return mark(r, "basic", (_a = r.querySelector(".nm")) == null ? void 0 : _a.textContent.trim());
+  });
+  document.querySelectorAll("#advanced .row").forEach((r) => {
+    var _a;
+    return mark(r, "aa", (_a = r.querySelector(".nm")) == null ? void 0 : _a.textContent.trim());
+  });
+  document.querySelectorAll("#body .row").forEach((r) => {
+    var _a;
+    return mark(r, "body", (_a = r.querySelector(".nm")) == null ? void 0 : _a.textContent.trim());
+  });
+  document.querySelectorAll("#boons .boon").forEach((r) => mark(r, "boon", r.textContent.trim()));
+  document.querySelectorAll("#paths .path").forEach((r) => {
+    var _a, _b;
+    const t = ((_b = (_a = r.querySelector(".top>span:first-child")) == null ? void 0 : _a.firstChild) == null ? void 0 : _b.textContent) || "";
+    const m = t.match(/^Path of (.+)$/);
+    if (m) mark(r, "path", m[1].trim());
+  });
+  document.querySelectorAll("#skills .path").forEach((r) => {
+    var _a;
+    return mark(r, "skill", (_a = r.querySelector(".name")) == null ? void 0 : _a.textContent.trim());
+  });
+  document.querySelectorAll("#dormant li>span:first-child, #completed li>span:first-child").forEach((r) => {
+    var _a;
+    const m = (((_a = r.firstChild) == null ? void 0 : _a.textContent) || "").match(/^Path of (.+)$/);
+    if (m) mark(r, "path", m[1].trim());
+  });
+  document.querySelectorAll("#aaList li>span[data-aa]").forEach((r) => mark(r, "aa", r.dataset.aa));
+  document.querySelectorAll("#achList li>span:first-child").forEach((r, i) => mark(r, "ach", String(i)));
+  document.querySelectorAll("#seedList li>span[data-si]").forEach((r) => mark(r, "seed", r.dataset.si));
+  document.querySelectorAll("#riftList li>span[data-rk]").forEach((r) => mark(r, "rift", r.dataset.rk));
+  document.querySelectorAll("#available li>span:first-child").forEach((r) => {
+    var _a;
+    const m = (((_a = r.firstChild) == null ? void 0 : _a.textContent) || "").match(/^Path of (.+)$/);
+    if (m) mark(r, "path", m[1].trim());
+  });
+  document.querySelectorAll("#affinity .row").forEach((r) => {
+    var _a;
+    return mark(r, r.classList.contains("affequiv") ? "equiv" : "aff", (_a = r.querySelector(".nm")) == null ? void 0 : _a.textContent.trim());
+  });
+  document.querySelectorAll("#spells li>span:first-child").forEach((r) => {
+    var _a;
+    return mark(r, "spell", (((_a = r.firstChild) == null ? void 0 : _a.textContent) || "").trim());
+  });
+  closeInfo();
+}
+let POP = null, POPFOR = null;
+function closeInfo() {
+  document.querySelectorAll(".infodrop").forEach((x) => x.remove());
+  document.querySelectorAll(".hasinfo[aria-expanded=true]").forEach((x) => x.setAttribute("aria-expanded", "false"));
+  if (POP) {
+    POP.remove();
+    POP = null;
+    POPFOR = null;
+  }
+}
+function openInfo(el) {
+  const [kind, name] = el.dataset.info.split("|"), open = el.getAttribute("aria-expanded") === "true";
+  closeInfo();
+  if (open) return;
+  el.setAttribute("aria-expanded", "true");
+  const cs = el.closest("[data-cside]"), body = cs && typeof inCtx === "function" ? inCtx(CMP.keys[+cs.dataset.cside], () => {
+    CUT_OVERRIDE = CMP_CUTS[+cs.dataset.cside];
+    app.CUR_PT = (hist()[CUT_OVERRIDE] || {}).ptypes || {};
+    try {
+      return infoHTML(kind, name);
+    } finally {
+      CUT_OVERRIDE = null;
+    }
+  }) : infoHTML(kind, name);
+  const html = `<button type="button" class="ifclose" aria-label="Close details">×</button><div class="ifbody">${body}</div>`;
+  if (INFOMODE === "dropdown") {
+    const d = document.createElement("div");
+    d.className = "infodrop";
+    d.innerHTML = html;
+    if (el.closest("#cmp .blks,#cmp .mst")) {
+      el.closest("#cmp .blks,#cmp .mst").after(d);
+      return;
+    }
+    if (el.parentElement && el.parentElement.classList.contains("stp2")) {
+      const i = [...el.parentElement.children].filter((x) => !x.classList.contains("infodrop")).indexOf(el);
+      (i % 2 === 0 && el.nextElementSibling ? el.nextElementSibling : el).after(d);
+    } else if (name === "unheld" && $("basic")) $("basic").after(d);
+    else if (kind === "slots" && el.closest("h2")) el.closest("h2").after(d);
+    else if (el.parentElement && el.parentElement.tagName === "LI") el.parentElement.appendChild(d);
+    else el.after(d);
+    return;
+  }
+  POP = document.createElement("div");
+  POP.className = "infopop";
+  POP.setAttribute("role", "dialog");
+  POP.setAttribute("aria-label", (kind === "ach" ? el.textContent.trim() : name) + " details");
+  POP.innerHTML = html;
+  POPFOR = el;
+  (document.getElementById("tracker") || document.querySelector(".wrap") || document.body).appendChild(POP);
+  placePop();
+  POP.querySelector(".ifclose").focus({ preventScroll: true });
+}
+function placePop() {
+  if (!POP || !POPFOR) return;
+  const narrow = innerWidth < 700;
+  POP.classList.toggle("sheet", narrow);
+  if (narrow) {
+    POP.style.left = POP.style.top = "";
+    return;
+  }
+  const r = POPFOR.getBoundingClientRect();
+  const box = (POPFOR.closest(".sheet,.cbox,.log,.howpanel") || document.getElementById("tracker") || document.body).getBoundingClientRect();
+  const L = Math.max(8, box.left + 6), R = Math.min(innerWidth - 8, box.right - 6);
+  let w = Math.min(560, R - L);
+  {
+    const ds = [...POP.querySelectorAll(".ifdesc,.ifbody>p")], ts = [...POP.querySelectorAll(".iftab")], th = [...POP.querySelectorAll(".iftab th")].map((x2) => [x2, x2.style.width]), hs = [...POP.querySelectorAll(".ifhead")];
+    ds.forEach((d) => d.style.display = "none");
+    ts.forEach((t) => t.style.width = "auto");
+    th.forEach(([x2]) => x2.style.width = "");
+    hs.forEach((h2) => h2.style.display = "inline-flex");
+    POP.style.width = "max-content";
+    w = Math.min(w, Math.max(300, Math.ceil(POP.getBoundingClientRect().width) + 24));
+    ds.forEach((d) => d.style.display = "");
+    ts.forEach((t) => t.style.width = "");
+    th.forEach(([x2, v]) => x2.style.width = v);
+    hs.forEach((h2) => h2.style.display = "");
+  }
+  POP.style.width = w + "px";
+  let x = Math.min(Math.max(L, r.left), R - w), y = r.bottom + 6;
+  const h = POP.offsetHeight;
+  const up = POPFOR.closest("#unHeld") && r.top - h - 6 > 12;
+  if (up || y + h > innerHeight - 12 && r.top - h - 6 > 12) y = r.top - h - 6;
+  y = Math.max(12, Math.min(y, innerHeight - h - 12));
+  POP.style.left = x + "px";
+  POP.style.top = y + "px";
+}
+function setInfoMode(m) {
+  INFOMODE = m;
+  try {
+    localStorage.setItem("infoMode", m);
+  } catch (e) {
+  }
+  closeInfo();
+  document.querySelectorAll("#infoMode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m ? "true" : "false"));
+}
+function init$5() {
+  (function() {
+    try {
+      INFOFULL = localStorage.getItem("infoFull") !== "0";
+    } catch (e) {
+    }
+  })();
+  (function() {
+    try {
+      const v = localStorage.getItem("infoMode");
+      if (v === "popup" || v === "dropdown") INFOMODE = v;
+    } catch (e) {
+    }
+  })();
+  loadDetails(EMBEDDED_DETAILS);
+  addEventListener("resize", placePop);
+  addEventListener("scroll", () => {
+    if (POP && !POP.classList.contains("sheet")) closeInfo();
+  }, { passive: true });
+  document.addEventListener("click", (e) => {
+    var _a;
+    if ((_a = e.target.closest("label")) == null ? void 0 : _a.querySelector("#infoFull")) return;
+    if (e.target.closest(".ifclose")) {
+      const back = POPFOR;
+      closeInfo();
+      back && back.focus && back.focus({ preventScroll: true });
+      return;
+    }
+    const it = e.target.closest(".hasinfo");
+    if (it && !e.target.closest("input,select,button,label,.infodrop")) {
+      openInfo(it);
+      return;
+    }
+    const row2 = !e.target.closest(".infodrop,input,select,button,label") && e.target.closest(".drawer li,#cmp .cpl li"), rit = row2 && row2.querySelector(":scope>.hasinfo");
+    if (rit) {
+      openInfo(rit);
+      return;
+    }
+    if (POP && !e.target.closest(".infopop")) closeInfo();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && (POP || document.querySelector(".infodrop"))) {
+      const back = POPFOR || document.querySelector(".hasinfo[aria-expanded=true]");
+      closeInfo();
+      back && back.focus();
+      return;
+    }
+    const it = e.target.closest && e.target.closest(".hasinfo");
+    if (it && (e.key === "Enter" || e.key === " ") && e.target === it) {
+      e.preventDefault();
+      openInfo(it);
+    }
+  });
+  document.querySelectorAll("#infoMode button").forEach((b) => b.addEventListener("click", () => setInfoMode(b.dataset.m)));
+  setInfoMode(INFOMODE);
+  (function() {
+    const cb = document.getElementById("infoFull");
+    if (!cb) return;
+    cb.checked = INFOFULL;
+    cb.addEventListener("change", () => {
+      INFOFULL = cb.checked;
+      try {
+        localStorage.setItem("infoFull", cb.checked ? "1" : "0");
+      } catch (e) {
+      }
+      const el = POPFOR || document.querySelector(".hasinfo[aria-expanded=true]");
+      if (el) {
+        closeInfo();
+        openInfo(el);
+      }
+    });
+  })();
+}
+const bmaOf = (a) => bmcOf(CORE_TYPES[a.tier - 1], a.v) ?? 0;
+const affAmt = (a) => a.amt != null ? a.amt : bmcOf(CORE_TYPES[a.tier - 1], a.v) ?? 0;
+const affFromAmt = (x) => {
+  let tr = 1;
+  while (tr < 5 && x >= Math.pow(5, tr) - 1e-9) tr++;
+  const f = x / Math.pow(5, tr - 1);
+  let v;
+  if (f <= 1) v = f * 100;
+  else {
+    v = 200;
+    for (let k = 1; k < CORE_PTS.length; k++) {
+      const [a, fa] = CORE_PTS[k - 1], [b, fb] = CORE_PTS[k];
+      if (f >= fa - 1e-9 && f <= fb + 1e-9) {
+        v = a + (f - fa) / (fb - fa) * (b - a);
+        break;
+      }
+    }
+  }
+  return { tier: tr, v: Math.floor(v + 1e-9), amt: x };
+};
+const UNASP = { rank: 1100, tc: "t1", tier: 1, grade: "Weak", v: 100, unasp: true };
+const affFor = (aff, n) => /^unaspected$/i.test(String(n || "")) ? UNASP : aff[n];
+const AFF_ORDER = (a, b) => b[1].rank - a[1].rank || (b[1].total ?? 0) - (a[1].total ?? 0) || !!a[1].via - !!b[1].via;
+function castableAff(S) {
+  const aff = {};
+  S.affinity.items.forEach(([n, g, v, pl]) => aff[n] = { rank: tierOf(g) * 1e3 + (v || 0), tc: "t" + tierOf(g), tier: tierOf(g), grade: g, v, plus: !!pl });
+  Object.entries(COMBO_AFF).forEach(([n, parts]) => {
+    if (!parts.every((p) => aff[p]) || aff[n]) return;
+    const total = parts.reduce((t, p) => t + affAmt(aff[p]), 0), { tier: tr, v } = affFromAmt(total * 0.25);
+    aff[n] = { rank: tr * 1e3 + (v || 0), tc: "t" + tr, tier: tr, grade: GRADE_AFF[tr - 1], v, via: [...parts].sort((x, y) => aff[y].rank - aff[x].rank || x.localeCompare(y)), total, plus: parts.some((p) => aff[p].plus) };
+  });
+  Object.entries(COMBO_AFF).forEach(([n, parts]) => {
+    const own = aff[n];
+    if (!own || own.via) return;
+    const total = affAmt(own), { tier: tr, v } = affFromAmt(total * 0.25);
+    parts.forEach((p) => {
+      if (!aff[p]) aff[p] = { rank: tr * 1e3 + (v || 0), tc: "t" + tr, tier: tr, grade: GRADE_AFF[tr - 1], v, via: [n], total, plus: own.plus };
+    });
+  });
+  return aff;
+}
+const GRADE_AFF = ["Weak", "Moderate", "Strong", "Potent", "Perfect"];
+function bodySrc(k, name) {
+  const re = new RegExp(reEsc2(name), "i");
+  const c = causeRow(k, re);
+  return re.test(ownTxt(app.LOGROWS[c - 1])) ? srcTxt(c) : isScreenRow(c) ? "natural growth through use (first shown on a status screen)" : srcTxt(c);
+}
+function infoBody(name, cut) {
+  var _a;
+  const H = hist(), D = H[cut], cur = D.body.find((b) => b[0] === name);
+  if (!cur) return '<p class="muted">Not gained yet.</p>';
+  const start2 = H[0].body.find((b) => b[0] === name), unit = /core/i.test(name) ? "BMC" : /channel/i.test(name) ? "BWC" : null;
+  const cap2 = (g, v) => unit === "BMC" ? bmcOf(g, v) : unit === "BWC" ? bwcOf(g, v) : null;
+  const steps = [];
+  let prev = start2 || null;
+  for (let k = 1; k <= cut; k++) {
+    const b = H[k].body.find((x) => x[0] === name);
+    if (!b) continue;
+    if (!prev || b[1] !== prev[1] || b[2] !== prev[2]) steps.push({ k, ch: rowCh(k), g: b[1], v: b[2], plus: b[3] === k, src: prev && prev[3] && !b[3] ? `${srcTxt(prev[3])} (the Ch. ${rowCh(prev[3])} increase; amount shown on: ${srcTxt(k)})` : bodySrc(k, name) });
+    else if (b[3] && b[3] !== prev[3]) steps.push({ k, ch: rowCh(k), g: b[1], v: b[2], plus: 1, src: `${srcTxt(k)} (increased, amount not stated)` });
+    prev = b;
+  }
+  let born = null;
+  while (steps.length && String((_a = app.LOGROWS[steps[0].k - 1]) == null ? void 0 : _a.ch) === "0") born = steps.shift();
+  const startRow = born ? `<tr><td>0</td><td>${esc(born.g)}</td><td class="num">${born.v ?? ""}</td>${unit ? `<td class="num">${born.v != null ? fmtBmc(cap2(born.g, born.v)) : ""}</td>` : ""}<td>${esc(born.src)}</td></tr>` : start2 ? `<tr><td>start</td><td>${esc(start2[1])}</td><td class="num">${start2[2]}</td>${unit ? `<td class="num">${fmtBmc(cap2(start2[1], start2[2]))}</td>` : ""}<td class="muted">starting value</td></tr>` : "";
+  return `<div class="ifhead"><b>${esc(name)}</b> ${chip(cur[1])}<span class="num">${cur[2] ?? ""}${cur[3] && cur[2] != null ? "+" : ""}</span></div>
+    ${descPH("Body Feature", name)}
+    ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Grade</th><th>Rating</th>${unit ? `<th>${unit}</th>` : ""}<th>From</th></tr></thead><tbody>
+    ${startRow}
+    ${steps.map((s) => `<tr><td>${s.ch}</td><td>${esc(s.g)}</td><td class="num">${s.v ?? ""}${s.plus ? "+" : ""}</td>${unit ? `<td class="num">${s.v != null ? fmtBmc(cap2(s.g, s.v)) + (s.plus ? "+" : "") : ""}</td>` : ""}<td>${esc(s.src)}</td></tr>`).join("")}</tbody></table>`)}`;
+}
+function infoAff(name, cut) {
+  const H = hist(), D = H[cut], cur = D.affinity.items.find((x) => x[0] === name);
+  if (!cur) return '<p class="muted">Not gained yet.</p>';
+  const at = (S) => S.affinity.items.find((a) => a[0] === name) || null;
+  const start2 = at(H[0]), steps = [];
+  let prev = start2;
+  for (let k = 1; k <= cut; k++) {
+    const x = at(H[k]);
+    if (!x) continue;
+    if (!prev || x[1] !== prev[1] || x[2] !== prev[2]) steps.push({ k, ch: rowCh(k), g: x[1], v: x[2], plus: x[3] === k, src: prev && prev[3] && !x[3] ? `${srcTxt(prev[3])} (the Ch. ${rowCh(prev[3])} increase; amount shown on: ${srcTxt(k)})` : (prev ? "" : "gained: ") + bodySrc(k, name) });
+    else if (x[3] && x[3] !== prev[3]) steps.push({ k, ch: rowCh(k), g: x[1], v: x[2], plus: 1, src: `${srcTxt(k)} (increased, amount not stated)` });
+    prev = x;
+  }
+  return `<div class="ifhead"><b>${esc(name)}</b> ${chip(cur[1])} <span class="aatag">T1 affinity</span><span class="num">${cur[2]}${cur[3] ? "+" : ""}</span></div>${descPH("Affinity", name)}
+    ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Grade</th><th>Rating</th><th>From</th></tr></thead><tbody>
+    ${start2 ? `<tr><td>start</td><td>${esc(start2[1])}</td><td class="num">${start2[2] ?? ""}</td><td class="muted">starting value</td></tr>` : ""}
+    ${steps.map((s) => `<tr><td>${s.ch}</td><td>${esc(s.g)}</td><td class="num">${s.v ?? ""}${s.plus ? "+" : ""}</td><td>${esc(s.src)}</td></tr>`).join("")}</tbody></table>`)}`;
+}
+function infoEquiv(name, cut) {
+  const H = hist(), D = H[cut], ca = castableAff(D)[name];
+  if (!ca || !ca.via) return '<p class="muted">Not reachable yet.</p>';
+  const parts = ca.via.map((v) => {
+    const x = D.affinity.items.find((a) => a[0] === v);
+    return x ? `${v} (${x[1]} ${x[2]}${x[3] ? "+" : ""})` : v;
+  });
+  let k0 = null;
+  for (let k = 1; k <= cut; k++) {
+    const c = castableAff(H[k])[name];
+    if (c && c.via) {
+      k0 = k;
+      break;
+    }
+  }
+  spellsOf(name, cut);
+  return `<div class="ifhead ifequiv"><b>${esc(name)}</b> <span class="chip ${ca.tc}">${esc(ca.grade)}</span> <span class="aatag">${COMBO_AFF[name] ? "T2, " + ca.via.map(esc).join("+") : "T1, via " + ca.via.map(esc).join("+")}</span><span class="num equivv">${ca.v ?? ""}${ca.plus ? "+" : ""}</span></div>${descPH("Affinity", name)}
+    <dl class="ifdl"><dt>Cast through</dt><dd>${parts.map(esc).join(" + ")}</dd>
+    <dt>Worked out</dt><dd>25% of ${ca.via.length > 1 ? "their total" : esc(ca.via[0])} on the Aether Channels scale (${ca.via.length > 1 ? ca.via.map((p) => {
+    const x = D.affinity.items.find((a) => a[0] === p);
+    return fmtBmc(bmcOf(CORE_TYPES[tierOf(x[1]) - 1], x[2]));
+  }).join(" + ") + " = " : ""}${fmtBmc(ca.total)}) = ${fmtBmc(ca.total * 0.25)}, rounded down to ${esc(ca.grade)} ${ca.v ?? ""}'s ${fmtBmc(bmaOf(ca))} BWA</dd>
+    ${k0 ? `<dt>Reachable since</dt><dd>Ch. ${rowCh(k0)}</dd>` : ""}
+</dl>`;
+}
+function renderAffinities(D) {
+  $("affCount").textContent = `${D.affinity.items.length}/${D.affinity.slots ?? "?"}`;
+  const CA = castableAff(D);
+  $("affinity").innerHTML = Object.entries(CA).sort(AFF_ORDER).map(([k, a]) => {
+    const src = `<span class="affsrc">${!a.via ? COMBO_AFF[k] ? "T2 affinity" : "T1 affinity" : COMBO_AFF[k] ? "T2, " + a.via.map(esc).join("+") : "T1, via " + a.via.map(esc).join("+")}</span>`;
+    const bma = `<span class="bmc bma">(${fmtBmc(bmaOf(a))}${a.plus ? "+" : ""} BWA)</span>`;
+    if (!a.via) {
+      const r = row(k, a.v, a.grade, a.plus && a.v != null ? VPLUS : "");
+      return r.replace(/(<span class="chip[^>]*>[^<]*<\/span>)/, "$1" + src).replace('<span class="v">', '<span class="v">' + bma);
+    }
+    return `<div class="row affequiv"><span class="name"><span class="nm">${esc(k)}</span><span class="chip ${a.tc}">${esc(a.grade)}</span>${src}</span><span class="v equivv">${bma}${a.v == null ? "" : esc(a.v) + (a.plus ? VPLUS : "")}</span></div>`;
+  }).join("");
+  $("bodyCount").textContent = `(${D.body.length})`;
+  $("body").innerHTML = D.body.map(([k, g, v, pl]) => {
+    const r = row(k, v, g, pl && v != null ? VPLUS : ""), core = /aether core/i.test(k), chan = /aether channels/i.test(k);
+    const b = core ? bmcOf(g, v) : chan ? bwcOf(g, v) : null, unit = core ? "BMC" : "BWC";
+    return b == null ? r : r.replace('<span class="v">', `<span class="v"><span class="bmc">(${fmtBmc(b)} ${unit})</span>`);
+  }).join("");
+}
+function init$4() {
+  (function() {
+    const cb = $("showBmc");
+    if (!cb) return;
+    let on = false;
+    try {
+      on = localStorage.getItem("showBmc") === "1";
+    } catch (e) {
+    }
+    const apply = () => {
+      $("body").classList.toggle("nobmc", !cb.checked);
+      try {
+        localStorage.setItem("showBmc", cb.checked ? "1" : "0");
+      } catch (e) {
+      }
+    };
+    cb.checked = on;
+    apply();
+    cb.addEventListener("change", apply);
+  })();
+  (function() {
+    const cb = $("showCast");
+    if (!cb) return;
+    let on = false;
+    try {
+      on = localStorage.getItem("showCast") === "1";
+    } catch (e) {
+    }
+    const apply = () => {
+      $("affinity").classList.toggle("castable", cb.checked);
+      try {
+        localStorage.setItem("showCast", cb.checked ? "1" : "0");
+      } catch (e) {
+      }
+      alignCols();
+    };
+    cb.checked = on;
+    apply();
+    cb.addEventListener("change", apply);
+  })();
+  (function() {
+    const cb = $("showBwa");
+    if (!cb) return;
+    let on = false;
+    try {
+      const v = localStorage.getItem("showBwa");
+      on = v != null ? v === "1" : localStorage.getItem("showCast") === "1";
+    } catch (e) {
+    }
+    const apply = () => {
+      $("affinity").classList.toggle("bwa", cb.checked);
+      try {
+        localStorage.setItem("showBwa", cb.checked ? "1" : "0");
+      } catch (e) {
+      }
+      alignCols();
+    };
+    cb.checked = on;
+    apply();
+    cb.addEventListener("change", apply);
+  })();
+}
 const ROWS_CACHE = {}, FETCHING = {}, CMP_HIST = {}, CMP_CUTS = [null, null];
 const rowsFor = (key) => ROWS_CACHE[key] || (ROWS_CACHE[key] = rowsFromTable(CHARS[key].table()));
 function fetchChar(key) {
@@ -2462,7 +3422,7 @@ function renderCmp() {
   }).join("")}</div></div>`;
   alignCmp();
 }
-function init$5() {
+function init$3() {
   (function() {
     try {
       const s = JSON.parse(localStorage.getItem("cmp") || "null");
@@ -2687,7 +3647,7 @@ function renderAttributes(D) {
     return r2.replace('<span class="v">', `<span class="v">${gx}`);
   }).join("") : '<div class="row empty">Empty</div>';
 }
-function init$4() {
+function init$2() {
   try {
     const v = localStorage.getItem("statMode");
     if (v === "consolidated" || v === "separated" || v === "official") STATMODE = v;
@@ -2696,455 +3656,86 @@ function init$4() {
   document.querySelectorAll("#statMode button").forEach((b) => b.addEventListener("click", () => setStatMode(b.dataset.s)));
   document.querySelectorAll("#statMode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.s === STATMODE ? "true" : "false"));
 }
-const bonusAt = (k) => {
-  const B = hist()[k - 1], g = B && B.advanced.items.find((a) => /^(gifted|talented)$/i.test(a[0]));
-  return g ? { n: g[0], v: g[1], pct: aaPct(g[0], g[1]) || 0 } : { n: null, v: null, pct: 0 };
-};
-const fmt2 = (x) => +(+x).toFixed(2);
-const splitTxt = (base, b) => {
-  const add = base * b.pct / 100, tot = base + add, fl = Math.floor(tot + 1e-9);
-  return b.pct ? `${base} base + ${fmt2(add)} (${esc(b.n)} ${b.v}, +${b.pct}%) = ${fmt2(tot)}${Math.abs(fl - tot) > 1e-9 ? " → " + fl : ""}` : `${base} base (no Talented/Gifted bonus yet)`;
-};
-const inferBase = (N, pct) => {
-  if (!pct) return null;
-  for (const b of REWARD_BASES) if (b < N && Math.floor(b * (100 + pct) / 100 + 1e-9) === N) return b;
-  return null;
-};
-function rewardSplit(k, path, N) {
-  const b = bonusAt(k);
-  if (/Exceptionalism/i.test(path)) return { full: `reward +${N}`, short: "" };
-  const base = inferBase(N, b.pct);
-  if (base != null) {
-    const add = fmt2(base * b.pct / 100);
-    return { full: `reward +${N} = ${splitTxt(base, b)}`, short: `${base} base + ${add} ${b.n}` };
-  }
-  if (b.pct) {
-    const tot = Math.floor(N * (100 + b.pct) / 100 + 1e-9);
-    return { full: `reward +${tot} = ${splitTxt(N, b)}`, short: `${N} base + ${tot - N} ${b.n} = ${tot}`, tot };
-  }
-  return { full: `reward +${N} (no Talented/Gifted bonus yet)`, short: "" };
+function aaIsSecondEvo(name, cut) {
+  const used = /* @__PURE__ */ new Set();
+  let res = false;
+  app.LOGROWS.slice(0, cut).forEach((r) => String(r.aa || "").split(/;\s*/).forEach((a) => {
+    const m = a.match(/^(.+?)\s*\((?:evolved version of|evolved from)\s+(.+?)\)/i);
+    if (!m) return;
+    const from = m[2].split(/\s*(?:,|\/|\band\b)\s*/i).map((x) => x.trim().toLowerCase()).filter(Boolean);
+    if (m[1].trim() === name && from.every((f) => used.has(f))) res = true;
+    from.forEach((f) => used.add(f));
+  }));
+  return res;
 }
-function rewardSteps(k, path, N) {
-  const b = bonusAt(k);
-  if (/Exceptionalism/i.test(path) || !b.pct) return { n: N, bonus: 0, bn: b.n };
-  const base = inferBase(N, b.pct);
-  if (base != null) return { n: N, bonus: N - base, bn: b.n };
-  const tot = Math.floor(N * (100 + b.pct) / 100 + 1e-9);
-  return { n: tot, bonus: tot - N, bn: b.n };
-}
-let PATH_AL = null, PATH_ALROWS = null, PATH_H = {};
-function pathAliases(n) {
-  if (PATH_ALROWS !== app.LOGROWS) {
-    PATH_AL = {};
-    PATH_H = {};
-    PATH_ALROWS = app.LOGROWS;
-    app.LOGROWS.forEach((r, i) => splitList(r.status).forEach((x) => {
-      const m = x.match(RENAME_RE), a = m && pathName(m[1].trim()), b = m && pathName(m[2].trim());
-      if (a && b) PATH_AL[b.name] = { k: i + 1, old: [a.name, ...(PATH_AL[a.name] || {}).old || []] };
-    }));
-  }
-  return (PATH_AL[n] || {}).old || [];
-}
-const pathRenameRow = (n) => {
-  pathAliases(n);
-  return (PATH_AL[n] || {}).k || null;
-};
-const pathRe = (n) => "(?:" + [n, ...pathAliases(n)].map(reEsc2).join("|") + ")";
-function pathHist(name) {
-  const al = pathAliases(name), H = hist();
-  if (!al.length) return H;
-  if (PATH_H[name] && PATH_H[name].src === H) return PATH_H[name].h;
-  const f = (x) => al.includes(x) ? name : x, ren = (o) => {
-    if (!o) return o;
-    const r = {};
-    for (const k in o) r[f(k)] = o[k];
-    return r;
-  };
-  const h = H.map((D) => ({ ...D, psteps: ren(D.psteps), ptiers: ren(D.ptiers), ptypes: ren(D.ptypes), paths: { ...D.paths, items: D.paths.items.map((x) => [f(x[0]), ...x.slice(1)]) }, dormant: D.dormant.map(f), available: D.available.map(f), completed: (D.completed || []).map(f) }));
-  PATH_H[name] = { src: H, h };
-  return h;
-}
-const pathState = (S, n) => S.paths.items.some((x) => x[0] === n) ? "active" : S.completed.includes(n) ? "completed" : S.dormant.includes(n) ? "dormant" : S.available.includes(n) ? "available" : null;
-function stepFrom(k, name, d, from) {
-  const H = pathHist(name), a = pathState(H[k - 1], name), b = pathState(H[k], name);
-  if (a === "active" && (b === "dormant" || b === "available") && !(d > 0)) return b === "dormant" ? "loss when made dormant" : "loss when unslotted";
-  const r = app.LOGROWS[k - 1];
-  const re = new RegExp("Path of " + pathRe(name) + " steps from:\\s*([^;]+)", "i");
-  for (let j = k; j > (from ?? k - 1) && j >= 1 && app.LOGROWS[j - 1].ch === r.ch; j--) {
-    const m = String(app.LOGROWS[j - 1].notes || "").match(re);
-    if (m) return m[1].trim();
-  }
-  for (const q of app.LOGROWS) if (q.ch === r.ch) {
-    const m = String(q.notes || "").match(re);
-    if (m) return m[1].trim();
-  }
-  return null;
-}
-function tierRow(k, name, to) {
-  const ch = app.LOGROWS[k - 1].ch, re = new RegExp("^Path of " + pathRe(name) + " (?:[IVX]+ through )?" + ROMANS[to] + "(?=\\s|\\(|$)");
-  let best = null;
-  app.LOGROWS.forEach((q, i) => {
-    if (q.ch === ch && re.test(q.text || "") && (best == null || Math.abs(i + 1 - k) < Math.abs(best - k))) best = i + 1;
-  });
-  return best ?? k;
-}
-function pathAchievements(name, cut) {
-  const out = [], isDone = (t) => /^Path of (.+?) (?:[IVX]+ through )?(X|V|III)(?=\s|\(|$)/.exec(t || "");
-  for (let k = 1; k <= cut; k++) {
-    const r = app.LOGROWS[k - 1];
-    if (!/^y/i.test(r.ach || "") || !/\bcomplete\b/i.test(r.text || "") || /placeholder|combined line/i.test(r.text || "")) continue;
-    for (let j = k - 1; j >= 1 && app.LOGROWS[j - 1].ch === r.ch; j--) {
-      const m = isDone(app.LOGROWS[j - 1].text);
-      if (!m) continue;
-      const pn = m[1].trim(), ty = (hist()[j].ptypes || {})[pn] || "", need = /basic/i.test(r.text) ? "B" : /advanced/i.test(r.text) ? "A" : /elite/i.test(r.text) ? "E" : null;
-      const full = ty[0] === "B" && m[2] === "X" || ty[0] === "A" && m[2] === "V" || ty[0] === "E" && m[2] === "III";
-      if (!full) continue;
-      if (need && ty[0] !== need) continue;
-      if (pn === name) out.push({ k, text: r.text, rew: [r.paths && "Unlocked: " + r.paths, r.other].filter(Boolean).join("; ") });
-      break;
+function aaWhen(name, cut) {
+  const chain = aaIsSecondEvo(name, cut) ? [name] : aaLineage(name), H = hist();
+  let ek = null, as = null;
+  for (let k = 1; k <= cut && !ek; k++) String(app.LOGROWS[k - 1].aa || "").split(/;\s*/).forEach((a) => {
+    const n = a.replace(/\s*\(.*$/, "").trim();
+    if (!ek && chain.includes(n)) {
+      ek = k;
+      as = n;
     }
+  });
+  let sk = null;
+  for (let k = 1; k <= cut; k++) {
+    const on = H[k].advanced.items.some((i) => chain.includes(i[0])), was = H[k - 1].advanced.items.some((i) => chain.includes(i[0]));
+    if (on && !was) sk = k;
   }
+  const slotNow = H[cut].advanced.items.some((i) => i[0] === name);
+  const how = ek ? srcTxt(ek) : "";
+  const parts = [];
+  if (ek) parts.push(`Earned Ch. ${rowCh(ek)}${as !== name ? ` as ${as}` : ""}${how ? `: ${how}` : ""}`);
+  if (slotNow && sk) parts.push(`Slotted Ch. ${rowCh(sk)}`);
+  return parts;
+}
+function aaTierInfo(name, cut) {
+  const d = aaTierFromDetails(name);
+  if (d) return d;
+  let src = null;
+  for (let k = 1; k <= cut && !src; k++) if (String(app.LOGROWS[k - 1].aa || "").split(/;\s*/).some((a) => a.replace(/\s*\(.*$/, "").trim() === name)) src = srcTxt(k);
+  const m = String(src || "").match(/^(Path of .+?)\s+(?:[IVX]+\s+through\s+)?([IVX]+)$/);
+  if (!m) return null;
+  const t = (hist()[cut].ptypes || {})[m[1]] || (hist()[cut].ptypes || {})[m[1].replace(/^Path of /, "")];
+  return t === "B" && m[2] === "X" ? 1 : t === "A" && m[2] === "V" ? 2 : t === "E" && m[2] === "III" ? 3 : null;
+}
+const splitAAs = (v) => String(v || "").split(/\s*[;,]\s*(?![^()]*\))/);
+function aaEarnedList(cut) {
+  const used = /* @__PURE__ */ new Set(), out = [];
+  app.LOGROWS.slice(0, cut).forEach((r, i) => splitAAs(r.aa).forEach((a) => {
+    if (!a.trim()) return;
+    const nm = a.replace(/\s*\(.*$/, "").trim();
+    const m = a.match(/\((?:evolved version of|evolved from)\s+(.+?)\)/i);
+    if (!m) {
+      out.push({ k: i + 1, n: nm });
+      return;
+    }
+    const from = m[1].split(/\s*(?:,|\/|\band\b)\s*/i).map((x) => x.trim().toLowerCase()).filter(Boolean);
+    if (from.every((f) => used.has(f))) out.push({ k: i + 1, n: nm, second: true });
+    from.forEach((f) => used.add(f));
+  }));
   return out;
 }
-function unlockSrc(k, name) {
-  if (!app.LOGROWS[k - 1]) return "";
-  const re = new RegExp("Path of " + pathRe(name) + "(?![\\w-])", "i"), c = causeRow(k, re);
-  return app.LOGROWS[c - 1] && re.test(ownTxt(app.LOGROWS[c - 1])) ? ": " + esc(srcTxt(c)) : "";
+function aaEarnedCount(cut) {
+  return aaEarnedList(cut).length;
 }
-function infoAvailable(name, cut) {
-  const H = pathHist(name);
-  let k0 = null;
-  for (let k = 1; k <= cut; k++) if (pathState(H[k], name)) {
-    k0 = k;
-    break;
-  }
-  const ev = [];
-  for (let k = k0 + 1; k <= cut; k++) {
-    const a = pathState(H[k - 1], name), b = pathState(H[k], name);
-    if (a !== b) ev.push(`<dt>${b === "active" ? "Slotted" : "Unslotted"}</dt><dd>Ch. ${rowCh(k)}${b === "available" ? ": before reaching tier I, so back to Available" : ""}</dd>`);
-  }
-  return `<div class="ifhead"><b>Path of ${esc(name)}</b> ${tagHTML(name)}</div>
-    <dl class="ifdl"><dt>Unlocked</dt><dd>Ch. ${rowCh(k0)}${unlockSrc(k0, name)}</dd>${ev.join("")}</dl>`;
-}
-function infoPath(name, cut) {
-  const H = pathHist(name), D = H[cut], get = (S) => {
-    const v = (S.psteps || {})[name];
-    return v == null ? null : v;
-  };
-  if (pathState(D, name) === "available") return infoAvailable(name, cut);
-  const tiers = pathTierRows(name, cut, H), firstK = pathFirstRow(name, cut, H), rows = pathStepChanges(name, cut, H), stepInfo = pathStepSources(name, H, firstK);
-  const t = (D.ptiers || {})[name] || 0, cur = [name, ROMANS[t] || null, get(D)], st = pathState(D, name);
-  const evs = pathEvents(name, cut, H);
-  const isClosed = (k) => (H[k].closed || []).includes(name);
-  const evSrc = (e) => {
-    if (e.b !== "completed" || isClosed(e.k)) return "";
-    const kt = tierRow(e.k, name, (H[e.k].ptiers || {})[name]);
-    return `: reached tier ${ROMANS[(H[e.k].ptiers || {})[name]]}` + (kt !== e.k ? ` (final steps from ${srcTxt(e.k)})` : "");
-  };
-  let wasOn = false;
-  const evTxt = (e) => {
-    const t2 = e.b === "completed" ? isClosed(e.k) ? "Closed: class gained before it was completed" : "Completed" : e.b === "active" ? wasOn ? "Made active again" : "Made active" : "Made dormant";
-    if (e.b === "active") wasOn = true;
-    return t2;
-  };
-  return `<div class="ifhead"><b>Path of ${esc(name)}</b> ${tagHTML(name)}<span class="num">${cur[1] ? `<span class="iftier">${cur[1]}</span>` : ""}${(cur[2] ?? 0).toLocaleString()}</span></div>
-    ${/Completionist/.test(name) ? `<p>Earns steps whenever another path is completed: <b>10</b> per basic, <b>20</b> per advanced, <b>40</b> per elite, plus the Talented/Gifted bonus at that moment, rounded down. Choose-a-path rewards spent on it also get the bonus. Rift &amp; dungeon paths give none. The brackets after the steps show how much of that number the bonus added.</p>` : ""}
-    <dl class="ifdl"><dt>Now</dt><dd>${st === "active" ? "Active" : st === "completed" ? isClosed(cut) ? "Closed (class gained before it was completed)" : "Completed" : st === "dormant" ? "Dormant (not slotted)" : "Available, not started"}${t ? ` at tier ${ROMANS[t]}` : ""}</dd>
-      <dt>Unlocked</dt><dd>Ch. ${rowCh(firstK)}${unlockSrc(firstK, name)}${pathAliases(name).length ? ` (as Path of ${esc(pathAliases(name)[pathAliases(name).length - 1])})` : ""}</dd>
-      ${((k) => k && k <= cut ? `<dt>Renamed</dt><dd>Ch. ${rowCh(k)}: from Path of ${esc(pathAliases(name)[0])} (${esc(srcTxt(k))})</dd>` : "")(pathRenameRow(name))}
-      ${evs.map((e) => `<dt>${evTxt(e)}</dt><dd>Ch. ${rowCh(e.k)}${esc(evSrc(e))}${e.b === "dormant" && keptRow(e.k, name) ? ` (steps kept at ${((H[e.k].psteps || {})[name] ?? 0).toLocaleString()})` : ""}</dd>`).join("")}
-</dl>
-    ${tiers.length ? `<table class="iftab"><thead><tr><th>Ch.</th><th>Tier</th><th>Rewards</th></tr></thead><tbody>${tiers.map((t2) => `<tr><td>${rowCh(t2.k)}</td><td class="nw">${t2.from + 1 < t2.to ? ROMANS[t2.from + 1] + "–" : ""}${ROMANS[t2.to]}</td><td>${esc(t2.rew) || '<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table>` : ""}
-    ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Steps from</th><th>Steps</th><th>Total</th><th>Tier</th></tr></thead><tbody>${(() => {
-    var _a, _b;
-    let tPrev = (((_b = H[((_a = rows[0]) == null ? void 0 : _a.from) ?? 0]) == null ? void 0 : _b.ptiers) || {})[name] || 0;
-    return rows.map((x, i) => {
-      const end = i + 1 < rows.length ? rows[i + 1].k - 1 : cut, ta = tPrev, tb = Math.max(ta, (H[end].ptiers || {})[name] || 0), its = stepInfo(x);
-      tPrev = tb;
-      let run = x.total - its.reduce((a, it) => a + (it.n || 0), 0);
-      return its.map((it, j) => {
-        const last = j === its.length - 1;
-        run += it.n || 0;
-        return `<tr${j ? ' class="ifsub"' : ""}><td>${j ? "" : rowCh(x.k)}</td><td>${it.src}</td><td class="num stp"><span class="nw">${it.n == null ? "" : sgn(it.n)}</span>${it.bonus ? ` <span class="muted bon">(${esc(it.bn)} added ${it.bonus.toLocaleString()})</span>` : it.nob ? ` <span class="warn bon">(no ${esc(it.bn)} bonus in the sheet's total)</span>` : ""}</td><td class="num">${it.n == null ? "" : (last ? x.total : run).toLocaleString()}</td><td class="nw">${last && tb > ta ? "→ " + (tb - ta > 1 ? ROMANS[ta + 1] + "–" : "") + ROMANS[tb] : ""}</td></tr>`;
-      }).join("");
-    }).join("");
-  })()}</tbody></table>`)}`;
-}
-function pathTierRows(name, cut, H) {
-  const tiers = [];
-  for (let k = 1; k <= cut; k++) {
-    const a = (H[k - 1].ptiers || {})[name] || 0, b = (H[k].ptiers || {})[name] || 0;
-    if (b > a) {
-      const kt = tierRow(k, name, b), r = app.LOGROWS[kt - 1];
-      const oth = String(r.other || "").split(/,\s*(?![^()]*\))/).filter((x) => {
-        const m = x.match(/^Path of (the Completionist|Exceptionalism) \+\d+/i);
-        return !(m && m[1].toLowerCase() !== name.toLowerCase());
-      }).join(", ").replace(/Path of ([^,;+]+?) \+(\d+)/g, (m0, p, n) => {
-        const sp = rewardSplit(kt, p.trim(), +n).short;
-        return sp ? `${m0} (${sp})` : m0;
-      });
-      tiers.push({ k: kt, from: a, to: b, rew: rewardText(r, oth, cut) });
-    }
-  }
-  return tiers;
-}
-function pathFirstRow(name, cut, H) {
-  for (let k = 1; k <= cut; k++) if ([...H[k].paths.items.map((x) => x[0]), ...H[k].dormant, ...H[k].available, ...H[k].completed || []].includes(name)) return k;
-  return null;
-}
-function pathStepChanges(name, cut, H) {
-  const get = (S) => {
-    const v = (S.psteps || {})[name];
-    return v == null ? null : v;
-  };
-  const rows = [];
-  let prev = null, prevK = 0;
-  for (let k = 1; k <= cut; k++) {
-    const v = get(H[k]);
-    if (v == null) continue;
-    if (prev == null) {
-      if (v > 0) rows.push({ k, d: v, total: v, from: prevK });
-      prev = v;
-      prevK = k;
-      continue;
-    }
-    if (v !== prev) {
-      rows.push({ k, d: v - prev, total: v, from: prevK });
-      prevK = k;
-    }
-    prev = v;
-  }
-  const onceRe = new RegExp("Path of " + pathRe(name) + " steps gained all at once", "i"), once = (k) => app.LOGROWS.some((q) => q.ch === app.LOGROWS[k - 1].ch && onceRe.test(String(q.notes || "")));
-  for (let i = rows.length - 1; i > 0; i--) {
-    const x = rows[i - 1], y = rows[i];
-    if (rowCh(x.k) !== rowCh(y.k) || !(x.d > 0 && y.d > 0) || !once(y.k)) continue;
-    const sx = stepFrom(x.k, name, x.d, x.from), sy = stepFrom(y.k, name, y.d, y.from);
-    if (sx && sx === sy) rows.splice(i - 1, 2, { k: y.k, d: x.d + y.d, total: y.total, from: x.from });
-  }
-  return rows;
-}
-function pathStepSources(name, H, firstK) {
-  const calcRow = (k) => {
-    const r = app.LOGROWS[k - 1], B = H[k - 1], out = [];
-    const done = String(r.text || "").match(/^Path of (.+?) (?:[IVX]+ through )?(X|V|III)(?=\s|\(|$)/), pn = done && done[1].trim(), pt = pn && ((B.ptypes || {})[pn] || (H[k].ptypes || {})[pn]);
-    const isDone = done && pn !== name && /Completionist|Exceptionalism/.test(name);
-    const rew = String(r.other || "").match(new RegExp("Path of " + pathRe(name) + " \\+(\\d+)", "i"));
-    if (rew) {
-      let rs = rewardSteps(k, name, +rew[1]);
-      const dRow = ((H[k].psteps || {})[name] ?? 0) - ((H[k - 1].psteps || {})[name] ?? 0);
-      const fullMax = { B: 1e4, A: 1e3, E: 500 }[String((H[k].ptypes || {})[name] || "B")[0]], capped = ((H[k].psteps || {})[name] ?? 0) >= fullMax;
-      if (rs.n > dRow && +rew[1] <= dRow && !capped) rs = { n: +rew[1], bonus: 0, bn: rs.bn, nob: true };
-      out.push({ n: rs.n, bonus: rs.bonus, bn: rs.bn, nob: rs.nob, label: isDone ? `Path of ${pn} ${done[2]} completed` : srcTxt(k), done: isDone });
-      return out;
-    }
-    const base = done && pn !== name ? done[2] === "X" ? 10 : done[2] === "V" && /^A/.test(pt || "") ? 20 : done[2] === "III" && /^E/.test(pt || "") ? 40 : null : null;
-    if (base && /Completionist/.test(name)) {
-      const b = bonusAt(k), n = Math.floor(base * (100 + b.pct) / 100 + 1e-9);
-      out.push({ n, bonus: n - base, bn: b.n, label: `Path of ${pn} ${done[2]} completed`, done: true });
-    }
-    if (base && /Exceptionalism/.test(name)) out.push({ n: base / 2 + (base === 40 ? -5 : 0), bonus: 0, label: `Path of ${pn} ${done[2]} completed`, done: true });
-    return out;
-  };
-  const stepInfo = (x) => {
-    const parts = [];
-    for (let k = Math.max(x.from + 1, firstK || 1); k <= x.k; k++) calcRow(k).forEach((c) => parts.push(c));
-    const sum = parts.reduce((a, c) => a + c.n, 0), left = x.d - sum, items = [], dn = parts.filter((c) => c.done), other = parts.filter((c) => !c.done);
-    if (dn.length) {
-      const b = dn.filter((c) => c.bonus).pop() || {};
-      items.push({ src: esc(dn.length === 1 ? dn[0].label : `${dn.length} paths completed (${dn.map((c) => c.label.replace(/^Path of (the )?/i, "").replace(/ completed$/, "")).join(", ")})`), n: dn.reduce((a, c) => a + c.n, 0), bonus: dn.reduce((a, c) => a + c.bonus, 0), bn: b.bn });
-    }
-    other.forEach((c) => items.push({ src: esc(c.label), n: c.n, bonus: c.bonus, bn: c.bn, nob: c.nob }));
-    if (left < 0 && dn.length && /Completionist|Exceptionalism/.test(name)) {
-      const it = items[0], c = dn[dn.length - 1];
-      const cut2 = Math.min(-left, c.bonus);
-      if (cut2 === -left) {
-        it.n += left;
-        it.bonus = Math.max(0, (it.bonus || 0) + left);
-        return items;
-      }
-    }
-    const full = { B: 1e4, A: 1e3, E: 500 }[String((H[x.k].ptypes || {})[name] || "B")[0]];
-    if (left < 0 && x.total === full && parts.length) return items;
-    if (left) {
-      const o = parts.length && left < 0 && /Completionist|Exceptionalism/.test(name) ? null : stepFrom(x.k, name, left, x.from);
-      const its = o && left > 0 ? o.split(/\s+\/\s+/).map((t) => {
-        const m = t.match(/^(.*?)\s*\(\+([\d,]+)\)$/);
-        return m ? { t: m[1], n: +m[2].replace(/,/g, "") } : { t, n: null };
-      }) : null;
-      if (its && its.length > 1) {
-        const fixed = its.reduce((a, i) => a + (i.n || 0), 0), rest = its.filter((i) => i.n == null);
-        its.forEach((i) => {
-          if (i.n == null) i.n = rest.length === 1 ? left - fixed : null;
-        });
-        its.forEach((i) => items.push({ src: esc(i.t), n: i.n }));
-        if (rest.length !== 1 && fixed !== left) items.push({ src: `<span class="warn">the listed amounts don't add up to ${sgn(left)}</span>`, n: null });
-      } else {
-        const before = o && /\s*\(before [^)]*\)$/i.test(o), txt = o && o.replace(/\s*\(before [^)]*\)$/i, "");
-        items[before ? "unshift" : "push"]({ src: o ? /^loss when /.test(txt) ? `<span class="muted">${esc(txt)}</span>` : esc(txt) : left < 0 ? `<span class="warn">the sheet's total drops by ${-left} here</span>` : `<span class="muted">unspecified progression</span>`, n: left });
-      }
-    }
-    return items;
-  };
-  return stepInfo;
-}
-function pathEvents(name, cut, H) {
-  const evs = [];
-  for (let k = 1; k <= cut; k++) {
-    const a = pathState(H[k - 1], name), b = pathState(H[k], name);
-    if (b && a !== b && b !== "available") evs.push({ k, a, b });
-  }
-  {
-    let on = false;
-    const keep = [];
-    evs.forEach((e) => {
-      if (e.b === "active") on = true;
-      if (e.b === "dormant" && !on) return;
-      keep.push(e);
-    });
-    evs.splice(0, evs.length, ...keep);
-  }
-  return evs;
-}
-const ptOf = (n) => app.CUR_PT[n] || "B";
-const pathType = (n) => {
-  const p = ptOf(n);
-  return p.endsWith("-M") ? "M" : p;
-};
-const colorOf = (n) => "t" + ({ B: 1, A: 3, E: 4 }[baseType(ptOf(n))] || 1);
-const tagHTML = (n) => `<span class="ptype ${colorOf(n)}">(${esc(ptOf(n))})</span>`;
-function renderActivePaths(D) {
-  $("pathCount").textContent = `${D.paths.items.length}/${D.paths.slots ?? "?"}`;
-  const PORDER = { E: 0, A: 1, B: 2, M: 4 };
-  const RN = (r) => ROMANS.indexOf(r || "");
-  $("paths").innerHTML = D.paths.items.length ? [...D.paths.items].sort((x, y) => PORDER[pathType(x[0])] - PORDER[pathType(y[0])] || RN(y[1]) - RN(x[1]) || (y[2] || 0) - (x[2] || 0)).map(([n, t, c, m, p]) => {
-    const tc = colorOf(n);
-    const name = `<span>Path of ${esc(n)}${t ? `<span class="tier ${tc}">${esc(t)}</span>` : ""}${tagHTML(n)}</span>`;
-    if (c == null || !m) return `<div class="path"><div class="top">${name}</div></div>`;
-    const pt = ptOf(n), bt = baseType(pt), nT = MAX_TIER[bt] || 10, mut = pathType(n) === "M";
-    const ths = [0];
-    for (let k = 0; k < nT; k++) ths.push(pathMax(pt, k));
-    const segs = ths.slice(1).map((hi2, k) => {
-      const lo2 = ths[k];
-      const f = Math.max(0, Math.min(1, (c - lo2) / (hi2 - lo2)));
-      return `<i><b class="${mut ? "mut" : ""}" style="width:${(f * 100).toFixed(1)}%"></b></i>`;
-    }).join("");
-    const pctAll = Math.min(100, c / m * 100);
-    const ki = ths.indexOf(m), lo = ki > 0 ? ths[ki - 1] : 0, pctTier = m > lo ? Math.max(0, Math.min(100, (c - lo) / (m - lo) * 100)) : 100;
-    return `<div class="path"><div class="top">${name}<span class="num nabs">${fmtN(c, m, p)}</span><span class="num nfull">${fmtN(c, ths[nT], p)}</span><span class="num npct">${Math.floor(pctTier)}%</span></div>
-      <div class="sbar" data-th="${ths.join(",")}" style="--c:var(--${tc})">${segs}</div>
-      <div class="bar classic"><i class="${mut ? "mut" : tc}" style="--c:var(--${tc});width:${pctAll}%"></i></div>
-      <div class="bar tierbar"><i class="${mut ? "mut" : tc}" style="--c:var(--${tc});width:${pctTier.toFixed(1)}%"></i></div></div>`;
-  }).join("") : '<div class="row empty">None yet</div>';
-}
-let INFOMODE = "dropdown", INFOFULL = true;
-const prog = (html) => INFOFULL ? html : "";
-function hist() {
-  if (app.HIST && app.HISTROWS === app.LOGROWS) return app.HIST;
-  const S = newState();
-  app.HIST = [snapshot(S)];
-  app.LOGROWS.forEach((r) => {
-    applyRow(S, r);
-    app.HIST.push(snapshot(S));
-  });
-  app.HISTROWS = app.LOGROWS;
-  return app.HIST;
-}
-let CUT_OVERRIDE = null;
-const curCut = () => {
-  if (CUT_OVERRIDE != null) return CUT_OVERRIDE;
-  const P = app.POINTS[+sel.value];
-  return P ? P.cut : app.LOGROWS.length;
-};
-const rowCh = (k) => {
-  var _a;
-  return (_a = app.LOGROWS[k - 1]) == null ? void 0 : _a.ch;
-};
-const srcTxt = (k) => {
-  const r = app.LOGROWS[k - 1];
-  if (!r) return "";
-  const t = String(r.text || "").replace(/\s*\((\d+) tiers? earned\)/, "");
-  return /status screen/i.test(r.status || "") && !t ? "status screen" : t;
-};
-const isScreenRow = (k) => {
-  var _a;
-  return /(^|;)\s*status screen/i.test(((_a = app.LOGROWS[k - 1]) == null ? void 0 : _a.status) || "");
-};
-const sgn = (n) => (n > 0 ? "+" : "") + n.toLocaleString();
-let DETAILS = /* @__PURE__ */ new Map();
-function loadDetails(table) {
-  const head = (table[0] || []).map((h) => String(h).trim().toLowerCase()), m = /* @__PURE__ */ new Map();
-  const ci = (re) => head.findIndex((h) => re.test(h)), C = ci(/^category/), N = ci(/^name/), G = ci(/^grade/), D = ci(/^description/), O = ci(/^notes/);
-  if (C < 0 || N < 0) return;
-  table.slice(1).forEach((r) => {
-    const cat = String(r[C] || "").trim().toLowerCase(), name = String(r[N] || "").trim().toLowerCase();
-    if (!cat || !name) return;
-    const g = String(r[G] || "").split("/")[0].trim().toLowerCase(), v = { desc: String(r[D] || "").trim(), notes: O >= 0 ? String(r[O] || "").trim() : "", grade: String(r[G] || "").trim() };
-    m.set(cat + "|" + name + "|" + g, v);
-    if (!m.has(cat + "|" + name)) m.set(cat + "|" + name, v);
-  });
-  DETAILS = m;
-}
-const detail = (cat, name, grade) => {
-  const k = cat.toLowerCase() + "|" + String(name).toLowerCase();
-  return grade && DETAILS.get(k + "|" + String(grade).toLowerCase()) || DETAILS.get(k) || null;
-};
-const descPH = (cat, name, grade) => {
-  const d = detail(cat, name, grade);
-  const notes = d ? cat === "Spell" ? d.notes.replace(/(^|;\s*)alignment:[^;]*/i, "").replace(/^;\s*/, "").trim() : d.notes : "";
-  return `<p class="ifdesc">${d && d.desc ? `<i>${esc(d.desc)}</i>` : `<i>No description yet.</i>`}</p>${notes ? `<p class="ifnotes">${esc(notes)}</p>` : ""}`;
-};
-const ownTxt = (r) => [r.text, r.attr, r.other, r.notes, r.aa, r.paths].join(" | ");
-const reEsc2 = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-function causeRow(k, re) {
-  const r = app.LOGROWS[k - 1];
-  if (!r || re.test(ownTxt(r))) return k;
-  let best = null;
-  app.LOGROWS.forEach((q, i) => {
-    const j = i + 1;
-    if (j === k || q.ch !== r.ch || !re.test(ownTxt(q))) return;
-    const dj = Math.abs(j - k), db = best == null ? 1e9 : Math.abs(best - k);
-    if (dj < db || dj === db && j < k) best = j;
-  });
-  return best ?? k;
-}
-function series(get, cut, names, base) {
-  const H = hist(), out = [];
-  let prev = get(H[0]);
-  for (let k = 1; k <= cut; k++) {
-    let v = get(H[k]);
-    if (v != null && prev == null && base != null && v !== base) prev = base;
-    if (v == null || prev == null || v === prev) {
-      if (v != null) prev = v;
-      continue;
-    }
-    const d = v - prev, ch = rowCh(k), s = isScreenRow(k) && !/^Path of|Skill|Achievement/i.test(srcTxt(k)) ? "status screen" : srcTxt(k);
-    const bp = names ? boonPart(k, names) : [];
-    const held = heldParts(k);
-    let rest = d, tot = prev;
-    held.forEach(([src, n]) => {
-      tot += n;
-      rest -= n;
-      out.push({ ch, delta: n, total: tot, srcs: [[src + " (unallocated kept until Talented was taken)", n, []]] });
-    });
-    if (rest) out.push({ ch, delta: rest, total: v, srcs: [[s, rest, bp]] });
-    prev = v;
-  }
-  return out;
-}
-function heldParts(k) {
-  const r = app.LOGROWS[k - 1];
-  if (!r || !/unallocated kept from earlier rows put into/i.test(r.notes || "")) return [];
+function aaEvolved(cut) {
   const out = [];
-  for (let j = k - 1; j >= 1; j--) {
-    const q = app.LOGROWS[j - 1], m = String(q.notes || "").match(/Unallocated (\d+) kept unspent for Talented/i);
-    if (/unallocated kept from earlier rows put into/i.test(q.notes || "")) break;
-    if (m) out.unshift([srcTxt(j), +m[1]]);
-  }
+  app.LOGROWS.slice(0, cut).forEach((r, i) => splitAAs(r.aa).forEach((a) => {
+    const m = a.match(/^(.+?)\s*\((?:evolved version of|evolved from)\s+(.+?)\)/i);
+    if (m) out.push({ from: m[2].trim(), to: m[1].trim(), k: i + 1 });
+  }));
   return out;
 }
-function seriesTable(rows, label) {
-  if (!rows.length) return '<p class="muted">No changes yet.</p>';
-  return `<table class="iftab"><thead><tr><th>Ch.</th><th>${"Change"}</th><th>Total</th><th>From</th></tr></thead><tbody>${rows.map((g) => `<tr><td>${g.ch}</td><td class="num">${sgn(g.delta)}</td><td class="num">${g.total.toLocaleString()}</td><td>${g.srcs.map(([s, d, bp]) => `${esc(s)}${bp && bp.length ? ` <span class="muted">(${esc(splitNote(d, bp))})</span>` : ""}`).join("; ")}</td></tr>`).join("")}</tbody></table>`;
+function aaEvolvedCounted(cut) {
+  const seen = /* @__PURE__ */ new Set();
+  return aaEvolved(cut).filter((e) => {
+    const f = e.from.toLowerCase();
+    if (seen.has(f)) return false;
+    seen.add(f);
+    return true;
+  });
 }
 function boonBonuses(cut) {
   const out = [];
@@ -3273,516 +3864,6 @@ function infoBoon(name, cut) {
     <dl class="ifdl">${mine.map((e) => `<dt>${e.k === mine[0].k ? "Gained" : "Upgraded"}</dt><dd>Ch. ${rowCh(e.k)}: <b>${esc(e.boon)}</b> (${esc(srcTxt(e.k))})</dd>`).join("")}${boonExtra(name, cut)}</dl>
     ${bb.length ? `<p><b>Bonus stats so far: ${all}</b>. ${Object.entries(tot).map(([s, n]) => `${esc(s)} ${sgn(n)}`).join(", ")}</p>
     ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Boon</th><th>Path tier</th><th>Bonus</th></tr></thead><tbody>${bb.map((b) => `<tr><td>${b.ch}</td><td>${esc(b.boon.replace("Child ", ""))}</td><td>${esc(b.src)}</td><td>${b.items.map(([s, n, t]) => `${sgn(n)} ${esc(s)}${t ? ` (${esc(t)})` : ""}`).join(", ")}</td></tr>`).join("")}</tbody></table>`)}` : inLine ? '<p class="muted">No bonus stats yet.</p>' : ""}`;
-}
-const REWARD_COLS = [
-  ["paths", (v) => "Unlocked: " + v],
-  ["aa", (v) => "Advanced Attribute unlocked: " + v.replace(/\(evolved version of /i, "(evolved from ")],
-  ["attr", (v, r) => splitAttr(v, r)],
-  ["other", (v) => v]
-];
-function splitAttr(v, r) {
-  const k = app.LOGROWS.indexOf(r) + 1, bb = boonAt(k), used = /* @__PURE__ */ new Set();
-  const txt = v.split(/,\s*(?![^()]*\))/).map((it) => {
-    const m = it.match(/^(.+?)\s*\+(\d+)(?:\s*\(([^)]+)\))?$/);
-    if (!m) return it;
-    const nm = m[1].trim(), parts = bb.filter((b, i) => !used.has(i) && (b.stat === nm || /^unallocated$/i.test(nm) && /^unallocated$/i.test(b.stat))).map((b) => {
-      used.add(bb.indexOf(b));
-      return [b.boon, b.n];
-    });
-    return parts.length ? m[3] ? `${nm} +${m[2]} (${m[3]}; ${splitNote(+m[2], parts)})` : `${it} (${splitNote(+m[2], parts)})` : it;
-  }).join(", ");
-  const left = bb.filter((b, i) => !used.has(i));
-  return txt + (left.length ? ` [note also lists ${left.map((b) => b.boon + " +" + b.n + " " + b.stat).join(", ")}, not in this row's increases]` : "");
-}
-function rewardText(r, oth, cut) {
-  const t = REWARD_COLS.map(([key, fmt]) => {
-    const v = key === "other" && oth != null ? oth : String(r[key] || "").trim();
-    return v ? fmt(v, r) : "";
-  }).filter(Boolean).join("; ");
-  const k = app.LOGROWS.indexOf(r) + 1, f = k && heldFates(cut ?? curCut())[k];
-  return f ? t.replace(/\(not yet allocated\)/i, `(allocated Ch. ${f.ch}: ${f.to.join(", ")})`) : t;
-}
-function infoAch(i, cut) {
-  i = +i;
-  let n = -1, k = null;
-  for (let j = 1; j <= cut; j++) if (/^y/i.test(app.LOGROWS[j - 1].ach || "") && ++n === i) {
-    k = j;
-    break;
-  }
-  if (k == null) return '<p class="muted">Not earned yet.</p>';
-  const r = app.LOGROWS[k - 1], H = hist();
-  const oth = String(r.other || "").replace(/Path of ([^,;+]+?) \+(\d+)/g, (m0, p, n2) => {
-    const sp = rewardSplit(k, p.trim(), +n2).short;
-    return sp ? `${m0} (${sp})` : m0;
-  });
-  const rew = rewardText(r, oth, cut);
-  let by = null;
-  for (const pn of Object.keys(H[cut].ptiers || {})) if (pathAchievements(pn, cut).some((a) => a.k === k)) {
-    by = pn;
-    break;
-  }
-  const age = r.age != null ? `: ${fmtAge(r.age).replace(/^Age /, "age ")}` : "";
-  return `<div class="ifhead"><b>${esc(r.text)}</b></div>
-    <dl class="ifdl"><dt>Earned</dt><dd>Ch. ${r.ch}${esc(age)}</dd>
-    ${by ? `<dt>Earned by</dt><dd>completing Path of ${esc(by)}</dd>` : ""}
-    <dt>Rewards</dt><dd>${rew ? esc(rew) : '<span class="muted">none recorded</span>'}</dd>
-    ${r.notes ? `<dt>Notes</dt><dd>${esc(r.notes)}</dd>` : ""}</dl>`;
-}
-const SLOT_NAME = { aa: "Advanced attribute slots", affinity: "Affinity slots", skill: "Skill slots" };
-const SLOT_RE = { aa: /(advanced attribute|\bAA) slot/i, affinity: /affinity slot/i, skill: /skill slot/i };
-function infoSlots(key, cut) {
-  const H = hist(), get = (D) => key === "aa" ? D.advanced.slots : key === "affinity" ? D.affinity.slots : D.skills.slots;
-  const start2 = get(H[0]), rows = [];
-  let prev = start2;
-  for (let k = 1; k <= cut; k++) {
-    const v = get(H[k]);
-    if (v !== prev && v != null) {
-      const r = app.LOGROWS[k - 1];
-      const why = /^status screen/i.test(r.text || "") ? "status screen" : [srcTxt(k), String(r.other || "").split(/,\s*(?![^()]*\))/).find((x) => SLOT_RE[key].test(x))].filter(Boolean).join(": ");
-      rows.push({ k, d: v - (prev ?? 0), v, why });
-      prev = v;
-    }
-  }
-  const now = get(H[cut]);
-  return `<div class="ifhead"><b>${SLOT_NAME[key]}</b><span class="num">${now ?? "?"}</span></div>
-    <table class="iftab"><thead><tr><th>Ch.</th><th>Change</th><th>Total</th><th>From</th></tr></thead><tbody>
-    <tr><td>start</td><td></td><td class="num">${start2 ?? "?"}</td><td class="muted">${app.CHAR === CHARS.bastian ? "what he started with" : "what they were born with"}</td></tr>
-    ${rows.map((x) => `<tr><td>${rowCh(x.k)}</td><td class="num">${x.d > 0 ? "+" : ""}${x.d}</td><td class="num">${x.v}</td><td>${esc(x.why)}</td></tr>`).join("")}</tbody></table>`;
-}
-function infoHTML(kind, name) {
-  const cut = curCut();
-  try {
-    return { basic: infoBasic, aa: infoAA, body: infoBody, boon: infoBoon, path: infoPath, skill: infoSkill, ach: infoAch, seed: infoSeed, rift: infoRift, slots: infoSlots, lost: infoLost, added: infoAdded, stat: infoStatList, aff: infoAff, equiv: infoEquiv, spell: infoSpell }[kind](name, cut);
-  } catch (e) {
-    console.error(e);
-    return `<p class="muted">Couldn't build these details.</p>`;
-  }
-}
-function markInfo() {
-  const mark = (el, kind, name) => {
-    if (!el || !name) return;
-    el.classList.add("hasinfo");
-    el.dataset.info = kind + "|" + name;
-    el.tabIndex = 0;
-    el.setAttribute("role", "button");
-    el.setAttribute("aria-expanded", "false");
-  };
-  document.querySelectorAll("#statsBox [data-st]").forEach((r) => {
-    const [k, v] = r.dataset.st.split(":");
-    mark(r, k, v);
-  });
-  mark($("advCount"), "slots", "aa");
-  mark($("affCount"), "slots", "affinity");
-  mark($("skillCount"), "slots", "skill");
-  document.querySelectorAll("#basic .row").forEach((r) => {
-    var _a;
-    return mark(r, "basic", (_a = r.querySelector(".nm")) == null ? void 0 : _a.textContent.trim());
-  });
-  document.querySelectorAll("#advanced .row").forEach((r) => {
-    var _a;
-    return mark(r, "aa", (_a = r.querySelector(".nm")) == null ? void 0 : _a.textContent.trim());
-  });
-  document.querySelectorAll("#body .row").forEach((r) => {
-    var _a;
-    return mark(r, "body", (_a = r.querySelector(".nm")) == null ? void 0 : _a.textContent.trim());
-  });
-  document.querySelectorAll("#boons .boon").forEach((r) => mark(r, "boon", r.textContent.trim()));
-  document.querySelectorAll("#paths .path").forEach((r) => {
-    var _a, _b;
-    const t = ((_b = (_a = r.querySelector(".top>span:first-child")) == null ? void 0 : _a.firstChild) == null ? void 0 : _b.textContent) || "";
-    const m = t.match(/^Path of (.+)$/);
-    if (m) mark(r, "path", m[1].trim());
-  });
-  document.querySelectorAll("#skills .path").forEach((r) => {
-    var _a;
-    return mark(r, "skill", (_a = r.querySelector(".name")) == null ? void 0 : _a.textContent.trim());
-  });
-  document.querySelectorAll("#dormant li>span:first-child, #completed li>span:first-child").forEach((r) => {
-    var _a;
-    const m = (((_a = r.firstChild) == null ? void 0 : _a.textContent) || "").match(/^Path of (.+)$/);
-    if (m) mark(r, "path", m[1].trim());
-  });
-  document.querySelectorAll("#aaList li>span[data-aa]").forEach((r) => mark(r, "aa", r.dataset.aa));
-  document.querySelectorAll("#achList li>span:first-child").forEach((r, i) => mark(r, "ach", String(i)));
-  document.querySelectorAll("#seedList li>span[data-si]").forEach((r) => mark(r, "seed", r.dataset.si));
-  document.querySelectorAll("#riftList li>span[data-rk]").forEach((r) => mark(r, "rift", r.dataset.rk));
-  document.querySelectorAll("#available li>span:first-child").forEach((r) => {
-    var _a;
-    const m = (((_a = r.firstChild) == null ? void 0 : _a.textContent) || "").match(/^Path of (.+)$/);
-    if (m) mark(r, "path", m[1].trim());
-  });
-  document.querySelectorAll("#affinity .row").forEach((r) => {
-    var _a;
-    return mark(r, r.classList.contains("affequiv") ? "equiv" : "aff", (_a = r.querySelector(".nm")) == null ? void 0 : _a.textContent.trim());
-  });
-  document.querySelectorAll("#spells li>span:first-child").forEach((r) => {
-    var _a;
-    return mark(r, "spell", (((_a = r.firstChild) == null ? void 0 : _a.textContent) || "").trim());
-  });
-  closeInfo();
-}
-let POP = null, POPFOR = null;
-function closeInfo() {
-  document.querySelectorAll(".infodrop").forEach((x) => x.remove());
-  document.querySelectorAll(".hasinfo[aria-expanded=true]").forEach((x) => x.setAttribute("aria-expanded", "false"));
-  if (POP) {
-    POP.remove();
-    POP = null;
-    POPFOR = null;
-  }
-}
-function openInfo(el) {
-  const [kind, name] = el.dataset.info.split("|"), open = el.getAttribute("aria-expanded") === "true";
-  closeInfo();
-  if (open) return;
-  el.setAttribute("aria-expanded", "true");
-  const cs = el.closest("[data-cside]"), body = cs && typeof inCtx === "function" ? inCtx(CMP.keys[+cs.dataset.cside], () => {
-    CUT_OVERRIDE = CMP_CUTS[+cs.dataset.cside];
-    app.CUR_PT = (hist()[CUT_OVERRIDE] || {}).ptypes || {};
-    try {
-      return infoHTML(kind, name);
-    } finally {
-      CUT_OVERRIDE = null;
-    }
-  }) : infoHTML(kind, name);
-  const html = `<button type="button" class="ifclose" aria-label="Close details">×</button><div class="ifbody">${body}</div>`;
-  if (INFOMODE === "dropdown") {
-    const d = document.createElement("div");
-    d.className = "infodrop";
-    d.innerHTML = html;
-    if (el.closest("#cmp .blks,#cmp .mst")) {
-      el.closest("#cmp .blks,#cmp .mst").after(d);
-      return;
-    }
-    if (el.parentElement && el.parentElement.classList.contains("stp2")) {
-      const i = [...el.parentElement.children].filter((x) => !x.classList.contains("infodrop")).indexOf(el);
-      (i % 2 === 0 && el.nextElementSibling ? el.nextElementSibling : el).after(d);
-    } else if (name === "unheld" && $("basic")) $("basic").after(d);
-    else if (kind === "slots" && el.closest("h2")) el.closest("h2").after(d);
-    else if (el.parentElement && el.parentElement.tagName === "LI") el.parentElement.appendChild(d);
-    else el.after(d);
-    return;
-  }
-  POP = document.createElement("div");
-  POP.className = "infopop";
-  POP.setAttribute("role", "dialog");
-  POP.setAttribute("aria-label", (kind === "ach" ? el.textContent.trim() : name) + " details");
-  POP.innerHTML = html;
-  POPFOR = el;
-  (document.getElementById("tracker") || document.querySelector(".wrap") || document.body).appendChild(POP);
-  placePop();
-  POP.querySelector(".ifclose").focus({ preventScroll: true });
-}
-function placePop() {
-  if (!POP || !POPFOR) return;
-  const narrow = innerWidth < 700;
-  POP.classList.toggle("sheet", narrow);
-  if (narrow) {
-    POP.style.left = POP.style.top = "";
-    return;
-  }
-  const r = POPFOR.getBoundingClientRect();
-  const box = (POPFOR.closest(".sheet,.cbox,.log,.howpanel") || document.getElementById("tracker") || document.body).getBoundingClientRect();
-  const L = Math.max(8, box.left + 6), R = Math.min(innerWidth - 8, box.right - 6);
-  let w = Math.min(560, R - L);
-  {
-    const ds = [...POP.querySelectorAll(".ifdesc,.ifbody>p")], ts = [...POP.querySelectorAll(".iftab")], th = [...POP.querySelectorAll(".iftab th")].map((x2) => [x2, x2.style.width]), hs = [...POP.querySelectorAll(".ifhead")];
-    ds.forEach((d) => d.style.display = "none");
-    ts.forEach((t) => t.style.width = "auto");
-    th.forEach(([x2]) => x2.style.width = "");
-    hs.forEach((h2) => h2.style.display = "inline-flex");
-    POP.style.width = "max-content";
-    w = Math.min(w, Math.max(300, Math.ceil(POP.getBoundingClientRect().width) + 24));
-    ds.forEach((d) => d.style.display = "");
-    ts.forEach((t) => t.style.width = "");
-    th.forEach(([x2, v]) => x2.style.width = v);
-    hs.forEach((h2) => h2.style.display = "");
-  }
-  POP.style.width = w + "px";
-  let x = Math.min(Math.max(L, r.left), R - w), y = r.bottom + 6;
-  const h = POP.offsetHeight;
-  const up = POPFOR.closest("#unHeld") && r.top - h - 6 > 12;
-  if (up || y + h > innerHeight - 12 && r.top - h - 6 > 12) y = r.top - h - 6;
-  y = Math.max(12, Math.min(y, innerHeight - h - 12));
-  POP.style.left = x + "px";
-  POP.style.top = y + "px";
-}
-function setInfoMode(m) {
-  INFOMODE = m;
-  try {
-    localStorage.setItem("infoMode", m);
-  } catch (e) {
-  }
-  closeInfo();
-  document.querySelectorAll("#infoMode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m ? "true" : "false"));
-}
-function init$3() {
-  (function() {
-    try {
-      INFOFULL = localStorage.getItem("infoFull") !== "0";
-    } catch (e) {
-    }
-  })();
-  (function() {
-    try {
-      const v = localStorage.getItem("infoMode");
-      if (v === "popup" || v === "dropdown") INFOMODE = v;
-    } catch (e) {
-    }
-  })();
-  loadDetails(EMBEDDED_DETAILS);
-  addEventListener("resize", placePop);
-  addEventListener("scroll", () => {
-    if (POP && !POP.classList.contains("sheet")) closeInfo();
-  }, { passive: true });
-  document.addEventListener("click", (e) => {
-    var _a;
-    if ((_a = e.target.closest("label")) == null ? void 0 : _a.querySelector("#infoFull")) return;
-    if (e.target.closest(".ifclose")) {
-      const back = POPFOR;
-      closeInfo();
-      back && back.focus && back.focus({ preventScroll: true });
-      return;
-    }
-    const it = e.target.closest(".hasinfo");
-    if (it && !e.target.closest("input,select,button,label,.infodrop")) {
-      openInfo(it);
-      return;
-    }
-    const row2 = !e.target.closest(".infodrop,input,select,button,label") && e.target.closest(".drawer li,#cmp .cpl li"), rit = row2 && row2.querySelector(":scope>.hasinfo");
-    if (rit) {
-      openInfo(rit);
-      return;
-    }
-    if (POP && !e.target.closest(".infopop")) closeInfo();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && (POP || document.querySelector(".infodrop"))) {
-      const back = POPFOR || document.querySelector(".hasinfo[aria-expanded=true]");
-      closeInfo();
-      back && back.focus();
-      return;
-    }
-    const it = e.target.closest && e.target.closest(".hasinfo");
-    if (it && (e.key === "Enter" || e.key === " ") && e.target === it) {
-      e.preventDefault();
-      openInfo(it);
-    }
-  });
-  document.querySelectorAll("#infoMode button").forEach((b) => b.addEventListener("click", () => setInfoMode(b.dataset.m)));
-  setInfoMode(INFOMODE);
-  (function() {
-    const cb = document.getElementById("infoFull");
-    if (!cb) return;
-    cb.checked = INFOFULL;
-    cb.addEventListener("change", () => {
-      INFOFULL = cb.checked;
-      try {
-        localStorage.setItem("infoFull", cb.checked ? "1" : "0");
-      } catch (e) {
-      }
-      const el = POPFOR || document.querySelector(".hasinfo[aria-expanded=true]");
-      if (el) {
-        closeInfo();
-        openInfo(el);
-      }
-    });
-  })();
-}
-const bmaOf = (a) => bmcOf(CORE_TYPES[a.tier - 1], a.v) ?? 0;
-const affAmt = (a) => a.amt != null ? a.amt : bmcOf(CORE_TYPES[a.tier - 1], a.v) ?? 0;
-const affFromAmt = (x) => {
-  let tr = 1;
-  while (tr < 5 && x >= Math.pow(5, tr) - 1e-9) tr++;
-  const f = x / Math.pow(5, tr - 1);
-  let v;
-  if (f <= 1) v = f * 100;
-  else {
-    v = 200;
-    for (let k = 1; k < CORE_PTS.length; k++) {
-      const [a, fa] = CORE_PTS[k - 1], [b, fb] = CORE_PTS[k];
-      if (f >= fa - 1e-9 && f <= fb + 1e-9) {
-        v = a + (f - fa) / (fb - fa) * (b - a);
-        break;
-      }
-    }
-  }
-  return { tier: tr, v: Math.floor(v + 1e-9), amt: x };
-};
-const UNASP = { rank: 1100, tc: "t1", tier: 1, grade: "Weak", v: 100, unasp: true };
-const affFor = (aff, n) => /^unaspected$/i.test(String(n || "")) ? UNASP : aff[n];
-const AFF_ORDER = (a, b) => b[1].rank - a[1].rank || (b[1].total ?? 0) - (a[1].total ?? 0) || !!a[1].via - !!b[1].via;
-function castableAff(S) {
-  const aff = {};
-  S.affinity.items.forEach(([n, g, v, pl]) => aff[n] = { rank: tierOf(g) * 1e3 + (v || 0), tc: "t" + tierOf(g), tier: tierOf(g), grade: g, v, plus: !!pl });
-  Object.entries(COMBO_AFF).forEach(([n, parts]) => {
-    if (!parts.every((p) => aff[p]) || aff[n]) return;
-    const total = parts.reduce((t, p) => t + affAmt(aff[p]), 0), { tier: tr, v } = affFromAmt(total * 0.25);
-    aff[n] = { rank: tr * 1e3 + (v || 0), tc: "t" + tr, tier: tr, grade: GRADE_AFF[tr - 1], v, via: [...parts].sort((x, y) => aff[y].rank - aff[x].rank || x.localeCompare(y)), total, plus: parts.some((p) => aff[p].plus) };
-  });
-  Object.entries(COMBO_AFF).forEach(([n, parts]) => {
-    const own = aff[n];
-    if (!own || own.via) return;
-    const total = affAmt(own), { tier: tr, v } = affFromAmt(total * 0.25);
-    parts.forEach((p) => {
-      if (!aff[p]) aff[p] = { rank: tr * 1e3 + (v || 0), tc: "t" + tr, tier: tr, grade: GRADE_AFF[tr - 1], v, via: [n], total, plus: own.plus };
-    });
-  });
-  return aff;
-}
-const GRADE_AFF = ["Weak", "Moderate", "Strong", "Potent", "Perfect"];
-function bodySrc(k, name) {
-  const re = new RegExp(reEsc2(name), "i");
-  const c = causeRow(k, re);
-  return re.test(ownTxt(app.LOGROWS[c - 1])) ? srcTxt(c) : isScreenRow(c) ? "natural growth through use (first shown on a status screen)" : srcTxt(c);
-}
-function infoBody(name, cut) {
-  var _a;
-  const H = hist(), D = H[cut], cur = D.body.find((b) => b[0] === name);
-  if (!cur) return '<p class="muted">Not gained yet.</p>';
-  const start2 = H[0].body.find((b) => b[0] === name), unit = /core/i.test(name) ? "BMC" : /channel/i.test(name) ? "BWC" : null;
-  const cap2 = (g, v) => unit === "BMC" ? bmcOf(g, v) : unit === "BWC" ? bwcOf(g, v) : null;
-  const steps = [];
-  let prev = start2 || null;
-  for (let k = 1; k <= cut; k++) {
-    const b = H[k].body.find((x) => x[0] === name);
-    if (!b) continue;
-    if (!prev || b[1] !== prev[1] || b[2] !== prev[2]) steps.push({ k, ch: rowCh(k), g: b[1], v: b[2], plus: b[3] === k, src: prev && prev[3] && !b[3] ? `${srcTxt(prev[3])} (the Ch. ${rowCh(prev[3])} increase; amount shown on: ${srcTxt(k)})` : bodySrc(k, name) });
-    else if (b[3] && b[3] !== prev[3]) steps.push({ k, ch: rowCh(k), g: b[1], v: b[2], plus: 1, src: `${srcTxt(k)} (increased, amount not stated)` });
-    prev = b;
-  }
-  let born = null;
-  while (steps.length && String((_a = app.LOGROWS[steps[0].k - 1]) == null ? void 0 : _a.ch) === "0") born = steps.shift();
-  const startRow = born ? `<tr><td>0</td><td>${esc(born.g)}</td><td class="num">${born.v ?? ""}</td>${unit ? `<td class="num">${born.v != null ? fmtBmc(cap2(born.g, born.v)) : ""}</td>` : ""}<td>${esc(born.src)}</td></tr>` : start2 ? `<tr><td>start</td><td>${esc(start2[1])}</td><td class="num">${start2[2]}</td>${unit ? `<td class="num">${fmtBmc(cap2(start2[1], start2[2]))}</td>` : ""}<td class="muted">starting value</td></tr>` : "";
-  return `<div class="ifhead"><b>${esc(name)}</b> ${chip(cur[1])}<span class="num">${cur[2] ?? ""}${cur[3] && cur[2] != null ? "+" : ""}</span></div>
-    ${descPH("Body Feature", name)}
-    ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Grade</th><th>Rating</th>${unit ? `<th>${unit}</th>` : ""}<th>From</th></tr></thead><tbody>
-    ${startRow}
-    ${steps.map((s) => `<tr><td>${s.ch}</td><td>${esc(s.g)}</td><td class="num">${s.v ?? ""}${s.plus ? "+" : ""}</td>${unit ? `<td class="num">${s.v != null ? fmtBmc(cap2(s.g, s.v)) + (s.plus ? "+" : "") : ""}</td>` : ""}<td>${esc(s.src)}</td></tr>`).join("")}</tbody></table>`)}`;
-}
-function infoAff(name, cut) {
-  const H = hist(), D = H[cut], cur = D.affinity.items.find((x) => x[0] === name);
-  if (!cur) return '<p class="muted">Not gained yet.</p>';
-  const at = (S) => S.affinity.items.find((a) => a[0] === name) || null;
-  const start2 = at(H[0]), steps = [];
-  let prev = start2;
-  for (let k = 1; k <= cut; k++) {
-    const x = at(H[k]);
-    if (!x) continue;
-    if (!prev || x[1] !== prev[1] || x[2] !== prev[2]) steps.push({ k, ch: rowCh(k), g: x[1], v: x[2], plus: x[3] === k, src: prev && prev[3] && !x[3] ? `${srcTxt(prev[3])} (the Ch. ${rowCh(prev[3])} increase; amount shown on: ${srcTxt(k)})` : (prev ? "" : "gained: ") + bodySrc(k, name) });
-    else if (x[3] && x[3] !== prev[3]) steps.push({ k, ch: rowCh(k), g: x[1], v: x[2], plus: 1, src: `${srcTxt(k)} (increased, amount not stated)` });
-    prev = x;
-  }
-  return `<div class="ifhead"><b>${esc(name)}</b> ${chip(cur[1])} <span class="aatag">T1 affinity</span><span class="num">${cur[2]}${cur[3] ? "+" : ""}</span></div>${descPH("Affinity", name)}
-    ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Grade</th><th>Rating</th><th>From</th></tr></thead><tbody>
-    ${start2 ? `<tr><td>start</td><td>${esc(start2[1])}</td><td class="num">${start2[2] ?? ""}</td><td class="muted">starting value</td></tr>` : ""}
-    ${steps.map((s) => `<tr><td>${s.ch}</td><td>${esc(s.g)}</td><td class="num">${s.v ?? ""}${s.plus ? "+" : ""}</td><td>${esc(s.src)}</td></tr>`).join("")}</tbody></table>`)}`;
-}
-function infoEquiv(name, cut) {
-  const H = hist(), D = H[cut], ca = castableAff(D)[name];
-  if (!ca || !ca.via) return '<p class="muted">Not reachable yet.</p>';
-  const parts = ca.via.map((v) => {
-    const x = D.affinity.items.find((a) => a[0] === v);
-    return x ? `${v} (${x[1]} ${x[2]}${x[3] ? "+" : ""})` : v;
-  });
-  let k0 = null;
-  for (let k = 1; k <= cut; k++) {
-    const c = castableAff(H[k])[name];
-    if (c && c.via) {
-      k0 = k;
-      break;
-    }
-  }
-  spellsOf(name, cut);
-  return `<div class="ifhead ifequiv"><b>${esc(name)}</b> <span class="chip ${ca.tc}">${esc(ca.grade)}</span> <span class="aatag">${COMBO_AFF[name] ? "T2, " + ca.via.map(esc).join("+") : "T1, via " + ca.via.map(esc).join("+")}</span><span class="num equivv">${ca.v ?? ""}${ca.plus ? "+" : ""}</span></div>${descPH("Affinity", name)}
-    <dl class="ifdl"><dt>Cast through</dt><dd>${parts.map(esc).join(" + ")}</dd>
-    <dt>Worked out</dt><dd>25% of ${ca.via.length > 1 ? "their total" : esc(ca.via[0])} on the Aether Channels scale (${ca.via.length > 1 ? ca.via.map((p) => {
-    const x = D.affinity.items.find((a) => a[0] === p);
-    return fmtBmc(bmcOf(CORE_TYPES[tierOf(x[1]) - 1], x[2]));
-  }).join(" + ") + " = " : ""}${fmtBmc(ca.total)}) = ${fmtBmc(ca.total * 0.25)}, rounded down to ${esc(ca.grade)} ${ca.v ?? ""}'s ${fmtBmc(bmaOf(ca))} BWA</dd>
-    ${k0 ? `<dt>Reachable since</dt><dd>Ch. ${rowCh(k0)}</dd>` : ""}
-</dl>`;
-}
-function renderAffinities(D) {
-  $("affCount").textContent = `${D.affinity.items.length}/${D.affinity.slots ?? "?"}`;
-  const CA = castableAff(D);
-  $("affinity").innerHTML = Object.entries(CA).sort(AFF_ORDER).map(([k, a]) => {
-    const src = `<span class="affsrc">${!a.via ? COMBO_AFF[k] ? "T2 affinity" : "T1 affinity" : COMBO_AFF[k] ? "T2, " + a.via.map(esc).join("+") : "T1, via " + a.via.map(esc).join("+")}</span>`;
-    const bma = `<span class="bmc bma">(${fmtBmc(bmaOf(a))}${a.plus ? "+" : ""} BWA)</span>`;
-    if (!a.via) {
-      const r = row(k, a.v, a.grade, a.plus && a.v != null ? VPLUS : "");
-      return r.replace(/(<span class="chip[^>]*>[^<]*<\/span>)/, "$1" + src).replace('<span class="v">', '<span class="v">' + bma);
-    }
-    return `<div class="row affequiv"><span class="name"><span class="nm">${esc(k)}</span><span class="chip ${a.tc}">${esc(a.grade)}</span>${src}</span><span class="v equivv">${bma}${a.v == null ? "" : esc(a.v) + (a.plus ? VPLUS : "")}</span></div>`;
-  }).join("");
-  $("bodyCount").textContent = `(${D.body.length})`;
-  $("body").innerHTML = D.body.map(([k, g, v, pl]) => {
-    const r = row(k, v, g, pl && v != null ? VPLUS : ""), core = /aether core/i.test(k), chan = /aether channels/i.test(k);
-    const b = core ? bmcOf(g, v) : chan ? bwcOf(g, v) : null, unit = core ? "BMC" : "BWC";
-    return b == null ? r : r.replace('<span class="v">', `<span class="v"><span class="bmc">(${fmtBmc(b)} ${unit})</span>`);
-  }).join("");
-}
-function init$2() {
-  (function() {
-    const cb = $("showBmc");
-    if (!cb) return;
-    let on = false;
-    try {
-      on = localStorage.getItem("showBmc") === "1";
-    } catch (e) {
-    }
-    const apply = () => {
-      $("body").classList.toggle("nobmc", !cb.checked);
-      try {
-        localStorage.setItem("showBmc", cb.checked ? "1" : "0");
-      } catch (e) {
-      }
-    };
-    cb.checked = on;
-    apply();
-    cb.addEventListener("change", apply);
-  })();
-  (function() {
-    const cb = $("showCast");
-    if (!cb) return;
-    let on = false;
-    try {
-      on = localStorage.getItem("showCast") === "1";
-    } catch (e) {
-    }
-    const apply = () => {
-      $("affinity").classList.toggle("castable", cb.checked);
-      try {
-        localStorage.setItem("showCast", cb.checked ? "1" : "0");
-      } catch (e) {
-      }
-      alignCols();
-    };
-    cb.checked = on;
-    apply();
-    cb.addEventListener("change", apply);
-  })();
-  (function() {
-    const cb = $("showBwa");
-    if (!cb) return;
-    let on = false;
-    try {
-      const v = localStorage.getItem("showBwa");
-      on = v != null ? v === "1" : localStorage.getItem("showCast") === "1";
-    } catch (e) {
-    }
-    const apply = () => {
-      $("affinity").classList.toggle("bwa", cb.checked);
-      try {
-        localStorage.setItem("showBwa", cb.checked ? "1" : "0");
-      } catch (e) {
-      }
-      alignCols();
-    };
-    cb.checked = on;
-    apply();
-    cb.addEventListener("change", apply);
-  })();
 }
 function renderStats(D) {
   {
@@ -4102,87 +4183,6 @@ function renderDrawers(S) {
   LASTS = S;
 }
 let SPELLTAB = "learned", LASTS = null, SEEDTAB = "available", PATHTAB = "dormant", AATAB = "available";
-function aaIsSecondEvo(name, cut) {
-  const used = /* @__PURE__ */ new Set();
-  let res = false;
-  app.LOGROWS.slice(0, cut).forEach((r) => String(r.aa || "").split(/;\s*/).forEach((a) => {
-    const m = a.match(/^(.+?)\s*\((?:evolved version of|evolved from)\s+(.+?)\)/i);
-    if (!m) return;
-    const from = m[2].split(/\s*(?:,|\/|\band\b)\s*/i).map((x) => x.trim().toLowerCase()).filter(Boolean);
-    if (m[1].trim() === name && from.every((f) => used.has(f))) res = true;
-    from.forEach((f) => used.add(f));
-  }));
-  return res;
-}
-function aaWhen(name, cut) {
-  const chain = aaIsSecondEvo(name, cut) ? [name] : aaLineage(name), H = hist();
-  let ek = null, as = null;
-  for (let k = 1; k <= cut && !ek; k++) String(app.LOGROWS[k - 1].aa || "").split(/;\s*/).forEach((a) => {
-    const n = a.replace(/\s*\(.*$/, "").trim();
-    if (!ek && chain.includes(n)) {
-      ek = k;
-      as = n;
-    }
-  });
-  let sk = null;
-  for (let k = 1; k <= cut; k++) {
-    const on = H[k].advanced.items.some((i) => chain.includes(i[0])), was = H[k - 1].advanced.items.some((i) => chain.includes(i[0]));
-    if (on && !was) sk = k;
-  }
-  const slotNow = H[cut].advanced.items.some((i) => i[0] === name);
-  const how = ek ? srcTxt(ek) : "";
-  const parts = [];
-  if (ek) parts.push(`Earned Ch. ${rowCh(ek)}${as !== name ? ` as ${as}` : ""}${how ? `: ${how}` : ""}`);
-  if (slotNow && sk) parts.push(`Slotted Ch. ${rowCh(sk)}`);
-  return parts;
-}
-function aaTierInfo(name, cut) {
-  const d = aaTierFromDetails(name);
-  if (d) return d;
-  let src = null;
-  for (let k = 1; k <= cut && !src; k++) if (String(app.LOGROWS[k - 1].aa || "").split(/;\s*/).some((a) => a.replace(/\s*\(.*$/, "").trim() === name)) src = srcTxt(k);
-  const m = String(src || "").match(/^(Path of .+?)\s+(?:[IVX]+\s+through\s+)?([IVX]+)$/);
-  if (!m) return null;
-  const t = (hist()[cut].ptypes || {})[m[1]] || (hist()[cut].ptypes || {})[m[1].replace(/^Path of /, "")];
-  return t === "B" && m[2] === "X" ? 1 : t === "A" && m[2] === "V" ? 2 : t === "E" && m[2] === "III" ? 3 : null;
-}
-const splitAAs = (v) => String(v || "").split(/\s*[;,]\s*(?![^()]*\))/);
-function aaEarnedList(cut) {
-  const used = /* @__PURE__ */ new Set(), out = [];
-  app.LOGROWS.slice(0, cut).forEach((r, i) => splitAAs(r.aa).forEach((a) => {
-    if (!a.trim()) return;
-    const nm = a.replace(/\s*\(.*$/, "").trim();
-    const m = a.match(/\((?:evolved version of|evolved from)\s+(.+?)\)/i);
-    if (!m) {
-      out.push({ k: i + 1, n: nm });
-      return;
-    }
-    const from = m[1].split(/\s*(?:,|\/|\band\b)\s*/i).map((x) => x.trim().toLowerCase()).filter(Boolean);
-    if (from.every((f) => used.has(f))) out.push({ k: i + 1, n: nm, second: true });
-    from.forEach((f) => used.add(f));
-  }));
-  return out;
-}
-function aaEarnedCount(cut) {
-  return aaEarnedList(cut).length;
-}
-function aaEvolved(cut) {
-  const out = [];
-  app.LOGROWS.slice(0, cut).forEach((r, i) => splitAAs(r.aa).forEach((a) => {
-    const m = a.match(/^(.+?)\s*\((?:evolved version of|evolved from)\s+(.+?)\)/i);
-    if (m) out.push({ from: m[2].trim(), to: m[1].trim(), k: i + 1 });
-  }));
-  return out;
-}
-function aaEvolvedCounted(cut) {
-  const seen = /* @__PURE__ */ new Set();
-  return aaEvolved(cut).filter((e) => {
-    const f = e.from.toLowerCase();
-    if (seen.has(f)) return false;
-    seen.add(f);
-    return true;
-  });
-}
 function alignCols() {
   const same = (sel2) => {
     const els = [...document.querySelectorAll(sel2)];
@@ -4377,11 +4377,11 @@ init$1();
 init$a();
 init$6();
 init$9();
-init$3();
-init$4();
-init$7();
-init$2();
 init$5();
+init$2();
+init$7();
+init$4();
+init$3();
 init$8();
 init();</script>
 </head>

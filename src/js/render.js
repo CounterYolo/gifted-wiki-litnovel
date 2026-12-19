@@ -1,6 +1,7 @@
+import { aaEarnedCount, aaEarnedList, aaEvolvedCounted, aaTierInfo, aaWhen } from "./aas.js";
 import { affFor, castableAff, renderAffinities } from "./affinity.js";
 import { renderAttributes } from "./attributes.js";
-import { SLOT_RE, aaLineage, aaTierFromDetails, curCut, hist, markInfo, rewardText, rowCh, srcTxt } from "./details.js";
+import { SLOT_RE, curCut, hist, markInfo, rewardText, rowCh, srcTxt } from "./details.js";
 import { ROMANS, SEED_GRADE_RANK } from "./engine.js";
 import { $, esc } from "./helpers.js";
 import { colorOf, pathHist, pathType, renderActivePaths, tagHTML } from "./paths.js";
@@ -186,45 +187,6 @@ export function renderDrawers(S){
   LASTS=S;
 }
 export let SPELLTAB="learned", LASTS=null, SEEDTAB="available", PATHTAB="dormant", AATAB="available";
-
-// when an AA was earned (and how) and, if slotted, when it was last slotted
-// an AA that is a 2nd+ evolution of an already-evolved AA counts as newly earned on its own row
-export function aaIsSecondEvo(name,cut){ const used=new Set(); let res=false;
-  app.LOGROWS.slice(0,cut).forEach(r=>String(r.aa||"").split(/;\s*/).forEach(a=>{ const m=a.match(/^(.+?)\s*\((?:evolved version of|evolved from)\s+(.+?)\)/i); if(!m) return;
-    const from=m[2].split(/\s*(?:,|\/|\band\b)\s*/i).map(x=>x.trim().toLowerCase()).filter(Boolean);
-    if(m[1].trim()===name&&from.every(f=>used.has(f))) res=true; from.forEach(f=>used.add(f)); })); return res; }
-export function aaWhen(name,cut){ const chain=aaIsSecondEvo(name,cut)?[name]:aaLineage(name), H=hist(); let ek=null, as=null;
-  for(let k=1;k<=cut&&!ek;k++) String(app.LOGROWS[k-1].aa||"").split(/;\s*/).forEach(a=>{ const n=a.replace(/\s*\(.*$/,"").trim(); if(!ek&&chain.includes(n)){ ek=k; as=n; } });
-  let sk=null; for(let k=1;k<=cut;k++){ const on=H[k].advanced.items.some(i=>chain.includes(i[0])), was=H[k-1].advanced.items.some(i=>chain.includes(i[0])); if(on&&!was) sk=k; }
-  const slotNow=H[cut].advanced.items.some(i=>i[0]===name);
-  const how=ek?srcTxt(ek):""; const parts=[];
-  if(ek) parts.push(`Earned Ch. ${rowCh(ek)}${as!==name?` as ${as}`:""}${how?`: ${how}`:""}`);
-  if(slotNow&&sk) parts.push(`Slotted Ch. ${rowCh(sk)}`);
-  return parts; }
-// tier shown in AA Info: the Details tab first; otherwise from what earned it —
-// a basic path at X = T1, an advanced path at V = T2, an elite path at III = T3; otherwise none shown
-export function aaTierInfo(name,cut){ const d=aaTierFromDetails(name); if(d) return d;
-  let src=null; for(let k=1;k<=cut&&!src;k++) if(String(app.LOGROWS[k-1].aa||"").split(/;\s*/).some(a=>a.replace(/\s*\(.*$/,"").trim()===name)) src=srcTxt(k);
-  const m=String(src||"").match(/^(Path of .+?)\s+(?:[IVX]+\s+through\s+)?([IVX]+)$/); if(!m) return null;
-  const t=(hist()[cut].ptypes||{})[m[1]]||(hist()[cut].ptypes||{})[m[1].replace(/^Path of /,"")];
-  return t==="B"&&m[2]==="X"?1:t==="A"&&m[2]==="V"?2:t==="E"&&m[2]==="III"?3:null; }
-// AA's earned (per the author): every AA in the Unlocked AA's column counts once, except an evolved version of
-// an AA that hadn't evolved before (it replaces that AA, so it adds nothing new). A 2nd+ AA evolved from an AA that
-// already evolved earlier (e.g. Sleight of Hand from Stealth after Invisible Presence) counts as a new AA too.
-// the Unlocked AA's column can list several, split by ";" or "," (a comma inside brackets stays: "(evolved from A, B)")
-export const splitAAs=v=>String(v||"").split(/\s*[;,]\s*(?![^()]*\))/);
-export function aaEarnedList(cut){ const used=new Set(), out=[];
-  app.LOGROWS.slice(0,cut).forEach((r,i)=>splitAAs(r.aa).forEach(a=>{ if(!a.trim()) return; const nm=a.replace(/\s*\(.*$/,"").trim();
-    const m=a.match(/\((?:evolved version of|evolved from)\s+(.+?)\)/i); if(!m){ out.push({k:i+1,n:nm}); return; }
-    const from=m[1].split(/\s*(?:,|\/|\band\b)\s*/i).map(x=>x.trim().toLowerCase()).filter(Boolean);
-    if(from.every(f=>used.has(f))) out.push({k:i+1,n:nm,second:true}); from.forEach(f=>used.add(f)); }));
-  return out; }
-export function aaEarnedCount(cut){ return aaEarnedList(cut).length; }
-// AA evolutions up to this point, from "X (evolved version of Y)" in the Unlocked AA's column; oldest first
-export function aaEvolved(cut){ const out=[]; app.LOGROWS.slice(0,cut).forEach((r,i)=>splitAAs(r.aa).forEach(a=>{ const m=a.match(/^(.+?)\s*\((?:evolved version of|evolved from)\s+(.+?)\)/i); if(m) out.push({from:m[2].trim(),to:m[1].trim(),k:i+1}); })); return out; }
-// the evolutions that count: only the first from each AA (the author's rule: a second evolution of the same AA, e.g. Stealth → Third Hand
-// after Stealth → Invisible Presence, is not counted as an evolution; it still counts as a new AA earned)
-export function aaEvolvedCounted(cut){ const seen=new Set(); return aaEvolved(cut).filter(e=>{ const f=e.from.toLowerCase(); if(seen.has(f)) return false; seen.add(f); return true; }); }
 
 // Shrink a path name just enough that name, tier, tag and progress stay on one line; line up columns
 export function alignCols(){

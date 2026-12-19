@@ -19,6 +19,7 @@ The tracker is edited as source files in `src/` and built into one page, `tracke
 | `src/js/render.js` | Draws the status card and drawers |
 | `src/js/attributes.js` | Attributes: Basic and Advanced Attributes on the sheet, the four stat modes and their bracket boxes, Realm Paragon, held Unallocated, the basic attribute popup |
 | `src/js/affinity.js` | Affinities and body features: own and reached affinities, BWA, the two lists, their popups, and the BMC & BWC / Castable / BWA checkboxes |
+| `src/js/aas.js` | AAs and boons: AAs earned / evolved (author counting rules), AA tiers and lineage, the AA popup; boon bonuses (Child Warrior line, Favoured Completionist, Realm Paragon) and the boon popup |
 | `src/js/paths.js` | Paths: type tags and colours, Active Paths list, the step-reward split, renamed paths, the path popup (in named pieces: tiers, first row, step changes, step sources, state changes) |
 | `src/js/skills.js` | Skills and skill seeds: the Skills list and tabs, skill history and popup, the seed list (gained, used, given, sold, not matched) and seed popup |
 | `src/js/spells.js` | Spells: history and versions, circles, the spell popup, distinct-spell counts |

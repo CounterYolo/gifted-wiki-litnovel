@@ -22,7 +22,8 @@ Work happens only on branch `tracker-claude`, only in `tracker-claude.html` (and
 - 5e done: skills.js; the unmatched-seed list is read through unmatchedSeeds(cut). The Skill Seeds drawer stays in render.js until 5i.
 - 5f done: spells.js. The Spells drawer stays in render.js until 5i.
 - 5g done: affinity.js (lists, castable / BWA maths, popups, checkboxes).
-- Next: 5h (AAs and boons).
+- 5h done: aas.js. The AA Info drawer stays in render.js until 5i; aaOrder stays in engine.js (sheet order rules).
+- Next: 5i (popups, log, drawers).
 
 ## Resume here (read first after any pause)
 
@@ -70,7 +71,8 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 | 5d Attributes | 81 → 83 | 19 → 19 | estimate 5–8 session points |
 | 5e Skills and seeds | 83 → 85 | 19 → 19 | estimate 4–6 session points |
 | 5f Spells | 85 → 86 | 19 → 19 | estimate 3–5 session points; session paused here (2026-12-19 00:26) |
-| 5g Affinities and body | new session → ? | 19 → ? | estimate 4–6 session points |
+| 5g Affinities and body | new session → 7 | 19 → 20 | estimate 4–6; includes reloading the conversation after the reset |
+| 5h AAs and boons | 7 → ? | 20 → ? | estimate 4–6 session points |
 
 ## Checklist
 
@@ -110,7 +112,7 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 - [x] 5e Skills and seeds
 - [x] 5f Spells
 - [x] 5g Affinities and body features
-- [ ] 5h AAs and boons
+- [x] 5h AAs and boons
 - [ ] 5i Popups, log and summaries
 - [ ] 5j Comparison view
 - [ ] 5k Styles: unused rules out; the hidden "Since this status screen" box out

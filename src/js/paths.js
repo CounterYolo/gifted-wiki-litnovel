@@ -1,5 +1,6 @@
+import { aaPct } from "./aas.js";
 import { hi } from "./compare.js";
-import { aaPct, causeRow, hist, ownTxt, prog, reEsc2, rewardText, rowCh, sgn, srcTxt } from "./details.js";
+import { causeRow, hist, ownTxt, prog, reEsc2, rewardText, rowCh, sgn, srcTxt } from "./details.js";
 import { MAX_TIER, RENAME_RE, REWARD_BASES, ROMANS, baseType, keptRow, pathMax, pathName, splitList } from "./engine.js";
 import { $, esc, fmtN } from "./helpers.js";
 import { app } from "./state.js";

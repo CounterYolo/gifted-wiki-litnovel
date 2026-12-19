@@ -1,9 +1,9 @@
+import { aaTierFromDetails, aaTierInfo } from "./aas.js";
 import { isGiftedType, renderCmp } from "./compare.js";
-import { aaTierFromDetails, closeInfo, curCut, descPH, hist, prog, series, seriesTable, sgn } from "./details.js";
+import { closeInfo, curCut, descPH, hist, prog, series, seriesTable, sgn } from "./details.js";
 import { AA_TIERS, aaOrder, splitList, unParts, xpBonusPct } from "./engine.js";
 import { $, esc, row } from "./helpers.js";
 import { render } from "./picker.js";
-import { aaTierInfo } from "./render.js";
 import { app } from "./state.js";
 // Attributes (SPEC 2): basic attributes and slotted AAs on the sheet, the four stat modes, Realm Paragon, held Unallocated.
 // one status snapshot after every row: HIST[k] = status after the first k rows

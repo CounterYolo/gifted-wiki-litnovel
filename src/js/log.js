@@ -1,9 +1,9 @@
+import { aaEvolved, aaEvolvedCounted } from "./aas.js";
 import { affFor, castableAff } from "./affinity.js";
 import { hist } from "./details.js";
 import { RENAME_RE, ROMANS, SEED_GRADE_RANK, computeStatus, keptRow, pathName, splitList } from "./engine.js";
 import { esc, isNum } from "./helpers.js";
 import { render, sel } from "./picker.js";
-import { aaEvolved, aaEvolvedCounted } from "./render.js";
 import { seedList, unmatchedSeeds } from "./skills.js";
 import { spellCircle } from "./spells.js";
 import { app } from "./state.js";

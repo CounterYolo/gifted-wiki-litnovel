@@ -1,12 +1,13 @@
 import { EMBEDDED_DETAILS } from "../data/details.js";
+import { boonAt, boonPart, infoAA, infoBoon, splitNote } from "./aas.js";
 import { infoAff, infoBody, infoEquiv } from "./affinity.js";
-import { excBoon, heldFates, infoBasic, xbLine, xbNum } from "./attributes.js";
+import { heldFates, infoBasic } from "./attributes.js";
 import { CMP, CMP_CUTS, inCtx } from "./compare.js";
-import { AA_TIERS, CHARS, applyRow, newState, pathName, snapshot, splitList, unParts, xpBonusPct } from "./engine.js";
+import { CHARS, applyRow, newState, snapshot } from "./engine.js";
 import { $, esc, fmtAge, row } from "./helpers.js";
 import { infoPath, pathAchievements, rewardSplit } from "./paths.js";
 import { sel, start } from "./picker.js";
-import { aaIsSecondEvo, infoAdded, infoLost, infoStatList } from "./render.js";
+import { infoAdded, infoLost, infoStatList } from "./render.js";
 import { infoRift } from "./rift.js";
 import { infoSeed, infoSkill } from "./skills.js";
 import { infoSpell } from "./spells.js";
@@ -72,72 +73,6 @@ export function heldParts(k){ const r=app.LOGROWS[k-1]; if(!r||!/unallocated kep
 export function seriesTable(rows,label){ if(!rows.length) return '<p class="muted">No changes yet.</p>';
   return `<table class="iftab"><thead><tr><th>Ch.</th><th>${label||"Change"}</th><th>Total</th><th>From</th></tr></thead><tbody>${rows.map(g=>
     `<tr><td>${g.ch}</td><td class="num">${sgn(g.delta)}</td><td class="num">${g.total.toLocaleString()}</td><td>${g.srcs.map(([s,d,bp])=>`${esc(s)}${bp&&bp.length?` <span class="muted">(${esc(splitNote(d,bp))})</span>`:""}`).join("; ")}</td></tr>`).join("")}</tbody></table>`; }
-// boon bonus notes: "includes Child Warrior bonus (+1 Strength, +1 Stamina)"
-export function boonBonuses(cut){ const out=[];
-  app.LOGROWS.slice(0,cut).forEach((r,i)=>{ const re=/includes (Child Warrior|Child Aether Knight) bonus \(([^)]*)\)/gi; let m;
-    while((m=re.exec(r.notes||""))){ const ut=(unParts((String(r.attr||"").match(/Unallocated \+\d+ \(([^)]+)\)/i)||[])[1],0)[0]||[])[0]||"target not stated";
-      const items=m[2].split(/,\s*/).map(x=>x.match(/^\+?(\d+)\s+(.+)$/)).filter(Boolean).map(x=>{ const nm=x[2].trim(); return /^unallocated$/i.test(nm)?[nm,+x[1],ut]:[nm,+x[1]]; });
-      out.push({k:i+1,ch:r.ch,boon:m[1],src:srcTxt(i+1),items}); } });
-  return out; }
-// Child Warrior / Child Aether Knight bonus on row k: [{boon,stat,n,target}]
-export function boonAt(k){ const r=app.LOGROWS[k-1]; if(!r) return []; const out=[], re=/includes (Child Warrior|Child Aether Knight) bonus \(([^)]*)\)/gi; let m;
-  const ut=(unParts((String(r.attr||"").match(/Unallocated \+\d+ \(([^)]+)\)/i)||[])[1],0)[0]||[])[0]||null;
-  while((m=re.exec(r.notes||""))) m[2].split(/,\s*/).forEach(x=>{ const y=x.match(/^\+?(\d+)\s+(.+)$/); if(y) out.push({boon:m[1],stat:y[2].trim(),n:+y[1],target:/^unallocated$/i.test(y[2].trim())?ut:null}); });
-  return out; }
-// how much of a change to <names> on row k came from a boon: [[boon,n]]
-export const boonPart=(k,names)=>boonAt(k).filter(b=>names.includes(b.stat)||(b.target&&names.includes(b.target))).map(b=>[b.boon,b.n]);
-export const splitNote=(d,parts)=>parts.length?"includes "+parts.map(([b,n])=>`${b} ${sgn(n)}`).join(", "):"";
-// AA tiers (see How the numbers work)
-export function aaTierFromDetails(n){ const d=typeof detail==="function"&&detail("Advanced Attribute",n), m=d&&String(d.grade).match(/^T(\d+)/i); return m?+m[1]:null; }
-export const aaPct=(n,v)=>{ if(!/^(talented|gifted)$/i.test(String(n).trim())) return null; const t=AA_TIERS[String(n).toLowerCase()]||aaTierFromDetails(n); return t&&isFinite(+v)?xpBonusPct(t,+v):null; };
-export function aaLineage(name){ const back={}; app.LOGROWS.forEach(r=>String(r.aa||"").split(/;\s*/).forEach(a=>{ const m=a.match(/^(.+?)\s*\((?:evolved version of|evolved from)\s+(.+?)\)/i); if(m) back[m[1].trim()]=m[2].trim(); }));
-  const chain=[name]; while(back[chain[0]]) chain.unshift(back[chain[0]]); return chain; }
-
-export function infoAA(name,cut){ const H=hist(), chain=aaIsSecondEvo(name,cut)?[name]:aaLineage(name), D=H[cut];   // a 2nd evolution of the same AA (Third Hand) is its own AA
-  // an AA's current entry (slotted or not): the latest name in its lineage he has
-  const ent=S=>{ for(let i=chain.length-1;i>=0;i--) if(S.aaVal&&S.aaVal[chain[i]]!=null&&(S.aaEarned||[]).includes(chain[i])) return [chain[i],S.aaVal[chain[i]]]; return null; };
-  const cur=ent(D); if(!cur) return '<p class="muted">Not unlocked yet.</p>';
-  const curName=cur[0], ci=chain.indexOf(curName), shown=chain.slice(0,ci+1);
-  const slottedNow=D.advanced.items.some(x=>x[0]===curName);
-  // an AA only has a rating once it has been slotted
-  const everSlotted=H.slice(0,cut+1).some(S=>S.advanced.items.some(x=>chain.includes(x[0])));
-  const get=S=>{ const x=ent(S); return x&&shown.includes(x[0])?x[1]:null; };
-  let firstK=null, evo=[]; for(let k=1;k<=cut;k++){ const a=ent(H[k-1]), b=ent(H[k]);
-    if(b&&!a&&firstK==null) firstK=k; if(a&&b&&a[0]!==b[0]) evo.push({k,from:a,to:b}); }
-  const capK=app.LOGROWS.slice(0,cut).findIndex(r=>new RegExp(esc(curName)+" has reached maximum capacity","i").test(r.notes||""));
-  // when it (or the AA it evolved from) last went into an AA slot, if it is slotted now
-  let slotK=null; if(slottedNow) for(let k=1;k<=cut;k++){ const on=H[k].advanced.items.some(i=>chain.includes(i[0])), was=H[k-1].advanced.items.some(i=>chain.includes(i[0])); if(on&&!was) slotK=k; }
-  const slotAs=slotK?(H[slotK].advanced.items.find(i=>chain.includes(i[0]))||[curName])[0]:null;
-  const slotHTML=slotK?`<dt>Slotted</dt><dd>Ch. ${rowCh(slotK)}${slotAs!==curName?` as ${esc(slotAs)}`:""}</dd>`:"";
-  const tierTxt=n=>{ const t=AA_TIERS[n.toLowerCase()]||aaTierFromDetails(n); return t?`T${t}`:"tier unknown"; };
-  return `<div class="ifhead"><b>${esc(curName)}</b> <span class="aatag">${tierTxt(curName)} AA</span>${slottedNow?`<span class="num">${xbNum(curName,+cur[1],excBoon(cut))}</span>`:""}</div>
-${descPH("Advanced Attribute",curName)}
-    <dl class="ifdl">
-      <dt>Unlocked</dt><dd>Ch. ${rowCh(firstK)} as ${esc(chain[0])} (${tierTxt(chain[0])}): ${esc(srcTxt(causeRow(firstK,new RegExp(reEsc2(chain[0]),"i"))))}</dd>
-      ${slotK&&(!evo.length||slotK<=evo[0].k)?slotHTML:""}
-      ${evo.map(e=>`<dt>Evolved</dt><dd>Ch. ${rowCh(e.k)}: ${esc(e.from[0])} (${tierTxt(e.from[0])}) → ${esc(e.to[0])} (${tierTxt(e.to[0])}): ${esc(srcTxt(causeRow(e.k,new RegExp(reEsc2(e.to[0]),"i"))))}</dd>`).join("")}
-      ${slotK&&evo.length&&slotK>evo[0].k?slotHTML:""}
-      ${slottedNow?xbLine(curName,+cur[1],excBoon(cut)):""}
-      ${/^gifted$/i.test(curName)?`<dt>Cap</dt><dd>250 until the Basic Class Path is completed</dd>`:capK>=0?`<dt>Cap</dt><dd>${cur[1]} (reached in Ch. ${app.LOGROWS[capK].ch})</dd>`:""}
-    </dl>${prog(seriesTable(series(get,cut,shown,everSlotted?100:null)))}`; }
-
-// extra lines for boons that act on something: Favoured Completionist names the dormant path whose steps it keeps; Realm Paragon its current bonus
-export function boonExtra(name,cut){
-  if(/^favoured completionist$/i.test(name)){ let pn=null; for(let k=1;k<=cut;k++) splitList(app.LOGROWS[k-1].status).forEach(x=>{ const m=String(x).match(/^unslotted\s*\(steps kept\):?\s*(.+)$/i), p=m&&pathName(m[1].trim()); if(p) pn=p.name; });
-    return pn?`<dt>Path</dt><dd>Path of ${esc(pn)}</dd>`:""; }
-  if(/^realm paragon$/i.test(name)){ const b=excBoon(cut); return b&&b.amt?`<dt>Current bonus</dt><dd>+${b.amt}: ${b.pct}% of ${esc(b.gname)} ${b.gval} (rounded down)</dd>`:""; }
-  return ""; }
-export function infoBoon(name,cut){ const H=hist(), line=["Child Warrior","Child Aether Knight"], inLine=line.includes(name);
-  const ev=[]; for(let k=1;k<=cut;k++){ const a=new Set(H[k-1].boons), b=H[k].boons; b.filter(x=>!a.has(x)).forEach(x=>ev.push({k,boon:x,note:app.LOGROWS[k-1].notes||""})); }
-  const mine=ev.filter(e=>inLine?line.includes(e.boon):e.boon===name);
-  const bb=boonBonuses(cut).filter(b=>inLine?line.includes(b.boon):b.boon===name);
-  const tot={}; bb.forEach(b=>b.items.forEach(([s,n,t])=>{ const key=/unallocated/i.test(s)&&t?t:s;   /* unallocated bonus points count toward the attribute they went to */ tot[key]=(tot[key]||0)+n; }));
-  const all=Object.values(tot).reduce((a,b)=>a+b,0);
-  return `<div class="ifhead"><b>${esc(name)}</b></div>${descPH("Boon",name)}
-    <dl class="ifdl">${mine.map(e=>`<dt>${e.k===mine[0].k?"Gained":"Upgraded"}</dt><dd>Ch. ${rowCh(e.k)}: <b>${esc(e.boon)}</b> (${esc(srcTxt(e.k))})</dd>`).join("")}${boonExtra(name,cut)}</dl>
-    ${bb.length?`<p><b>Bonus stats so far: ${all}</b>. ${Object.entries(tot).map(([s,n])=>`${esc(s)} ${sgn(n)}`).join(", ")}</p>
-    ${prog(`<table class="iftab"><thead><tr><th>Ch.</th><th>Boon</th><th>Path tier</th><th>Bonus</th></tr></thead><tbody>${bb.map(b=>
-      `<tr><td>${b.ch}</td><td>${esc(b.boon.replace("Child ",""))}</td><td>${esc(b.src)}</td><td>${b.items.map(([s,n,t])=>`${sgn(n)} ${esc(s)}${t?` (${esc(t)})`:""}`).join(", ")}</td></tr>`).join("")}</tbody></table>`)}`:inLine?'<p class="muted">No bonus stats yet.</p>':""}`; }
 
 // every reward column of the sheet (E–H), in sheet order. Built from this one list so no column can be left out;
 // a reward column added to the sheet later has to be added here (and to COLS in the engine) to show up.

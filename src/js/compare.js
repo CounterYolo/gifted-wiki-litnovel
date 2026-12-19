@@ -1,10 +1,11 @@
+import { aaTierFromDetails, aaTierInfo } from "./aas.js";
 import { AFF_ORDER, bmaOf, castableAff } from "./affinity.js";
 import { STATMODE, excBoon, xbFor, xbFull, xbFullPlain, xbHTML, xbOff, xbPad } from "./attributes.js";
-import { aaTierFromDetails, hist } from "./details.js";
+import { hist } from "./details.js";
 import { AA_TIERS, CHARS, aaOrder, baseType, cap, rowsFromTable } from "./engine.js";
 import { $, bmcOf, bwcOf, esc, fmtBmc, parseCSV, row, tierOf } from "./helpers.js";
 import { buildPoints, sel } from "./picker.js";
-import { aaTierInfo, li, miscStats } from "./render.js";
+import { li, miscStats } from "./render.js";
 import { riftList } from "./rift.js";
 import { COMBO_AFF, SHEET_CSV } from "./settings.js";
 import { formerSkills } from "./skills.js";
