@@ -42,3 +42,9 @@
 - 2026-12-17: Spider Grip v2 is a separate skill entry (a different version, not an upgrade; unlike spell versions). Bastian row 368 gains "Skill: Spider Grip v2 (Greater)"; Details has a new row "Spider Grip v2" (inserted under Spider Grip, row 110) with the Ch. 202 text. Spider Grip (row 109) keeps the older text.
 - 2026-12-18: GitHub repo CounterYolo/gifted-wiki-litnovel. The tracker lives on branch "tracker" (main holds other, unfinished wiki work: never touch main). ALL Claude work goes on branch "tracker-claude", copied from "tracker"; changes reach "tracker" only through a pull request the user reviews and merges. Claude never merges. Push access confirmed 2026-12-18.
 - 2026-12-18: on branch tracker-claude, ALL changes go into tracker-claude.html (a working copy). tracker.html is never edited on that branch, so merging never overwrites the live tracker.
+- 2026-12-18: Realm Paragon is decided once: path completed first = 20%; class gained first = 10% at 400–499 steps, 5% at 300–399, none below 300. A path not completed when the class is gained is listed as completed, "(closed: class gained)", and does not count as completed for the boon.
+- 2026-12-18: the five Exceptionalism paths (Exceptionalism, Aether, Physical, Social, Academic Exceptionalism) are elite (tier III at most).
+- 2026-12-18: chapter links: #ch-N opens Ch. N (was N-1).
+- 2026-12-18: rift and dungeon paths are standalone and use no active path slots.
+- 2026-12-18: the built-in copies of the sheet stay in the tracker.
+- 2026-12-18: docs/SPEC.md is the full description of the tracker. Every change starts by updating it.

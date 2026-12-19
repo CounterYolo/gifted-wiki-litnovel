@@ -2,7 +2,7 @@
 
 What the tracker does today, written down so changes can be checked against it. Each section describes current behaviour; a change to the tracker starts by changing this file.
 
-Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display. Later: 10 House rules.
+Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules.
 
 ---
 
@@ -723,3 +723,45 @@ Two characters side by side ("#compare" in the address).
 ### 9.6 Leftovers
 
 - A hidden "Since this status screen" box exists in the page but is never filled. To be removed in the rewrite unless wanted.
+
+---
+
+## 10. House rules
+
+### 10.1 The sheet
+
+- **The Google Sheet is never modified** by Claude. Changes are given as paste or download files for the user to put in:
+  - Bastian / Kalin / Vana rows: columns A to K only. Details rows: columns A to E.
+  - Arial 10, wrap text on, no merged cells.
+  - When rows are moved or overwritten in a file, every cell is set explicitly (an empty cell written as empty), and every column of every changed row is checked before sending.
+- Path completion steps (Basic / Advanced / Elite) go in column J only.
+- The built-in copies of the sheet (1.1) stay in the tracker (decided 2026-12-18).
+
+### 10.2 Honesty and wording
+
+- Nothing is hidden or made up. Anything not checked is labelled as not checked. Discrepancies are reported, never smoothed over.
+- Never write "per the user", "according to the user" or similar anywhere.
+- Use ":" instead of dashes as punctuation in text. A plain "-" marks an empty spot.
+- Colour never carries meaning alone (9.3).
+- Known, accepted difference: Ellake's status sheets from Ch. 140 show Strength +1 / Stamina -1 compared with the tracker. Ignored on purpose (2.1).
+
+### 10.3 Changes show line by line
+
+- Every change to a value shows as its own line, credited to the row or rows it came from. Changes are never folded together or skipped.
+- After a data change, the popups are checked line by line, not only the totals.
+
+### 10.4 Files and branches
+
+- Repo: CounterYolo/gifted-wiki-litnovel.
+  - `tracker`: the live tracker (`tracker.html`).
+  - `main`: other, unfinished wiki work. Never touched.
+  - `tracker-claude`: all of Claude's work, in `tracker-claude.html` only. `tracker.html` is never edited there.
+- Changes reach `tracker` only through a pull request the user reviews and merges. Claude never merges.
+- One tracker file: no test or demo material inside it. Test copies are separate, temporary files, deleted after use.
+- `<meta name="robots" content="noindex, nofollow">` stays.
+
+### 10.5 How changes are made
+
+- **Spec first:** every change starts by updating this file. From step 4 on, the tests are updated next, then the code.
+- Style changes follow 9.4.
+- Work is done in chunks. Before a chunk: what it covers and an estimated size. After it: commit, push, and update `docs/PLAN.md` (including the usage the user reports).
