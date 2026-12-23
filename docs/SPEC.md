@@ -2,7 +2,7 @@
 
 What the tracker does today, written down so changes can be checked against it. Each section describes current behaviour; a change to the tracker starts by changing this file.
 
-Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules.
+Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affinities and body features, 7 AAs and boons, 8 Popups and summaries, 9 Layout and display, 10 House rules, 11 Royal Road and Patreon versions (planned).
 
 ---
 
@@ -22,6 +22,7 @@ Sections: 1 Sheet, 2 Attributes, 3 Paths, 4 Skills and seeds, 5 Spells, 6 Affini
 - **Built-in copies:** the tracker carries a copy of each of the four tabs (`EMBEDDED_TABLE`, `EMBEDDED_KALIN`, `EMBEDDED_VANA`, `EMBEDDED_DETAILS`). They are used only when the sheet can't be reached. They are refreshed by hand from a download of the sheet; they are never the source of truth.
 - **The sheet is never written to.** Changes are given to the user as paste files (see section 10).
 - The "Spreadsheet" link opens the sheet at the tab of the character shown.
+- **Planned (section 11):** the tracker will get its rows from a Cloudflare Worker instead of the sheet's public link, and the Spreadsheet link becomes a page inside the tracker for patrons.
 
 ### 1.2 Starting state (before a character's first row)
 
@@ -735,7 +736,7 @@ Two characters side by side ("#compare" in the address).
   - Arial 10, wrap text on, no merged cells.
   - When rows are moved or overwritten in a file, every cell is set explicitly (an empty cell written as empty), and every column of every changed row is checked before sending.
 - Path completion steps (Basic / Advanced / Elite) go in column J only.
-- The built-in copies of the sheet (1.1) stay in the tracker (decided 2026-12-18).
+- The built-in copies of the sheet (1.1) stay in the tracker (decided 2026-12-18). Planned (11.6): in the public page they only reach the Royal Road chapter.
 
 ### 10.2 Honesty and wording
 
@@ -766,3 +767,85 @@ Two characters side by side ("#compare" in the address).
 - **Spec first:** every change starts by updating this file. From step 4 on, the tests are updated next, then the code. The full routine is in `docs/PROCESS.md`.
 - Style changes follow 9.4.
 - Work is done in chunks. Before a chunk: what it covers and an estimated size. After it: commit, push, and update `docs/PLAN.md` (including the usage the user reports).
+
+---
+
+## 11. Royal Road and Patreon versions (planned; started 2026-12-22)
+
+Not built yet. This section describes what is being built (plan chunks C to G in `docs/PLAN.md`). Ellake has agreed to it.
+
+### 11.1 Who sees what
+
+| Reader | Sees | Top bar |
+|---|---|---|
+| Not signed in | Chapters up to the latest Gifted chapter on Royal Road | The Spreadsheet link is replaced by a button: "Sign in with Patreon to get all current chapters" |
+| Signed in, active patron of Ellake at $10 or more | Every chapter | The current top bar; "Spreadsheet" opens a page inside the tracker (11.7), not a link to the sheet; a "Sign out" link |
+| Signed in, anything else (lower tier, former patron, not a patron) | The same as not signed in | A message: "Current chapters need Ellake's $10+ Patreon tier." and a "Sign out" link |
+
+- "$10 or more": Patreon reports the member's status as an active patron of Ellake's campaign and a current pledge of at least $10.00 (covers the $10 and $50 tiers and any higher amount).
+- Everything the tracker shows is cut the same way: the status, the chapter picker, popups, chapter summaries, the log, Misc. Statistics and the comparison view only know about the chapters the reader may see.
+- Royal Road chapter numbers are the sheet's chapter numbers.
+
+### 11.2 The parts
+
+- **The tracker page** stays on GitHub Pages at the same address, in a public repo that holds only the built page (11.9). It contains no chapter past the Royal Road chapter at the time of its build (11.6).
+- **A Cloudflare Worker** (free plan) at `https://gifted-tracker.counteryolo.workers.dev`:
+  - reads the Google Sheet privately (11.4);
+  - checks the latest Royal Road chapter hourly (11.5);
+  - checks Patreon sign-ins and rechecks each patron daily (11.3);
+  - sends each reader only the rows they may see (11.6).
+- **The Google Sheet:** the user keeps editing it exactly as now. Its public link sharing is turned off at the switch (plan chunk F); after that only the Worker's own Google address can read it.
+- **Secrets** (the Patreon client secret, the Worker's Google key, the key that signs sign-ins) are stored only as Cloudflare secrets. Never in a repo, never in chat.
+
+### 11.3 Signing in with Patreon (chunk G)
+
+- "Sign in with Patreon" goes to the Worker (`/login`), which sends the reader to Patreon. Patreon asks the reader to allow the tracker to see their name and their memberships. Patreon sends them back to the Worker (`/callback`), which asks Patreon for their membership of Ellake's campaign and sends them back to the tracker, signed in.
+- The client is registered by Ellake on his creator account (Patreon only lets creators register one). The redirect address is `https://gifted-tracker.counteryolo.workers.dev/callback`.
+- **Being signed in** is a pass the Worker signs: the reader's Patreon id, the result (patron $10+ or not), and when it was checked. The tracker keeps it in the browser and sends it with each request. It cannot be changed without breaking the signature.
+- **Daily recheck:** when a pass is more than 24 hours old, the Worker asks Patreon again (using the refresh token Patreon gave at sign-in, stored in the Worker's storage) before sending newer chapters. If Patreon no longer reports $10+, the reader gets the Royal Road version and the message from 11.1. If Patreon can't be reached, the old result is kept for at most one more day.
+- **Sign out** forgets the pass in the browser and the stored token in the Worker.
+- The Worker keeps only what it needs per patron: the Patreon id, the result, when it was checked, and the refresh token. No names, emails or payment details are stored.
+
+### 11.4 Reading the sheet (chunk C)
+
+- The Worker reads the Bastian, Kalin, Vana and Details tabs with Google's sheet reader, using its own Google address (a service account). The user shares the sheet with that address once, as a viewer.
+- What it read is kept for 2 minutes, so an edit to the sheet shows in the tracker within about 2 minutes. (Today it shows on the next page load.)
+- If the sheet can't be read, the Worker sends the last copy it read, marked with the time it was read.
+
+### 11.5 The Royal Road chapter (chunk C)
+
+- Every hour the Worker reads the Gifted fiction's Royal Road RSS feed and takes the highest chapter number in the item titles.
+- If the feed can't be read or has no chapter number, the last known number is kept.
+- The number can also be set by hand in the Worker's settings, in case Royal Road titles ever stop carrying it.
+- The status page at the Worker's address shows the number in use and when it was last checked.
+
+### 11.6 Cutting the data at a chapter
+
+- **Rows** (Bastian, Kalin, Vana): only rows whose chapter is at or before the reader's last allowed chapter. A row is kept or left out by its own chapter number, also in merged chapters (126–127) and for rows that note a later chapter's status screen.
+- **Details rows** (no chapter column): a row is sent only if its name appears in one of the rows the reader gets (in any column, case-insensitive; "Path of X" also matches "X"). A Details entry that only later chapters mention stays hidden.
+- **The built-in copies in the public page** are cut the same way, at the Royal Road chapter when the page is built. They are used only when the Worker can't be reached, with the notice that the tracker is showing a saved copy. Patrons get no built-in copy of newer chapters.
+- **Names in the tracker's own code:** a few rules name later things (the Soulstealing to Fate Manipulation rename, Realm Paragon, the elite and mutated path lists, Poison and Blood). Before the switch, each is either moved into what the Worker sends or reviewed and accepted as harmless.
+
+### 11.7 The spreadsheet page for patrons (chunk G)
+
+- For signed-in $10+ patrons, "Spreadsheet" opens a page inside the tracker showing the sheet's tabs (Bastian, Kalin, Vana, Details) as read-only tables, columns A to K (A to E for Details), with a tab per sheet tab.
+- It is built from the same rows the Worker sends; there is no link to the Google Sheet anywhere in the tracker.
+- Patrons can still copy or screenshot what they see; no page can prevent that.
+
+### 11.8 When something fails
+
+| Failure | What readers see |
+|---|---|
+| The Worker can't be reached | The built-in copy (Royal Road chapters), with a notice |
+| The sheet can't be read | The Worker's last copy, with its time |
+| Royal Road feed fails | The last known Royal Road chapter |
+| Patreon can't be reached at sign-in | "Patreon sign-in isn't working right now", Royal Road version |
+| Patreon can't be reached at the daily recheck | The previous result, for at most one more day |
+
+### 11.9 Repos (chunk F)
+
+- The current repo (with its history, `main` and every branch) is renamed and made private. Private repos are free; nothing needs a paid plan.
+- A new public repo with the current name holds only what the site serves: the built `tracker.html` and `.nojekyll`, on the branch GitHub Pages publishes. Its history starts clean.
+- All work (sources, tests, docs, the wiki work on `main`) happens in the private repo; each release copies only the built page into the public one.
+- Between making the old repo private and publishing the new one, the site is offline for a few minutes. The user is told before that step.
+- Copies made before the switch (clones, forks, web archives, saved files) can't be recalled.
