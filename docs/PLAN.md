@@ -138,9 +138,9 @@ Decided:
 - Royal Road chapter numbers = sheet chapter numbers.
 - Details tab rows go only when a visible row mentions them (no chapter column there).
 
-Chunks: A Patreon test; B spec; C Worker; D tracker changes; E tests on private data; F repo switch and sheet sharing off.
+Chunks (reordered 2026-12-22: Patreon last, since Ellake registers the client on his own campaign): B spec; C Worker (sheet read privately, hourly Royal Road check, chapters up to Royal Road; patron part stubbed); D tracker changes; E tests on private data; F repo switch and sheet sharing off (the leak stops here: everyone sees Royal Road chapters until G); G Patreon sign-in once Ellake sends the Client ID and Secret (tier check, $10+ message, spreadsheet page).
 
 Where it stands:
 - Cloudflare account made; workers.dev subdomain `counteryolo`; Worker `gifted-tracker` deployed (Hello World) at https://gifted-tracker.counteryolo.workers.dev
 - Patreon only lets creators register clients, so Ellake is registering the client (redirect URI https://gifted-tracker.counteryolo.workers.dev/callback, API v2). Waiting for him to send the user the Client ID and Secret privately.
-- Next: Client ID to Claude; the user puts the Secret into Cloudflare (Worker settings, as an encrypted secret named PATREON_CLIENT_SECRET); Claude gives the test Worker code; the user signs in; check that Ellake's campaign and the user's tier show. If not: stop and tell the user.
+- Next: chunk B (spec), waiting for the user's go. Chunk G later: Client ID to Claude; the user puts the Secret into Cloudflare (Worker settings, as an encrypted secret named PATREON_CLIENT_SECRET); Claude gives the test Worker code; the user signs in; check that Ellake's campaign and the user's tier show. If not: stop and tell the user.
