@@ -824,6 +824,7 @@ Not built yet. This section describes what is being built (plan chunks C to G in
 
 - **Rows** (Bastian, Kalin, Vana): only rows whose chapter is at or before the reader's last allowed chapter. A row is kept or left out by its own chapter number, also in merged chapters (126–127) and for rows that note a later chapter's status screen.
 - **Details rows** (no chapter column): a row is sent only if its name appears in one of the rows the reader gets (in any column, case-insensitive; "Path of X" also matches "X"). A Details entry that only later chapters mention stays hidden.
+  - Combined affinities (6.3) are reached without being named, so an Affinity row is also sent when the rows mention every part as an affinity ("Shadow Affinity", "Water (Moderate) Affinity" sends Poison), or when they mention a combined affinity its parts come from (Kinetic sends Wind and Lightning).
 - **The built-in copies in the public page** are cut the same way, at the Royal Road chapter when the page is built. They are used only when the Worker can't be reached, with the notice that the tracker is showing a saved copy. Patrons get no built-in copy of newer chapters.
 - **Names in the tracker's own code:** a few rules name later things (the Soulstealing to Fate Manipulation rename, Realm Paragon, the elite and mutated path lists, Poison and Blood). Before the switch, each is either moved into what the Worker sends or reviewed and accepted as harmless.
 
