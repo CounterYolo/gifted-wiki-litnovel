@@ -809,12 +809,13 @@ Not built yet. This section describes what is being built (plan chunks C to G in
 ### 11.4 Reading the sheet (chunk C)
 
 - The Worker reads the Bastian, Kalin, Vana and Details tabs with Google's sheet reader, using its own Google address (a service account). The user shares the sheet with that address once, as a viewer.
-- What it read is kept for 2 minutes, so an edit to the sheet shows in the tracker within about 2 minutes. (Today it shows on the next page load.)
+- The sheet is read fresh on every page load (all tabs in one request), so an edit shows on the next page load, as today.
+- Google allows a limited number of reads per minute for one Google address (about 60). If that is ever exceeded, the Worker sends the last copy it read for that page load instead of failing.
 - If the sheet can't be read, the Worker sends the last copy it read, marked with the time it was read.
 
 ### 11.5 The Royal Road chapter (chunk C)
 
-- Every hour the Worker reads the Gifted fiction's Royal Road RSS feed and takes the highest chapter number in the item titles.
+- Every hour the Worker reads the Royal Road RSS feed of Gifted (https://www.royalroad.com/fiction/181303/gifted, the same link the tracker already has) and takes the highest chapter number in the item titles.
 - If the feed can't be read or has no chapter number, the last known number is kept.
 - The number can also be set by hand in the Worker's settings, in case Royal Road titles ever stop carrying it.
 - The status page at the Worker's address shows the number in use and when it was last checked.
