@@ -126,3 +126,21 @@ Session and weekly usage, as the user reads it from the Usage page, before and a
 - [x] 5j Comparison view
 - [x] 5k Styles: unused rules out; the hidden "Since this status screen" box out
 - [x] 5l Finish: the build writes tracker.html, tracker-claude.html removed, final pull request to the user
+
+## Patreon / Royal Road versions (started 2026-12-22)
+
+Goal: Ellake's $10 and $50 patrons see everything (current header, the spreadsheet as a page inside the tracker); everyone else sees chapters up to the latest Gifted chapter on Royal Road, with a "Sign in with Patreon to get all current chapters" button where the Spreadsheet link was, and a "$10+ is required" message for patrons below that. A free Cloudflare Worker checks Patreon (rechecked daily), reads the Royal Road RSS hourly (keeps the last number if it fails), and sends only the allowed chapters. The tracker stays on GitHub Pages at the same link.
+
+Decided:
+- Two repos: a private one with everything (sources, tests, docs, history) and a clean public one with the same name holding only the built tracker page (no paid plan; switching repos takes the site offline for a few minutes: warn first).
+- The user keeps editing the Google Sheet as now; the Worker reads it through its own Google address (service account) once link sharing is off.
+- Wiki work on main stays private, untouched.
+- Royal Road chapter numbers = sheet chapter numbers.
+- Details tab rows go only when a visible row mentions them (no chapter column there).
+
+Chunks: A Patreon test; B spec; C Worker; D tracker changes; E tests on private data; F repo switch and sheet sharing off.
+
+Where it stands:
+- Cloudflare account made; workers.dev subdomain `counteryolo`; Worker `gifted-tracker` deployed (Hello World) at https://gifted-tracker.counteryolo.workers.dev
+- Patreon only lets creators register clients, so Ellake is registering the client (redirect URI https://gifted-tracker.counteryolo.workers.dev/callback, API v2). Waiting for him to send the user the Client ID and Secret privately.
+- Next: Client ID to Claude; the user puts the Secret into Cloudflare (Worker settings, as an encrypted secret named PATREON_CLIENT_SECRET); Claude gives the test Worker code; the user signs in; check that Ellake's campaign and the user's tier show. If not: stop and tell the user.
