@@ -809,8 +809,8 @@ Not built yet. This section describes what is being built (plan chunks C to G in
 ### 11.4 Reading the sheet (chunk C)
 
 - The Worker reads the Bastian, Kalin, Vana and Details tabs with Google's sheet reader, using its own Google address (a service account). The user shares the sheet with that address once, as a viewer.
-- The sheet is read fresh on every page load (all tabs in one request), so an edit shows on the next page load, as today.
-- Google allows a limited number of reads per minute for one Google address (about 60). If that is ever exceeded, the Worker sends the last copy it read for that page load instead of failing.
+- What the Worker read (all tabs in one request) is reused for 30 seconds, so an edit shows in the tracker within 30 seconds and Google is read at most twice a minute however many people open the tracker (user's choice, 2026-12-22).
+- If Google ever refuses a read, the Worker sends the last copy it read instead of failing.
 - If the sheet can't be read, the Worker sends the last copy it read, marked with the time it was read.
 
 ### 11.5 The Royal Road chapter (chunk C)
